@@ -1,11 +1,11 @@
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
-import { cancelEditInternal } from '../CancelEditInternal/CancelEditInternal.ts'
+import { cancelEdit } from '../CancelEdit/CancelEdit.ts'
 import * as IsTopLevel from '../IsTopLevel/IsTopLevel.ts'
 import * as ToCollapsedDirent from '../ToCollapsedDirent/ToCollapsedDirent.ts'
 
 export const collapseAll = async (state: ExplorerState): Promise<ExplorerState> => {
   const { editingIndex } = state
-  const stateWithoutEdit = editingIndex === -1 ? state : await cancelEditInternal(state, true)
+  const stateWithoutEdit = editingIndex === -1 ? state : await cancelEdit(state)
   const { items } = stateWithoutEdit
   const newDirents = items.filter(IsTopLevel.isTopLevel).map(ToCollapsedDirent.toCollapsedDirent)
   return {

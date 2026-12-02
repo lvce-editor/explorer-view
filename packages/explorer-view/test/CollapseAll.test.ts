@@ -4,6 +4,7 @@ import { collapseAll } from '../src/parts/CollapseAll/CollapseAll.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import * as ExplorerEditingType from '../src/parts/ExplorerEditingType/ExplorerEditingType.ts'
+import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 
 test('collapseAll - empty state', async () => {
   const state: ExplorerState = createDefaultState()
@@ -63,6 +64,7 @@ test('collapseAll - cancels file creation at the folder boundary', async () => {
     editingType: ExplorerEditingType.CreateFile,
     editingValue: 'test-file.txt',
     focusedIndex: 0,
+    inputSource: InputSource.User,
     items: [
       { depth: 0, name: '', selected: false, type: DirentType.EditingFile, uri: '/' },
       { depth: 1, name: 'file1.txt', selected: false, type: DirentType.File, uri: '/file1.txt' },
@@ -75,5 +77,6 @@ test('collapseAll - cancels file creation at the folder boundary', async () => {
   expect(result.editingType).toBe(ExplorerEditingType.None)
   expect(result.editingValue).toBe('')
   expect(result.focusedIndex).toBe(0)
+  expect(result.inputSource).toBe(InputSource.Script)
   expect(result.items).toEqual([{ depth: 1, name: 'file1.txt', selected: false, type: DirentType.File, uri: '/file1.txt' }])
 })
