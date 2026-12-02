@@ -286,6 +286,9 @@ test('wrapListItemCommand renders items before gitignore decoration reads finish
   const gitIgnoreRead = Promise.withResolvers<string>()
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return gitIgnoreRead.promise
     },
@@ -321,6 +324,9 @@ test('wrapListItemCommand restores cached ignored styling immediately after reop
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   const decorationsUpdated = Promise.withResolvers<void>()
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return 'node_modules'
     },
@@ -410,6 +416,9 @@ test('wrapListItemCommand waits for interaction idle before applying gitignore d
   const uid = 9010
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return '*.log'
     },
@@ -476,6 +485,9 @@ test('wrapListItemCommand discards stale gitignore decoration results', async ()
   let readCount = 0
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       readCount++
       if (readCount === 1) {
@@ -518,6 +530,9 @@ test('clear cancels pending gitignore decoration updates', async () => {
   const uid = 9014
   let renderCount = 0
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return '*.log'
     },
@@ -554,6 +569,9 @@ test('gitignore changes recompute unchanged items and reject a late read from ol
   let count = 0
   const update = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return reads[count++].promise
     },
