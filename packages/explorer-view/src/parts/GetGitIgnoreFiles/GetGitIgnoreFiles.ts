@@ -6,9 +6,15 @@ import * as GetGitIgnoreRelativePath from '../GetGitIgnoreRelativePath/GetGitIgn
 import { joinPath } from '../JoinPath/JoinPath.ts'
 import * as ParseGitIgnore from '../ParseGitIgnore/ParseGitIgnore.ts'
 
+const gitIgnoreName = '.gitignore'
+
 const readGitIgnoreFile = async (root: string, dir: string, pathSeparator: string, applicationId?: string): Promise<readonly GitIgnorePattern[]> => {
   try {
-    const content = await FileSystem.readFile(joinPath(dir, '.gitignore', pathSeparator), applicationId)
+    const entries = await FileSystem.readDirectoryCached(dir, applicationId)
+    if (entries.every((entry) => entry.name !== gitIgnoreName)) {
+      return []
+    }
+    const content = await FileSystem.readFile(joinPath(dir, gitIgnoreName, pathSeparator), applicationId)
     const basePath = GetGitIgnoreRelativePath.getGitIgnoreRelativePath(root, dir, pathSeparator)
     return ParseGitIgnore.parseGitIgnore(basePath, content)
   } catch {
