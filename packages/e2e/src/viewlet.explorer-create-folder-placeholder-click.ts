@@ -20,13 +20,16 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await Explorer.handleClick(2)
   await expect(rows).toHaveCount(4)
   await expect(input).toBeVisible()
-  await expect(rows.nth(1)).toHaveText('build')
-  await expect(rows.nth(3)).toHaveText('scripts')
+  const buildRow = rows.nth(1)
+  const scriptsRowBeforeCancel = rows.nth(3)
+  await expect(buildRow).toHaveText('build')
+  await expect(scriptsRowBeforeCancel).toHaveText('scripts')
 
   // The target follows the placeholder in the list, so its index changes on cancellation.
   await Explorer.handleClick(3)
   await expect(input).toHaveCount(0)
   await expect(rows).toHaveCount(3)
-  await expect(rows.nth(2)).toHaveText('scripts')
-  await expect(rows.nth(2)).toHaveAttribute('aria-expanded', 'true')
+  const scriptsRow = rows.nth(2)
+  await expect(scriptsRow).toHaveText('scripts')
+  await expect(scriptsRow).toHaveAttribute('aria-expanded', 'true')
 }
