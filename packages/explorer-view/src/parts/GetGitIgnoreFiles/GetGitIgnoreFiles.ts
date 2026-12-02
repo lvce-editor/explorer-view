@@ -10,7 +10,7 @@ const gitIgnoreName = '.gitignore'
 
 const readGitIgnoreFile = async (root: string, dir: string, pathSeparator: string, applicationId?: string): Promise<readonly GitIgnorePattern[]> => {
   try {
-    const entries = await FileSystem.readDirWithFileTypes(dir, applicationId)
+    const entries = await FileSystem.readDirectoryCached(dir, applicationId)
     if (entries.every((entry) => entry.name !== gitIgnoreName)) {
       return []
     }

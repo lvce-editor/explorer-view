@@ -5,6 +5,9 @@ import { getGitIgnoredUris } from '../src/parts/GetGitIgnoredUris/GetGitIgnoredU
 
 test('getGitIgnoredUris reads root gitignore and matches items', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getDirectoryVersion'() {
+      return null
+    },
     'FileSystem.readDirWithFileTypes'() {
       return [{ name: '.gitignore', type: DirentType.File }]
     },
@@ -26,6 +29,7 @@ test('getGitIgnoredUris reads root gitignore and matches items', async () => {
   )
   expect(result).toEqual(['/workspace/debug.log'])
   expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getDirectoryVersion', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readFile', '/workspace/.gitignore'],
   ])
@@ -33,6 +37,9 @@ test('getGitIgnoredUris reads root gitignore and matches items', async () => {
 
 test('getGitIgnoredUris reads nested gitignore files and skips missing ones', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getDirectoryVersion'() {
+      return null
+    },
     'FileSystem.readDirWithFileTypes'(path: string) {
       return path === '/workspace/packages' ? [] : [{ name: '.gitignore', type: DirentType.File }]
     },
@@ -59,6 +66,9 @@ test('getGitIgnoredUris reads nested gitignore files and skips missing ones', as
   )
   expect(result).toEqual(['/workspace/packages/app/file.tmp'])
   expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getDirectoryVersion', '/workspace'],
+    ['FileSystem.getDirectoryVersion', '/workspace/packages'],
+    ['FileSystem.getDirectoryVersion', '/workspace/packages/app'],
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace/packages'],
     ['FileSystem.readDirWithFileTypes', '/workspace/packages/app'],
@@ -69,6 +79,9 @@ test('getGitIgnoredUris reads nested gitignore files and skips missing ones', as
 
 test('getGitIgnoredUris does not read gitignore files from collapsed folders', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getDirectoryVersion'() {
+      return null
+    },
     'FileSystem.readDirWithFileTypes'() {
       return [{ name: '.gitignore', type: DirentType.File }]
     },
@@ -90,6 +103,7 @@ test('getGitIgnoredUris does not read gitignore files from collapsed folders', a
   )
   expect(result).toEqual(['/workspace/build'])
   expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getDirectoryVersion', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readFile', '/workspace/.gitignore'],
   ])
