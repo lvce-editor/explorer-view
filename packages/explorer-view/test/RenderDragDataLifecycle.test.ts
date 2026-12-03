@@ -84,9 +84,10 @@ test('pointer up rearms drag data rendering for repeated drags', async () => {
       label: 'second.txt',
     },
   ]
+  // The pointer up render has no renderer-process commands, so nothing is queued.
+  expect(queueCommands).toHaveBeenCalledTimes(2)
   expect(queueCommands).toHaveBeenNthCalledWith(1, uid, [expectedCommand])
-  expect(queueCommands).toHaveBeenNthCalledWith(2, uid, [])
-  expect(queueCommands).toHaveBeenNthCalledWith(3, uid, [expectedCommand])
+  expect(queueCommands).toHaveBeenNthCalledWith(2, uid, [expectedCommand])
 })
 
 test('pointer down on a selected item renders drag data for the full effective selection', async () => {
