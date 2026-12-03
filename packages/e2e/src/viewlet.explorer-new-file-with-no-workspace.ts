@@ -14,7 +14,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     { content: '', uri: `${secondWorkspace}/second.txt` },
   ])
   await Workspace.setUri(firstWorkspace)
-  await Workspace.setPath('')
+  await Workspace.setUri('')
 
   // act
   await Explorer.newFile()

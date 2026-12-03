@@ -24,7 +24,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await expect(inputBox1).toBeFocused()
   await Explorer.updateEditingValue('renamed[1](test).txt')
   await Explorer.acceptEdit()
-  const renamedFile1 = Locator('text=renamed[1](test).txt')
+  const renamedFile1 = Locator('.Explorer .TreeItem[aria-label="renamed[1](test).txt"]')
   await expect(renamedFile1).toBeVisible()
 
   // Test 2: Rename file to include special symbols
@@ -36,7 +36,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await expect(inputBox2).toBeFocused()
   await Explorer.updateEditingValue('special@#$%&.txt')
   await Explorer.acceptEdit()
-  const renamedFile2 = Locator('text=special@#$%&.txt')
+  const renamedFile2 = Locator('.Explorer .TreeItem[aria-label="special@#$%&.txt"]')
   await expect(renamedFile2).toBeVisible()
 
   // Test 3: Rename file to include Unicode characters
@@ -48,7 +48,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await expect(inputBox3).toBeFocused()
   await Explorer.updateEditingValue('файл.txt')
   await Explorer.acceptEdit()
-  const renamedFile3 = Locator('text=файл.txt')
+  const renamedFile3 = Locator('.Explorer .TreeItem[aria-label="файл.txt"]')
   await expect(renamedFile3).toBeVisible()
 
   // Test 4: Rename file to include emoji
@@ -60,7 +60,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await expect(inputBox4).toBeFocused()
   await Explorer.updateEditingValue('🎉 celebration.txt')
   await Explorer.acceptEdit()
-  const renamedFile4 = Locator('text=🎉 celebration.txt')
+  const renamedFile4 = Locator('.Explorer .TreeItem[aria-label="🎉 celebration.txt"]')
   await expect(renamedFile4).toBeVisible()
 
   // Test 5: Rename file to include mixed characters
@@ -72,6 +72,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await expect(inputBox5).toBeFocused()
   await Explorer.updateEditingValue('mixéd-🌟-file@123.txt')
   await Explorer.acceptEdit()
-  const renamedFile5 = Locator('text=mixéd-🌟-file@123.txt')
+  const renamedFile5 = Locator('.Explorer .TreeItem[aria-label="mixéd-🌟-file@123.txt"]')
   await expect(renamedFile5).toBeVisible()
 }

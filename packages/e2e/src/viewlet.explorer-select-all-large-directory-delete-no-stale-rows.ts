@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-select-all-large-directory-delete-no-stale-rows'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {

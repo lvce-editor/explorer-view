@@ -4,13 +4,7 @@ export const scrollInto = (index: number, minLineY: number, maxLineY: number): S
   const diff = maxLineY - minLineY
   const smallerHalf = Math.floor(diff / 2)
   const largerHalf = diff - smallerHalf
-  if (index < minLineY) {
-    return {
-      newMaxLineY: index + largerHalf,
-      newMinLineY: index - smallerHalf,
-    }
-  }
-  if (index >= maxLineY) {
+  if (index < minLineY || index >= maxLineY) {
     return {
       newMaxLineY: index + largerHalf,
       newMinLineY: index - smallerHalf,

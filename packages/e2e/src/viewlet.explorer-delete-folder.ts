@@ -16,6 +16,6 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   await Explorer.removeDirent()
 
   // assert
-  const file1 = Locator('text=folder-1')
+  const file1 = Locator('.Explorer .TreeItem[aria-label="folder-1"]')
   await expect(file1).toBeHidden()
 }

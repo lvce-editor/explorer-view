@@ -11,29 +11,23 @@ test.each([' ', ' '.repeat(2), '\t', '\n', '\u{A0}'])('validateFileName2 - white
   expect(result).toBe('A file or folder name must be provided.')
 })
 
-test('validateFileName2 - name starting with dot (allowed)', () => {
-  const result = ValidateFileName2.validateFileName2('.hidden')
-  expect(result).toBe('')
-})
-
-test('validateFileName2 - dotfile like .git (allowed)', () => {
-  const result = ValidateFileName2.validateFileName2('.git')
-  expect(result).toBe('')
-})
-
-test('validateFileName2 - dotfile like .editorconfig (allowed)', () => {
-  const result = ValidateFileName2.validateFileName2('.editorconfig')
-  expect(result).toBe('')
-})
-
-test('validateFileName2 - reserved name "." (not allowed)', () => {
-  const result = ValidateFileName2.validateFileName2('.')
-  expect(result).toBe('The name . is not valid as a file or folder name. Please choose a different name.')
-})
-
-test('validateFileName2 - reserved name ".." (not allowed)', () => {
-  const result = ValidateFileName2.validateFileName2('..')
-  expect(result).toBe('The name .. is not valid as a file or folder name. Please choose a different name.')
+test.each([
+  { expected: '', name: 'validateFileName2 - name starting with dot (allowed)', value: '.hidden' },
+  { expected: '', name: 'validateFileName2 - dotfile like .git (allowed)', value: '.git' },
+  { expected: '', name: 'validateFileName2 - dotfile like .editorconfig (allowed)', value: '.editorconfig' },
+  {
+    expected: 'The name . is not valid as a file or folder name. Please choose a different name.',
+    name: 'validateFileName2 - reserved name "." (not allowed)',
+    value: '.',
+  },
+  {
+    expected: 'The name .. is not valid as a file or folder name. Please choose a different name.',
+    name: 'validateFileName2 - reserved name ".." (not allowed)',
+    value: '..',
+  },
+] as const)('$name', ({ expected, value }) => {
+  const result = ValidateFileName2.validateFileName2(value)
+  expect(result).toBe(expected)
 })
 
 test('validateFileName2 - reserved name "..." (not allowed)', () => {

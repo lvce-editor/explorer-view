@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-open-in-integrated-terminal'
 
+// Skip reason: This scenario requires the terminal backend and explorer integration.
 export const skip = 1
 
 const hasTerminalWithCwd = (states: any, expectedCwd: string): boolean => {
@@ -32,8 +33,8 @@ export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileS
   await expect(terminal).toBeVisible()
   await expect(terminalInput).toBeFocused()
   const states = await Command.execute('Viewlet.getAllStates')
-  const hasExpectedTerminal = hasTerminalWithCwd(states, 'memfs:///workspace/folder')
+  const hasExpectedTerminal = hasTerminalWithCwd(states, `${tmpDir}/folder`)
   if (!hasExpectedTerminal) {
-    throw new Error('Expected a terminal in memfs:///workspace/folder')
+    throw new Error(`Expected a terminal in ${tmpDir}/folder`)
   }
 }

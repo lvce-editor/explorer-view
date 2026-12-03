@@ -13,10 +13,7 @@ export const revealItem = async (state: ExplorerState, uri: string): Promise<Exp
   Assert.object(state)
   Assert.string(uri)
   const { excluded, items, pathSeparator, root, uid } = state
-  if (!IsUriWithinRoot.isUriWithinRoot(root, uri, pathSeparator)) {
-    return state
-  }
-  if (isExcluded(root, uri, excluded)) {
+  if (!IsUriWithinRoot.isUriWithinRoot(root, uri, pathSeparator) || isExcluded(root, uri, excluded)) {
     return state
   }
   const index = GetIndex.getIndex(items, uri)

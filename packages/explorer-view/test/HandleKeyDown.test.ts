@@ -16,7 +16,12 @@ test('handleKeyDown - empty state', () => {
   expect(newState.focusedIndex).toBe(0)
 })
 
-test('handleKeyDown - with items', () => {
+test.each([
+  { expectedIndex: 1, expectedWord: 'b', keys: ['b'], name: 'with items' },
+  { expectedIndex: 0, expectedWord: 'x', keys: ['x'], name: 'no match' },
+  { expectedIndex: 1, expectedWord: 'ba', keys: ['b', 'a'], name: 'multiple characters' },
+  { expectedIndex: 1, expectedWord: 'b', keys: ['B'], name: 'supports uppercase keys' },
+] as const)('handleKeyDown - $name', ({ expectedIndex, expectedWord, keys }) => {
   const state: ExplorerState = {
     ...createDefaultState(),
     items: [
@@ -25,56 +30,16 @@ test('handleKeyDown - with items', () => {
       { depth: 0, name: 'cherry', selected: false, type: 0, uri: '/cherry' },
     ],
   }
-  const newState = handleKeyDown(state, false, 'b')
-  expect(newState.focusWord).toBe('b')
-  expect(newState.focusedIndex).toBe(1)
-})
-
-test('handleKeyDown - no match', () => {
-  const state: ExplorerState = {
-    ...createDefaultState(),
-    items: [
-      { depth: 0, name: 'apple', selected: false, type: 0, uri: '/apple' },
-      { depth: 0, name: 'banana', selected: false, type: 0, uri: '/banana' },
-      { depth: 0, name: 'cherry', selected: false, type: 0, uri: '/cherry' },
-    ],
+  let newState = state
+  for (const key of keys) {
+    newState = handleKeyDown(newState, false, key)
   }
-  const newState = handleKeyDown(state, false, 'x')
-  expect(newState.focusWord).toBe('x')
-  expect(newState.focusedIndex).toBe(0)
-})
-
-test('handleKeyDown - multiple characters', () => {
-  const state: ExplorerState = {
-    ...createDefaultState(),
-    items: [
-      { depth: 0, name: 'apple', selected: false, type: 0, uri: '/apple' },
-      { depth: 0, name: 'banana', selected: false, type: 0, uri: '/banana' },
-      { depth: 0, name: 'cherry', selected: false, type: 0, uri: '/cherry' },
-    ],
-  }
-  let newState = handleKeyDown(state, false, 'b')
-  newState = handleKeyDown(newState, false, 'a')
-  expect(newState.focusWord).toBe('ba')
-  expect(newState.focusedIndex).toBe(1)
+  expect(newState.focusWord).toBe(expectedWord)
+  expect(newState.focusedIndex).toBe(expectedIndex)
 })
 
 test('handleKeyDown - ignores handled keybindings', () => {
   const state = createDefaultState()
   const newState = handleKeyDown(state, true, 'b')
   expect(newState).toBe(state)
-})
-
-test('handleKeyDown - supports uppercase keys', () => {
-  const state: ExplorerState = {
-    ...createDefaultState(),
-    items: [
-      { depth: 0, name: 'apple', selected: false, type: 0, uri: '/apple' },
-      { depth: 0, name: 'banana', selected: false, type: 0, uri: '/banana' },
-      { depth: 0, name: 'cherry', selected: false, type: 0, uri: '/cherry' },
-    ],
-  }
-  const newState = handleKeyDown(state, false, 'B')
-  expect(newState.focusWord).toBe('b')
-  expect(newState.focusedIndex).toBe(1)
 })

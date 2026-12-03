@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-open-containing-folder-nested-file'
 
+// Skip reason: This scenario requires the integrated explorer context menu and command routing.
 export const skip = 1
 
 export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Locator, Workspace }) => {

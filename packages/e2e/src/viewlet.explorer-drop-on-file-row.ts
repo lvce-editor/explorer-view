@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-drop-on-file-row'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {

@@ -16,5 +16,5 @@ export const test: Test = async ({ ClipBoard, Explorer, FileSystem, Workspace })
   await Explorer.copyPath()
 
   // assert
-  await ClipBoard.shouldHaveText('memfs:///workspace/a/b.txt')
+  await ClipBoard.shouldHaveText(`${tmpDir}/a/b.txt`)
 }

@@ -1,7 +1,8 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.explorer-create-file-error-permission-denied'
+export const name = 'viewlet.explorer-create-file-error-permission-denied-long-path'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Workspace }) => {

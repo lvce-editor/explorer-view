@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-keyboard-context-menu-multi-selection'
 
+// Skip reason: This WebKit case depends on the explorer context-menu interaction fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ContextMenu, Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {

@@ -20,13 +20,13 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const items = Locator('.TreeItem')
   await expect(items).toHaveCount(3)
 
-  const file1 = Locator('text=file1.txt')
+  const file1 = Locator('.Explorer .TreeItem[aria-label="file1.txt"]')
   await expect(file1).toBeVisible()
 
-  const file2 = Locator('text=file2.txt')
+  const file2 = Locator('.Explorer .TreeItem[aria-label="file2.txt"]')
   await expect(file2).toBeVisible()
 
-  const file3 = Locator('text=file3.txt')
+  const file3 = Locator('.Explorer .TreeItem[aria-label="file3.txt"]')
   await expect(file3).toBeVisible()
 
   // assert - no input box should be visible since we're not in editing mode

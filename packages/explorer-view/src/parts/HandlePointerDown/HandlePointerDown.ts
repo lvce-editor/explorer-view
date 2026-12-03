@@ -22,7 +22,7 @@ const preloadDirents = async (preload: DirectoryPreload, uri: string, applicatio
 export const handlePointerDown = (state: ExplorerState, button: number, x: number, y: number): ExplorerState => {
   const { applicationId, directoryPreload, items, root } = state
   const index = getIndexFromPosition(state, x, y)
-  if (button === MouseEventType.LeftClick && index === -1) {
+  if (index === -1 && button === MouseEventType.LeftClick) {
     return {
       ...state,
       directoryPreload: undefined,

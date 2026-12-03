@@ -9,7 +9,7 @@ export const selectUp = (state: ExplorerState): ExplorerState => {
   }
   const newItems = items.map((item, i) => ({
     ...item,
-    selected: i === targetIndex - 1 ? true : item.selected,
+    selected: i === targetIndex - 1 || item.selected,
   }))
   return {
     ...state,

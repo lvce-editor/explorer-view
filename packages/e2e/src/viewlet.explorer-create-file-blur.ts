@@ -21,6 +21,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await Explorer.handleInputBlur()
 
   // assert
-  const newFile = Locator('.Explorer').locator('text=created.txt')
+  const newFile = Locator('.Explorer .TreeItem[aria-label="created.txt"]')
   await expect(newFile).toBeVisible()
 }

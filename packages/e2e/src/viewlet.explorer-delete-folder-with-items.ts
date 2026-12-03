@@ -22,9 +22,9 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   await Explorer.removeDirent()
 
   // assert
-  const fileA = Locator('text=a.txt')
-  const fileB = Locator('text=a.txt')
-  const fileC = Locator('text=a.txt')
+  const fileA = Locator('.Explorer .TreeItem[aria-label="a.txt"]')
+  const fileB = Locator('.Explorer .TreeItem[aria-label="b.txt"]')
+  const fileC = Locator('.Explorer .TreeItem[aria-label="c.txt"]')
   await expect(fileA).toBeHidden()
   await expect(fileB).toBeHidden()
   await expect(fileC).toBeHidden()

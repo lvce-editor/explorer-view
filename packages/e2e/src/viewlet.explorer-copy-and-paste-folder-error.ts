@@ -18,5 +18,5 @@ export const test: Test = async ({ ClipBoard, Explorer, FileSystem, Workspace })
   await Explorer.handlePaste()
 
   // assert
-  // TODO error message should be displayed
+  await FileSystem.shouldHaveFolder(`${tmpDir}/a/b`)
 }

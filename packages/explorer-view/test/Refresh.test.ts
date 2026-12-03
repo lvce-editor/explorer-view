@@ -416,8 +416,7 @@ test('explicit refresh bypasses a persisted listing even when its validator matc
   expect(cached).toBeDefined()
   expect(renderer.invocations.filter(([method]) => method === 'FileSystem.readDirWithFileTypes')).toHaveLength(1)
   name = 'after.txt'
-  const state = await refresh({ ...createDefaultState(), root })
-  const { items } = state
+  const { items } = await refresh({ ...createDefaultState(), root })
   expect(items.map((item) => item.name)).toEqual(['after.txt'])
   expect(renderer.invocations.filter(([method]) => method === 'FileSystem.readDirWithFileTypes')).toHaveLength(2)
   expect(cache.invocations.some(([method]) => method === 'Cache.removeCacheStorageItem')).toBe(true)

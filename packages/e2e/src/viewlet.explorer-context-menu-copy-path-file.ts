@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-copy-path-file'
 
+// Skip reason: This WebKit case requires the explorer’s clipboard command fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ClipBoard, ContextMenu, Explorer, FileSystem, Workspace }) => {
@@ -18,5 +19,5 @@ export const test: Test = async ({ ClipBoard, ContextMenu, Explorer, FileSystem,
   await ContextMenu.selectItem('Copy Path')
 
   // assert
-  await ClipBoard.shouldHaveText('memfs:///workspace/a/b.txt')
+  await ClipBoard.shouldHaveText(`${tmpDir}/a/b.txt`)
 }

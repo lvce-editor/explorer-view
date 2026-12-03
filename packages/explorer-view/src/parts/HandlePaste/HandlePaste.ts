@@ -10,7 +10,7 @@ export const handlePaste = async (state: ExplorerState): Promise<ExplorerState> 
     return state
   }
   const nativeFiles = await ClipBoard.readNativeFiles()
-  if (!nativeFiles) {
+  if (!nativeFiles || nativeFiles.type === NativeFileTypes.None) {
     return state
   }
   // TODO detect cut/paste event, not sure if that is possible
@@ -25,11 +25,6 @@ export const handlePaste = async (state: ExplorerState): Promise<ExplorerState> 
   // TODO but what if a file is currently selected? Then maybe the parent folder
   // TODO but will it work if the folder is a symlink?
   // TODO handle error gracefully when copy fails
-
-  // If no files to paste, return original state unchanged
-  if (nativeFiles.type === NativeFileTypes.None) {
-    return state
-  }
 
   // Use the pasteShouldMove flag to determine whether to cut or copy
   if (pasteShouldMove) {

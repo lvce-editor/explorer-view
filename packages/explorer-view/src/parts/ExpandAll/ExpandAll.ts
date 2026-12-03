@@ -7,8 +7,7 @@ export const expandAll = async (state: ExplorerState): Promise<ExplorerState> =>
   if (focusedIndex === -1) {
     return state
   }
-  const dirent = items[focusedIndex]
-  const { depth } = dirent
+  const { depth } = items[focusedIndex]
   const newDirents = [...items]
   // TODO fetch child dirents in parallel
   for (const dirent of items) {

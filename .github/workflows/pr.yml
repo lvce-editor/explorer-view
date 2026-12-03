@@ -106,7 +106,7 @@ jobs:
           path: |
             packages/e2e/renderer-worker-traces/viewlet.explorer-scroll.json
             .tmp/scroll-diagnostics
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: e2e webkit
         working-directory: ./packages/e2e
         run: npm run e2e:webkit:headless -- --timeout=2100000

@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-cut-multiple-files'
 
+// Skip reason: This WebKit case requires the explorer’s clipboard command fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ClipBoard, ContextMenu, expect, Explorer, FileSystem, KeyBoard, Locator, Workspace }) => {
@@ -14,7 +15,7 @@ export const test: Test = async ({ ClipBoard, ContextMenu, expect, Explorer, Fil
     { content: 'content 3', uri: `${tmpDir}/file3.txt` },
     { content: 'content 4', uri: `${tmpDir}/file4.txt` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.selectIndices([0, 1, 2])
 
   // act

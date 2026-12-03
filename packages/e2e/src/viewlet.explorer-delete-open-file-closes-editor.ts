@@ -13,7 +13,7 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(0)
   await Explorer.clickCurrent()
-  const tab = Locator('[title*="open.txt"]').first()
+  const tab = Locator('[title*="open.txt"]').nth(0)
   await expect(tab).toBeVisible()
   await Explorer.focusIndex(0)
 

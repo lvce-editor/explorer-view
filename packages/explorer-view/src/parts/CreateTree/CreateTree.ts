@@ -5,7 +5,7 @@ import * as DirentType from '../DirentType/DirentType.ts'
 import * as Path from '../Path/Path.ts'
 
 const getActualType = (type: number, expanded: boolean): number => {
-  const actualType = type === DirentType.Directory && expanded ? DirentType.DirectoryExpanded : type
+  const actualType = expanded && type === DirentType.Directory ? DirentType.DirectoryExpanded : type
   return actualType
 }
 

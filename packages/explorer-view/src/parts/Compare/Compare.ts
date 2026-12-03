@@ -21,8 +21,8 @@ const compareLeadingDigits = (a: string, b: string): number => {
 }
 
 const compareLeadingNumbers = (a: string, b: string): number => {
-  const leadingDigitsA = a.match(RE_LEADING_DIGITS)?.[0]
-  const leadingDigitsB = b.match(RE_LEADING_DIGITS)?.[0]
+  const leadingDigitsA = RE_LEADING_DIGITS.exec(a)?.[0]
+  const leadingDigitsB = RE_LEADING_DIGITS.exec(b)?.[0]
   if (leadingDigitsA && leadingDigitsB) {
     return compareLeadingDigits(leadingDigitsA, leadingDigitsB)
   }
