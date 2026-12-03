@@ -74,3 +74,16 @@ test('render2 - leaves focus context management with the renderer worker', async
     ['Viewlet.setFocusContext', uid, WhenExpression.FocusExplorer],
   ])
 })
+
+test('render2 - skips queueCommands when there are no renderer commands', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 29)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 5
+  const state = { ...createDefaultState(), uid }
+  ExplorerStates.set(uid, state, state)
+
+  const result = await Render2.render2(uid, [])
+
+  expect(queueCommands).not.toHaveBeenCalled()
+  expect(result).toEqual([])
+})
