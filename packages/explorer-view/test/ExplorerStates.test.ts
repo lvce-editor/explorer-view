@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -10,6 +10,10 @@ import * as HandleClickFile from '../src/parts/HandleClickFile/HandleClickFile.t
 import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
 import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
+
+afterEach(() => {
+  jest.useRealTimers()
+})
 
 test('wrapListItemCommand recomputes visible items when focus changes', async () => {
   const uid = 9001
@@ -89,6 +93,7 @@ test('wrapListItemCommand runs concurrent commands in invocation order', async (
 })
 
 test('wrapListItemCommand remains responsive while a file is opening', async () => {
+  jest.useFakeTimers()
   const uid = 9006
   const editorOpeningStarted = Promise.withResolvers<void>()
   const editorOpened = Promise.withResolvers<void>()
@@ -126,12 +131,14 @@ test('wrapListItemCommand remains responsive while a file is opening', async () 
     await nextCommand
     return 'completed'
   }
-  const nextCommandResult = await Promise.race([
+  const nextCommandOutcome = Promise.race([
     waitForNextCommand(),
     new Promise<string>((resolve) => {
       setTimeout(resolve, 100, 'blocked')
     }),
   ])
+  await jest.advanceTimersByTimeAsync(100)
+  const nextCommandResult = await nextCommandOutcome
   expect(openCommandCompleted).toBe(false)
   editorOpened.resolve()
   await Promise.all([trackedOpenCommand, nextCommand])
@@ -282,6 +289,7 @@ test('wrapListItemCommandImmediate allows a callback while a queued command is r
 })
 
 test('wrapListItemCommand renders items before gitignore decoration reads finish', async () => {
+  jest.useFakeTimers()
   const uid = 9007
   const gitIgnoreRead = Promise.withResolvers<string>()
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
@@ -315,7 +323,7 @@ test('wrapListItemCommand renders items before gitignore decoration reads finish
   expect(ExplorerStates.get(uid).newState.items).toEqual([item])
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual([])
   gitIgnoreRead.resolve('*.log')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/debug.log'])
 })
 
@@ -413,6 +421,7 @@ test('wrapListItemCommand keeps fresh ignored results when the workspace root ch
 })
 
 test('wrapListItemCommand waits for interaction idle before applying gitignore decorations', async () => {
+  jest.useFakeTimers()
   const uid = 9010
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
@@ -445,16 +454,17 @@ test('wrapListItemCommand waits for interaction idle before applying gitignore d
 
   ExplorerStates.set(uid, state, state)
   await readItems(uid)
-  await new Promise((resolve) => setTimeout(resolve, 70))
+  await jest.advanceTimersByTimeAsync(70)
   await interact(uid)
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await jest.advanceTimersByTimeAsync(50)
 
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual([])
-  await new Promise((resolve) => setTimeout(resolve, 75))
+  await jest.advanceTimersByTimeAsync(75)
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/debug.log'])
 })
 
 test('wrapListItemCommand does not schedule decoration rendering when gitignore decorations are disabled', async () => {
+  jest.useFakeTimers()
   const uid = 9009
   let renderCount = 0
   using _mockRpc = RendererWorker.registerMockRpc({
@@ -473,12 +483,13 @@ test('wrapListItemCommand does not schedule decoration rendering when gitignore 
 
   ExplorerStates.set(uid, state, state)
   await wrapped(uid)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(renderCount).toBe(0)
 })
 
 test('wrapListItemCommand discards stale gitignore decoration results', async () => {
+  jest.useFakeTimers()
   const uid = 9008
   const firstRead = Promise.withResolvers<string>()
   const secondRead = Promise.withResolvers<string>()
@@ -516,17 +527,18 @@ test('wrapListItemCommand discards stale gitignore decoration results', async ()
   ExplorerStates.set(uid, state, state)
   await wrapped(uid, firstItem)
   await wrapped(uid, secondItem)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   secondRead.resolve('*.tmp')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
   firstRead.resolve('*.log')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
 
   expect(ExplorerStates.get(uid).newState.items).toEqual([secondItem])
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/second.tmp'])
 })
 
 test('clear cancels pending gitignore decoration updates', async () => {
+  jest.useFakeTimers()
   const uid = 9014
   let renderCount = 0
   using _mockRpc = RendererWorker.registerMockRpc({
@@ -555,14 +567,15 @@ test('clear cancels pending gitignore decoration updates', async () => {
 
   ExplorerStates.set(uid, state, state)
   await readItems(uid)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   ExplorerStates.clear()
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
 
   expect(renderCount).toBe(0)
 })
 
 test('gitignore changes recompute unchanged items and reject a late read from older rules', async () => {
+  jest.useFakeTimers()
   const { handleGitIgnoreChange } = await import('../src/parts/HandleGitIgnoreChange/HandleGitIgnoreChange.ts')
   const uid = 9020
   const reads = [Promise.withResolvers<string>(), Promise.withResolvers<string>()]
@@ -594,14 +607,14 @@ test('gitignore changes recompute unchanged items and reject a late read from ol
   ExplorerStates.set(uid, state, state)
   const changed = ExplorerStates.wrapListItemCommand(handleGitIgnoreChange)
   await changed(uid, root)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   await changed(uid, root)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   reads[1].resolve('*.log')
   // Let the newer result schedule its application, then finish the stale read before that timer runs.
-  await new Promise((resolve) => setTimeout(resolve, 10))
+  await jest.advanceTimersByTimeAsync(10)
   reads[0].resolve('')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
   const next = ExplorerStates.get(uid).newState
   expect(next.sourceControlIgnoredUris).toEqual([item.uri])
   expect(next.items).toBe(items)
