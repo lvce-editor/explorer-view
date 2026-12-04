@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-delete-file'
 
+// Skip reason: This WebKit case depends on the explorer context-menu interaction fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ContextMenu, Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -22,7 +23,7 @@ export const test: Test = async ({ ContextMenu, Dialog, expect, Explorer, FileSy
   await ContextMenu.selectItem('Delete')
 
   // assert
-  const file1 = Locator('text=file1.txt')
+  const file1 = Locator('.Explorer .TreeItem[aria-label="file1.txt"]')
   await expect(file1).toBeHidden()
   const listItems = Locator('.Explorer .ListItems')
   await expect(listItems).toBeFocused()

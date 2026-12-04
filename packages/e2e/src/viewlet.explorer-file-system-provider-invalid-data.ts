@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-file-system-provider-invalid-data'
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -18,7 +19,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
 
   // Should handle invalid data gracefully and not crash
   const treeItems = Locator('.TreeItem')
-  const firstItem = treeItems.first()
+  const firstItem = treeItems.nth(0)
 
   // Should still show valid items, ignoring invalid ones
   await expect(firstItem).toBeVisible()

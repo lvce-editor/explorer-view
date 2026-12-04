@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-select-for-compare'
 
+// Skip reason: This WebKit case depends on the explorer context-menu interaction fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -19,7 +20,7 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
   await Explorer.openContextMenu(1)
 
   // assert
-  const compareWithSelected = Locator('text=Compare with Selected')
+  const compareWithSelected = Locator('.Menu .MenuItem', { hasText: 'Compare with Selected' })
   await expect(compareWithSelected).toBeVisible()
   await ContextMenu.selectItem('Compare with Selected')
   const diffEditor = Locator('.DiffEditor')

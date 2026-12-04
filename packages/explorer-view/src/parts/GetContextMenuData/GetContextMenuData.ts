@@ -15,7 +15,7 @@ export const getContextMenuData = (state: ExplorerState): ContextMenuData => {
   return {
     applicationId,
     context: {
-      isDirectory: item ? item.type !== DirentType.File : true,
+      isDirectory: item?.type !== DirentType.File,
       uri: item?.uri || root,
     },
     entries: getMenuEntries(state),

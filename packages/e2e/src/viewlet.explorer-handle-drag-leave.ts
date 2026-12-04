@@ -22,7 +22,6 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locato
 
   // act
   await Command.execute('TestFrameWork.performAction', explorer, 'dispatchEvent', { init: { bubbles: true }, type: 'dragleave' })
-  await Command.execute('Timeout.sleep', 100)
 
   // assert
   await expect(dropTarget).toBeHidden()

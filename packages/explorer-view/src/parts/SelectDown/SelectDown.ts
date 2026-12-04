@@ -20,7 +20,7 @@ export const selectDown = (state: ExplorerState): ExplorerState => {
   }
   const newItems = items.map((item, i) => ({
     ...item,
-    selected: i === targetIndex + 1 ? true : item.selected || i === focusedIndex,
+    selected: i === targetIndex + 1 || item.selected || i === focusedIndex,
   }))
   return {
     ...state,

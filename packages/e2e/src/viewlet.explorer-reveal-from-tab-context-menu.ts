@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-reveal-from-tab-context-menu'
 
+// Skip reason: This scenario requires the integrated explorer context menu and command routing.
 export const skip = 1
 
 export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileSystem, Locator, Main, Workspace }) => {
@@ -31,8 +32,8 @@ export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileS
 
   // act
   await Main.handleTabContextMenu(0, 0, 0)
-  const closeMenuItem = Locator('text=Close').first()
-  await expect(closeMenuItem).toBeVisible()
+  const closeMenuItem = Locator('.Menu .MenuItem').nth(0)
+  await expect(closeMenuItem).toContainText('Close')
   await ContextMenu.selectItem('Reveal in Explorer')
 
   // assert

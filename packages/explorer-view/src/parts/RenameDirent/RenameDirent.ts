@@ -7,10 +7,7 @@ import * as InputSource from '../InputSource/InputSource.ts'
 
 export const renameDirent = (state: ExplorerState): Promise<ExplorerState> => {
   const { editingSessionId, focusedIndex, icons, isReadonly, items, minLineY } = state
-  if (isReadonly) {
-    return Promise.resolve(state)
-  }
-  if (items.length === 0) {
+  if (isReadonly || items.length === 0) {
     return Promise.resolve(state)
   }
   const item = items[focusedIndex]

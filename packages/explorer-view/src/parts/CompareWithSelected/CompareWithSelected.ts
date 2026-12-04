@@ -5,10 +5,7 @@ import * as OpenDiff from '../OpenDiff/OpenDiff.ts'
 export const compareWithSelected = async (state: ExplorerState): Promise<ExplorerState> => {
   const { applicationId, compareSourceUri } = state
   const focusedFile = GetFocusedFile.getFocusedFile(state)
-  if (!focusedFile) {
-    return state
-  }
-  if (!compareSourceUri || compareSourceUri === focusedFile.uri) {
+  if (!focusedFile || !compareSourceUri || compareSourceUri === focusedFile.uri) {
     return state
   }
   await OpenDiff.openDiff(compareSourceUri, focusedFile.uri, true, applicationId)

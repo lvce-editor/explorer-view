@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-long-file-name-500-emoji'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Workspace }) => {

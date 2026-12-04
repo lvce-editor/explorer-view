@@ -12,6 +12,6 @@ export const test: Test = async ({ expect, FileSystem, Locator, Workspace }) => 
   await Workspace.setUri(tmpDir)
 
   // assert
-  const newFile = Locator(`text=${fileName}`)
+  const newFile = Locator(`.Explorer .TreeItem[aria-label="${fileName}"]`)
   await expect(newFile).toBeVisible()
 }

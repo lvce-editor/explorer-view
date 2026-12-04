@@ -10,7 +10,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
       uri: `${tmpDir}/file-${index.toString().padStart(2, '0')}.txt`,
     })),
   )
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   const lastFile = Locator('.Explorer .TreeItem[aria-label="file-22.txt"]')
   const scrollBar = Locator('.Explorer .ScrollBar')
 

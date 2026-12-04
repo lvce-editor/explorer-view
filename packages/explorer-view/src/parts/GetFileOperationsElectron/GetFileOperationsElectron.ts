@@ -10,8 +10,7 @@ export const getFileOperationsElectron = (
 ): Promise<readonly FileOperation[]> => {
   const operations: FileOperation[] = []
   for (const [i, path] of paths.entries()) {
-    const fileHandle = fileHandles[i]
-    const { name } = fileHandle
+    const { name } = fileHandles[i]
     operations.push({
       from: path,
       path: join(pathSeparator, root, name),

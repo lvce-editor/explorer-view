@@ -6,15 +6,13 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, '')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(-1)
 
   // act
   await Explorer.openContextMenu(-1)
 
   // assert
-  const openContainingFolder = Locator('text=Open Containing Folder')
-  await expect(openContainingFolder).toBeVisible()
   const disabledMenuItems = Locator('.MenuItem[aria-disabled="true"]')
   await expect(disabledMenuItems).toHaveCount(1)
   await expect(disabledMenuItems).toContainText('Open Containing Folder')

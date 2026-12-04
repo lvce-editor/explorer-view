@@ -21,7 +21,7 @@ export const getNewDirentsForNewDirent = async (
   insertAtFolderBoundary = false,
   applicationId?: string,
 ): Promise<readonly ExplorerItem[]> => {
-  if (items.length === 0 || focusedIndex === -1) {
+  if (focusedIndex === -1 || items.length === 0) {
     const newDirent: ExplorerItem = {
       depth: 0,
       name: '',

@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-cut-file'
 
+// Skip reason: This WebKit case requires the explorer’s clipboard command fixture.
 export const skip = ['webkit']
 
-export const test: Test = async ({ ClipBoard, Command, ContextMenu, expect, Explorer, FileSystem, KeyBoard, Locator, Workspace }) => {
+export const test: Test = async ({ ClipBoard, ContextMenu, expect, Explorer, FileSystem, KeyBoard, Locator, Workspace }) => {
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
@@ -25,7 +26,6 @@ export const test: Test = async ({ ClipBoard, Command, ContextMenu, expect, Expl
 
   // act - cancel the cut operation
   await KeyBoard.press('Escape')
-  await Command.execute('Timeout.sleep', 100)
 
   // assert - file should no longer have cut decoration
   await expect(treeItemLabel).toHaveJSProperty('className', 'Label')

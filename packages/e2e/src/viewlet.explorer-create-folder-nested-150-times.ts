@@ -8,6 +8,7 @@ const getFolderName = (index: number): string => {
   return `folder-${index.toString().padStart(3, '0')}`
 }
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {

@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-paste-file'
 
+// Skip reason: This WebKit case requires the explorer’s clipboard command fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ClipBoard, ContextMenu, expect, Explorer, FileSystem, Locator, Workspace }) => {

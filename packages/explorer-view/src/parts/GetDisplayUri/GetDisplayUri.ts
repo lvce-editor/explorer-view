@@ -1,8 +1,5 @@
 export const getDisplayUri = (uri: string): string => {
-  if (!uri.startsWith('remote-server://')) {
-    return uri
-  }
-  if (!URL.canParse(uri)) {
+  if (!uri.startsWith('remote-server://') || !URL.canParse(uri)) {
     return uri
   }
   const parsedUri = new URL(uri)

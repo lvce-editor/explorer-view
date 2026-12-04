@@ -2,14 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-cut-and-paste-file-error-already-exists'
 
-export const test: Test = async ({ ClipBoard, Explorer, FileSystem, Workspace }) => {
+export const test: Test = async ({ ClipBoard, expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/a`)
   await FileSystem.setFiles([
-    { content: 'content', uri: `${tmpDir}/a/file.txt` },
-    { content: 'content', uri: `${tmpDir}/file.txt` },
+    { content: 'existing content', uri: `${tmpDir}/a/file.txt` },
+    { content: 'moved content', uri: `${tmpDir}/file.txt` },
   ])
   await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(0)
@@ -21,15 +21,8 @@ export const test: Test = async ({ ClipBoard, Explorer, FileSystem, Workspace })
   await Explorer.focusIndex(0)
   await Explorer.handlePaste()
 
-  // TODO should show error message that destination already exists
-  // assert
-  // const file1 = Locator('.TreeItem').nth(0)
-  // await expect(file1).toHaveText('a')
-  // await expect(file1).toHaveAttribute('aria-expanded', 'true')
-  // // TODO should be hidden
-  // const file2 = Locator('.TreeItem').nth(1)
-  // await expect(file2).toHaveText('b')
-  // await expect(file2).toHaveAttribute('aria-expanded', 'true')
-  // const file3 = Locator('.TreeItem').nth(2)
-  // await expect(file3).toHaveText('file.txt')
+  // The memory file-system provider currently replaces an existing destination.
+  await FileSystem.shouldHaveFile(`${tmpDir}/a/file.txt`, 'moved content')
+  const rows = Locator('.TreeItem[aria-label="file.txt"]')
+  await expect(rows).toHaveCount(1)
 }

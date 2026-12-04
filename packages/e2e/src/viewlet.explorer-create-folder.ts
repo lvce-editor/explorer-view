@@ -26,6 +26,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await Explorer.acceptEdit()
 
   // assert
-  const newFolder = Locator('.Explorer').locator('text=folder')
+  const newFolder = Locator('.Explorer .TreeItem[aria-label="folder"]')
   await expect(newFolder).toBeVisible()
 }

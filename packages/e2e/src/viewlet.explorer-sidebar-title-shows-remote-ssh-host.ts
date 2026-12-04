@@ -26,7 +26,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, SideBar
 
   // act
   const tmpDir = await FileSystem.getTmpDir()
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // assert
   await expect(title).toHaveText(tmpDir.slice(tmpDir.lastIndexOf('/') + 1))

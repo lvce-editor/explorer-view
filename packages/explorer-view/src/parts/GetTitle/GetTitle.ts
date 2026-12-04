@@ -13,7 +13,7 @@ export const getTitle = (state: ExplorerState): string => {
   const titlePath = isDevContainer && workspacePath.endsWith('!') ? workspacePath.slice(0, -1) : workspacePath
   const titlePathSeparator = isUri ? '/' : pathSeparator
   const normalizedTitlePath =
-    titlePath.endsWith(titlePathSeparator) && titlePath !== titlePathSeparator ? titlePath.slice(0, -titlePathSeparator.length) : titlePath
+    titlePath !== titlePathSeparator && titlePath.endsWith(titlePathSeparator) ? titlePath.slice(0, -titlePathSeparator.length) : titlePath
   const title = Path.getBaseName(titlePathSeparator, normalizedTitlePath) || normalizedTitlePath
   const decodedTitle = decodeURIComponent(title)
   if (isDevContainer) {

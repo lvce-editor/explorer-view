@@ -13,13 +13,8 @@ export const validateFileName2 = (name: string, siblingFileNames: readonly strin
     return ExplorerStrings.fileCannotStartWithBackSlash()
   }
 
-  // Disallow reserved directory names
-  if (['.', '..', '...'].includes(name)) {
-    return ExplorerStrings.theNameIsNotValid(name)
-  }
-
-  // Disallow any filename starting with ../
-  if (name.startsWith('../')) {
+  // Disallow reserved directory names and parent path prefixes.
+  if (['.', '..', '...'].includes(name) || name.startsWith('../')) {
     return ExplorerStrings.theNameIsNotValid(name)
   }
 

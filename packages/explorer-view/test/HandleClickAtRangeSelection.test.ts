@@ -20,7 +20,7 @@ const createState = (focusedIndex: number, selectedIndices: readonly number[] = 
 
 const getSelectedIndices = (state: ExplorerState): readonly number[] => {
   const { items } = state
-  return items.flatMap((item, index) => (item.selected ? [index] : []))
+  return items.map((item, index) => (item.selected ? index : -1)).filter((index) => index !== -1)
 }
 
 test('selects forward from the focused item when no multi-selection exists', async () => {

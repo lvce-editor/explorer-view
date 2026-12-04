@@ -14,6 +14,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const errorMessage = Locator('.ExplorerErrorMessage')
   await expect(errorMessage).toHaveCount(0)
   await Explorer.acceptEdit()
-  const files = Locator('.Explorer').locator('text=install.sh')
+  const files = Locator('.Explorer .TreeItem[aria-label="install.sh"]')
   await expect(files).toHaveCount(2)
 }

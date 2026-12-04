@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.explorer-delete-last-file'
+export const name = 'viewlet.explorer-delete-file'
 
 export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
@@ -18,7 +18,7 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   await Explorer.removeDirent()
 
   // assert
-  const file1 = Locator('text=file1.txt')
+  const file1 = Locator('.Explorer .TreeItem[aria-label="file1.txt"]')
   await expect(file1).toBeHidden()
   const listItems = Locator('.Explorer .ListItems')
   await expect(listItems).toBeFocused()

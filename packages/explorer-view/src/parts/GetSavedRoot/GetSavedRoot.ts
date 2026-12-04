@@ -1,3 +1,3 @@
-export const getSavedRoot = (savedState: any, workspaceUri: string | undefined): string => {
+export const getSavedRoot = (savedState: any, workspaceUri: string | null = ''): string => {
   return workspaceUri ?? ''
 }

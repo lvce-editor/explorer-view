@@ -38,13 +38,7 @@ test('getSettings - useChevrons false', async () => {
       if (settingName === 'explorer.confirmDelete') {
         return true
       }
-      if (settingName === 'explorer.sourceControlDecorations') {
-        return false
-      }
-      if (settingName === 'explorer.gitIgnoreDecorations') {
-        return false
-      }
-      if (settingName === 'explorer.preserveExpandState') {
+      if (['explorer.sourceControlDecorations', 'explorer.gitIgnoreDecorations', 'explorer.preserveExpandState'].includes(settingName)) {
         return false
       }
       if (settingName === 'files.exclude') {

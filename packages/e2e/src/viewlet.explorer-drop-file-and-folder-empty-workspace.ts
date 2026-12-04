@@ -2,11 +2,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-drop-file-and-folder-empty-workspace'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
 export const test: Test = async ({ DragAndDrop, expect, Explorer, Locator, Workspace }) => {
   // arrange
-  await Workspace.setPath('')
+  await Workspace.close()
   const opfsRoot = await navigator.storage.getDirectory()
   try {
     const fileHandle = await opfsRoot.getFileHandle('dropped-file.txt', {

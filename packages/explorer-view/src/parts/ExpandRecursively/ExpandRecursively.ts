@@ -14,7 +14,7 @@ export const expandRecursively = async (state: ExplorerState): Promise<ExplorerS
           uri: root,
         }
       : items[focusedIndex]
-  if (dirent.type !== DirentType.Directory && dirent.type !== DirentType.DirectoryExpanding && dirent.type !== DirentType.DirectoryExpanded) {
+  if (![DirentType.Directory, DirentType.DirectoryExpanding, DirentType.DirectoryExpanded].includes(dirent.type)) {
     return state
   }
   // TODO race condition: what if folder is being collapse while it is recursively expanding?

@@ -3,7 +3,7 @@ import * as Path from '../Path/Path.ts'
 export const generateUniqueName = (baseName: string, existingPaths: readonly string[], root: string): string => {
   // Handle files with extensions
   const lastDotIndex = baseName.lastIndexOf('.')
-  const hasExtension = lastDotIndex !== -1 && lastDotIndex !== 0 && lastDotIndex !== baseName.length - 1
+  const hasExtension = ![-1, 0, baseName.length - 1].includes(lastDotIndex)
 
   let nameWithoutExtension: string
   let extension: string

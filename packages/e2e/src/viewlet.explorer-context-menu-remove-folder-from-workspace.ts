@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-remove-folder-from-workspace'
 
+// Skip reason: This WebKit case depends on the explorer context-menu interaction fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -14,6 +15,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await Explorer.openContextMenu(-1)
 
   // assert
-  const menuItem = Locator('text=Remove folder from workspace')
+  const menuItem = Locator('.Menu .MenuItem', { hasText: 'Remove folder from workspace' })
   await expect(menuItem).toBeVisible()
 }
