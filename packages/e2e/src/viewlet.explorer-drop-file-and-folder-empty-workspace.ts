@@ -7,7 +7,7 @@ export const skip = ['webkit']
 
 export const test: Test = async ({ DragAndDrop, expect, Explorer, Locator, Workspace }) => {
   // arrange
-  await Workspace.setUri('')
+  await Workspace.close()
   const opfsRoot = await navigator.storage.getDirectory()
   try {
     const fileHandle = await opfsRoot.getFileHandle('dropped-file.txt', {

@@ -15,7 +15,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const savedState = await Explorer.saveState()
 
   // act
-  await Workspace.setUri('')
+  await Workspace.close()
   await Workspace.setUri(tmpDir)
   await Explorer.restoreState(savedState)
 
