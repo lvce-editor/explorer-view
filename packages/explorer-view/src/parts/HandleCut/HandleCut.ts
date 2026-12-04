@@ -18,7 +18,7 @@ export const handleCut = async (state: ExplorerState): Promise<ExplorerState> =>
   }
   const files = dirents.map((dirent) => dirent.uri)
   await ClipBoard.writeNativeFiles('cut', files)
-  await RendererWorker.invoke('Focus.setFocus', WhenExpression.FocusExplorer)
+  await RendererWorker.setFocus(WhenExpression.FocusExplorer)
   return {
     ...state,
     cutItems: files,

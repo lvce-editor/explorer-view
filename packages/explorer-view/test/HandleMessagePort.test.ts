@@ -21,7 +21,10 @@ test('connects the view directly to the renderer process', async () => {
   expect(queueCommands).toHaveBeenCalledWith(7, [['Viewlet.setDom2', 7, []]])
 
   const requestRender = jest.fn(async (_uid: number) => {})
-  const focus = jest.fn(async () => {})
+  const focusRequested = Promise.withResolvers<void>()
+  const focus = jest.fn(() => {
+    focusRequested.resolve()
+  })
   RendererWorker.set(
     Object.assign(
       createMockRpc({
@@ -38,7 +41,7 @@ test('connects the view directly to the renderer process', async () => {
   expect(requestRender).toHaveBeenCalledWith(7)
   RendererProcess.requestPostRenderFocus(7)
   await rendererProcessRpc.invoke('Viewlet.executeViewletCommand', 7, 'handleEvent', 'world')
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await focusRequested.promise
   expect(focus).toHaveBeenCalledTimes(1)
   await expect(rendererProcessRpc.invoke('Viewlet.executeViewletCommand', 7, 'missing')).rejects.toThrow('Viewlet command not found: missing')
 

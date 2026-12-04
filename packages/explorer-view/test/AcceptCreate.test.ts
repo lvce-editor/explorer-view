@@ -21,6 +21,7 @@ test.each(['', ' '.repeat(3), '\t'])('acceptCreate - rejects whitespace-only fil
 })
 
 test('acceptCreate - successful file creation', async () => {
+  const focusRequested = Promise.withResolvers<void>()
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.mkdir'() {
       return
@@ -43,7 +44,9 @@ test('acceptCreate - successful file creation', async () => {
     'IconTheme.getIcons'() {
       return Array(2).fill('')
     },
-    'Main.focus'() {},
+    'Main.focus'() {
+      focusRequested.resolve()
+    },
     'Main.openUri'() {},
   })
 
@@ -113,7 +116,7 @@ test('acceptCreate - successful file creation', async () => {
     ['Layout.handleWorkspaceRefresh'],
     ['Main.openUri', { focus: true, uri: 'memfs:///workspace/test/test.txt' }],
   ])
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await focusRequested.promise
   expect(mockRpc.invocations.at(-1)).toEqual(['Main.focus'])
 })
 
