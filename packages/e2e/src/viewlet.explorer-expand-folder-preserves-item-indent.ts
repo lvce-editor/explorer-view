@@ -16,6 +16,9 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     })),
   )
   await Workspace.setUri(tmpDir)
+  const rootFolder = Locator('.ListItems > .TreeItem[aria-label="packages"]')
+  await expect(rootFolder).toHaveAttribute('style', null)
+  await expect(rootFolder).toHaveCSS('padding-left', '12px')
   await Explorer.focusFirst()
 
   // act
@@ -33,6 +36,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const parentFolder = Locator('.ListItems > .TreeItem[aria-label="GithubClient"]')
   const childFile = Locator('.ListItems > .TreeItem[aria-label="GithubClient.ts"]')
   const childFolder = Locator('.ListItems > .TreeItem[aria-label="HelperBotClient"]')
+  await expect(childFile).toHaveAttribute('style', null)
   await expect(parentFolder).toHaveCSS('padding-left', '44px')
   await expect(childFile).toHaveCSS('padding-left', '74px')
   await expect(childFolder).toHaveCSS('padding-left', '52px')
