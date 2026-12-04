@@ -19,8 +19,12 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoa
   // assert: Enter on the same file transfers focus to the editor.
   const explorerItems = Locator('.Explorer .ListItems')
   const editorInput = Locator('.EditorInput textarea')
+  const selectedFirstTab = Locator('.MainTabSelected[title$="/a.txt"]')
+  const selectedSecondTab = Locator('.MainTabSelected[title$="/b.txt"]')
   const firstFile = Locator('.TreeItem[title$="/a.txt"]')
   const secondFile = Locator('.TreeItem[title$="/b.txt"]')
+  await expect(selectedFirstTab).toBeVisible()
+  await expect(editorInput).toBeVisible()
   await expect(explorerItems).toBeFocused()
   await KeyBoard.press('ArrowDown')
   await expect(secondFile).toHaveId('TreeItemActive')
@@ -33,8 +37,10 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoa
   await Command.execute('Explorer.focus')
   await KeyBoard.press('ArrowDown')
   await KeyBoard.press('Space')
+  await expect(selectedSecondTab).toBeVisible()
   await Command.execute('Explorer.focus')
   await KeyBoard.press('ArrowUp')
+  await expect(firstFile).toHaveId('TreeItemActive')
   await KeyBoard.press('Enter')
 
   // assert
