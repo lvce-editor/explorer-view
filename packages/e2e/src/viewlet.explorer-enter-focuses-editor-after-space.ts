@@ -26,6 +26,7 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoa
   await expect(selectedFirstTab).toBeVisible()
   await expect(editorInput).toBeVisible()
   await expect(explorerItems).toBeFocused()
+  await Command.execute('Explorer.focus')
   await Explorer.focusIndex(1)
   await expect(secondFile).toHaveId('TreeItemActive')
   await Explorer.focusIndex(0)
