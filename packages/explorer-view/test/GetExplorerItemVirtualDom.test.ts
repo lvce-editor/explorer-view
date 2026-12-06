@@ -28,7 +28,8 @@ test('basic item', () => {
   expect(dom[0].role).toBe('treeitem')
   expect(dom[0].ariaLabel).toBe('test.txt')
   expect(dom[0].ariaSelected).toBeUndefined()
-  expect(dom[0].paddingLeft).toBe(34)
+  expect(dom[0].className).toBe('TreeItem Indent-34')
+  expect(dom[0]).not.toHaveProperty('paddingLeft')
   expect(dom[0].title).toBe('/test.txt')
 })
 
