@@ -33,8 +33,7 @@ const getExpandedPaths = (
 }
 
 export const loadContent = async (state: ExplorerState, savedState: any): Promise<ExplorerState> => {
-  const { applicationId } = state
-  const { assetDir, expandedPaths: currentExpandedPaths, height, itemHeight, platform, root: currentRoot } = state
+  const { applicationId, assetDir, expandedPaths: currentExpandedPaths, height, itemHeight, platform, root: currentRoot } = state
   const { confirmDelete, excluded, gitIgnoreDecorations, preserveExpandState, sourceControlDecorations, useChevrons } =
     await GetSettings.getSettings()
   const workspaceUri = await GetWorkspaceUri.getWorkspaceUri(applicationId)
@@ -53,7 +52,7 @@ export const loadContent = async (state: ExplorerState, savedState: any): Promis
     const decorations = await GetFileDecorations.getFileDecorations(
       scheme,
       root,
-      restoredDirents.filter((item: any) => item.depth === 1).map((item: any) => item.path),
+      restoredDirents.filter((item: any) => item.depth === 1).map((item: any) => item.uri),
       sourceControlDecorations,
       assetDir,
       platform,

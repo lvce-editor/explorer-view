@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
+    "noFallthroughCasesInSwitch": true,
+    "libReplacement": false,
     "target": "esnext",
-    "lib": ["esnext", "WebWorker"],
+    "lib": ["esnext", "webworker"],
     "checkJs": true,
     "module": "nodenext",
     "types": ["node"],
@@ -22,5 +24,6 @@
     "noUnusedParameters": true,
     "noUnusedLocals": true
   },
-  "include": ["scripts", "src", "test"]
+  "include": ["src", "test", "fixtures"],
+  "exclude": ["scripts", "fixtures/sample.directory-cache/dist"]
 }

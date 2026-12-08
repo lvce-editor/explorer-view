@@ -1,6 +1,7 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-expand-folder-1m-items'
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, Locator, Workspace }) => {
@@ -8,7 +9,7 @@ export const test: Test = async ({ expect, Explorer, Extension, Locator, Workspa
   const extensionUri = import.meta.resolve('../fixtures/sample.file-system-provider-expand-folder-1m-items')
   await Extension.addWebExtension(extensionUri)
   const workspacePath = 'extension-host://xyz://'
-  await Workspace.setPath(workspacePath)
+  await Workspace.setUri(workspacePath)
 
   // act
   await Explorer.focusFirst()

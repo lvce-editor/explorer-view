@@ -1,6 +1,12 @@
 const RE_CHARACTERS = /^[a-zA-Z.-]+$/
 const RE_LEADING_DIGITS = /^\d+/
 const RE_LEADING_ZEROES = /^0+/
+const cache: { numericCollator?: Intl.Collator } = {}
+
+const getOrCreateNumericCollator = (): Intl.Collator => {
+  cache.numericCollator ??= new Intl.Collator('en', { numeric: true })
+  return cache.numericCollator
+}
 
 const compareLeadingDigits = (a: string, b: string): number => {
   const normalizedA = a.replace(RE_LEADING_ZEROES, '') || '0'
@@ -15,8 +21,8 @@ const compareLeadingDigits = (a: string, b: string): number => {
 }
 
 const compareLeadingNumbers = (a: string, b: string): number => {
-  const leadingDigitsA = a.match(RE_LEADING_DIGITS)?.[0]
-  const leadingDigitsB = b.match(RE_LEADING_DIGITS)?.[0]
+  const leadingDigitsA = RE_LEADING_DIGITS.exec(a)?.[0]
+  const leadingDigitsB = RE_LEADING_DIGITS.exec(b)?.[0]
   if (leadingDigitsA && leadingDigitsB) {
     return compareLeadingDigits(leadingDigitsA, leadingDigitsB)
   }
@@ -30,5 +36,5 @@ export const compareStringNumeric = (a: string, b: string): number => {
   if (RE_CHARACTERS.test(a) && RE_CHARACTERS.test(b)) {
     return a < b ? -1 : 1
   }
-  return compareLeadingNumbers(a, b) || a.localeCompare(b, 'en', { numeric: true })
+  return compareLeadingNumbers(a, b) || getOrCreateNumericCollator().compare(a, b)
 }

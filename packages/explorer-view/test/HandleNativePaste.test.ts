@@ -28,14 +28,14 @@ test('copies a native Electron file into the focused workspace folder', async ()
   const state = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [{ depth: 0, name: 'src', path: '/workspace/src', selected: false, type: DirentType.Directory }],
+    items: [{ depth: 0, name: 'src', selected: false, type: DirentType.Directory, uri: '/workspace/src' }],
     platform: PlatformType.Electron,
     root: '/workspace',
   }
 
   await handleNativePaste(state, [41])
 
-  expect(rendererRpc.invocations).toEqual([
+  expect(rendererRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileHandles.get', [41]],
     ['FileSystem.readDirWithFileTypes', '/workspace/src'],
     ['FileSystem.copy', '/home/test/Main.elm', '/workspace/src/Main.elm'],
@@ -54,7 +54,7 @@ test('falls back to the internal clipboard when the paste event has no files', a
   const result = await handleNativePaste(state, [])
 
   expect(result).toBe(state)
-  expect(rendererRpc.invocations).toEqual([['ClipBoard.readNativeFiles']])
+  expect(rendererRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([['ClipBoard.readNativeFiles']])
 })
 
 test('does not paste native files into a readonly workspace', async () => {

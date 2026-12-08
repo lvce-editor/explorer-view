@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-undo-delete-folder'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -10,7 +11,7 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/folder`)
   await FileSystem.writeFile(`${tmpDir}/folder/nested.txt`, 'content')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusFirst()
   await Explorer.expandAll()
 

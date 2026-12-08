@@ -2,7 +2,14 @@ import * as DirentType from '../DirentType/DirentType.ts'
 import { isExcluded } from '../IsExcluded/IsExcluded.ts'
 import * as SortExplorerItems from '../SortExplorerItems/SortExplorerItems.ts'
 
-export const getSavedChildDirents = (map: any, path: any, depth: any, excluded: any, pathSeparator: any, root: string = path): readonly any[] => {
+export const getSavedChildDirents = (
+  map: any,
+  path: string,
+  depth: number,
+  excluded: readonly string[],
+  pathSeparator: string,
+  root: string = path,
+): readonly any[] => {
   let children = map[path]
   if (!children) {
     return []
@@ -27,10 +34,10 @@ export const getSavedChildDirents = (map: any, path: any, depth: any, excluded: 
       dirents.push({
         depth,
         name,
-        path: childPath,
         posInSet: i + 1,
         setSize: visibleLength,
         type: DirentType.DirectoryExpanded,
+        uri: childPath,
       })
       const descendants = getSavedChildDirents(map, childPath, depth + 1, excluded, pathSeparator, root)
       for (const descendant of descendants) {
@@ -40,10 +47,10 @@ export const getSavedChildDirents = (map: any, path: any, depth: any, excluded: 
       dirents.push({
         depth,
         name,
-        path: childPath,
         posInSet: i + 1,
         setSize: visibleLength,
         type,
+        uri: childPath,
       })
     }
   }

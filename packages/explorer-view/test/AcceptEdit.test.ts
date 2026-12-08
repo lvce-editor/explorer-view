@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { expect, jest, test } from '@jest/globals'
 import type { ExplorerState } from '../src/parts/ExplorerState/ExplorerState.ts'
 import * as ViewletExplorerAcceptEdit from '../src/parts/AcceptEdit/AcceptEdit.ts'
 import * as ViewletExplorer from '../src/parts/Create/Create.ts'
@@ -76,8 +76,7 @@ test('acceptEdit - restores script input source for commands', async () => {
 })
 
 test.skip('acceptEdit - rename', async () => {
-  // @ts-ignore
-  FileSystem.rename.mockImplementation(() => {})
+  jest.mocked(FileSystem.rename).mockResolvedValue(undefined)
   const state: ExplorerState = {
     ...ViewletExplorer.create(1, '', 0, 0, 0, 0, [], 0),
     deltaY: 0,
@@ -90,10 +89,10 @@ test.skip('acceptEdit - rename', async () => {
       {
         depth: 1,
         name: 'a.txt',
-        path: '/test/a.txt',
         posInSet: 1,
         setSize: 1,
         type: DirentType.File,
+        uri: '/test/a.txt',
       },
     ],
     maxLineY: 2,
@@ -107,10 +106,10 @@ test.skip('acceptEdit - rename', async () => {
       {
         depth: 1,
         name: 'b.txt',
-        path: '/test/b.txt',
         posInSet: 1,
         setSize: 1,
         type: DirentType.File,
+        uri: '/test/b.txt',
       },
     ],
   })
@@ -119,8 +118,7 @@ test.skip('acceptEdit - rename', async () => {
 })
 
 test.skip('acceptEdit - rename - nested file', async () => {
-  // @ts-ignore
-  FileSystem.rename.mockImplementation(() => {})
+  jest.mocked(FileSystem.rename).mockResolvedValue(undefined)
   const state: ExplorerState = {
     ...ViewletExplorer.create(1, '', 0, 0, 0, 0, [], 0),
     deltaY: 0,
@@ -133,18 +131,18 @@ test.skip('acceptEdit - rename - nested file', async () => {
       {
         depth: 1,
         name: 'a',
-        path: '/test/a',
         posInSet: 1,
         setSize: 1,
         type: DirentType.Directory,
+        uri: '/test/a',
       },
       {
         depth: 2,
         name: 'b.txt',
-        path: '/test/a/b.txt',
         posInSet: 1,
         setSize: 1,
         type: DirentType.File,
+        uri: '/test/a/b.txt',
       },
     ],
     maxLineY: 2,
@@ -159,26 +157,25 @@ test.skip('acceptEdit - rename - nested file', async () => {
       {
         depth: 1,
         name: 'a',
-        path: '/test/a',
         posInSet: 1,
         setSize: 1,
         type: DirentType.Directory,
+        uri: '/test/a',
       },
       {
         depth: 2,
         name: 'c.txt',
-        path: '/test/a/c.txt',
         posInSet: 1,
         setSize: 1,
         type: DirentType.File,
+        uri: '/test/a/c.txt',
       },
     ],
   })
 })
 
 test.skip('acceptEdit - create - insert folder', async () => {
-  // @ts-ignore
-  FileSystem.mkdir.mockImplementation(() => {})
+  jest.mocked(FileSystem.mkdir).mockResolvedValue(undefined)
   const state: ExplorerState = {
     ...ViewletExplorer.create(1, '', 0, 0, 0, 0, [], 0),
     deltaY: 0,
@@ -191,26 +188,26 @@ test.skip('acceptEdit - create - insert folder', async () => {
       {
         depth: 1,
         name: 'a',
-        path: '/test/a',
         posInSet: 1,
         setSize: 3,
         type: DirentType.Directory,
+        uri: '/test/a',
       },
       {
         depth: 1,
         name: 'b',
-        path: '/test/b',
         posInSet: 2,
         setSize: 3,
         type: DirentType.Directory,
+        uri: '/test/b',
       },
       {
         depth: 1,
         name: 'd',
-        path: '/test/d',
         posInSet: 3,
         setSize: 3,
         type: DirentType.Directory,
+        uri: '/test/d',
       },
     ],
     maxLineY: 2,
@@ -225,34 +222,34 @@ test.skip('acceptEdit - create - insert folder', async () => {
       {
         depth: 1,
         name: 'a',
-        path: '/test/a',
         posInSet: 1,
         setSize: 4,
         type: DirentType.Directory,
+        uri: '/test/a',
       },
       {
         depth: 1,
         name: 'b',
-        path: '/test/b',
         posInSet: 2,
         setSize: 4,
         type: DirentType.Directory,
+        uri: '/test/b',
       },
       {
         depth: 1,
         name: 'c',
-        path: '/test/c',
         posInSet: 3,
         setSize: 4,
         type: DirentType.Directory,
+        uri: '/test/c',
       },
       {
         depth: 1,
         name: 'd',
-        path: '/test/d',
         posInSet: 3, // TODO should be 4
         setSize: 3, // TODO should be 4
         type: DirentType.Directory,
+        uri: '/test/d',
       },
     ],
   })

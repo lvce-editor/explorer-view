@@ -1,6 +1,7 @@
 import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
 import type { FileDecoration } from '../FileDecoration/FileDecoration.ts'
 import type { FileIconCache } from '../FileIconCache/FileIconCache.ts'
+import type { RawDirent } from '../RawDirent/RawDirent.ts'
 import type { VisibleExplorerItem } from '../VisibleExplorerItem/VisibleExplorerItem.ts'
 
 export interface ExplorerState {
@@ -14,6 +15,15 @@ export interface ExplorerState {
   readonly decorations: readonly FileDecoration[]
   readonly defaultPaddingLeft: number
   readonly deltaY: number
+  readonly directoryPreload?:
+    | {
+        readonly applicationId?: string | undefined
+        dirents: readonly RawDirent[] | undefined
+        promise: Promise<void>
+        readonly root: string
+        readonly uri: string
+      }
+    | undefined
   readonly dropTargets: readonly number[]
   readonly editingErrorMessage: string
   readonly editingIcon: string
@@ -38,6 +48,7 @@ export interface ExplorerState {
   readonly focusedIndex: number
   readonly focusWord: string
   readonly focusWordTimeout: number
+  readonly gitIgnoreCache: Readonly<Record<string, boolean>>
   readonly gitIgnoreDecorations: boolean
   readonly gitIgnoreGeneration: number
   readonly handleOffset: number
@@ -55,6 +66,7 @@ export interface ExplorerState {
   readonly maxIndent: number
   readonly maxLineY: number
   readonly minLineY: number
+  readonly nativeDragPaths: readonly string[]
   readonly padding: number
   readonly parentUid: number
   readonly pasteShouldMove: boolean
@@ -72,6 +84,7 @@ export interface ExplorerState {
   readonly version: number
   readonly visibleExplorerItems: readonly VisibleExplorerItem[]
   readonly width: number
+  readonly workspaceProgressMessage: string
   readonly x: number
   readonly y: number
 }

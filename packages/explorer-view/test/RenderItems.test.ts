@@ -12,9 +12,9 @@ test('renderItems - basic', () => {
       {
         depth: 0,
         name: 'test',
-        path: '/test',
         selected: false,
         type: 1,
+        uri: '/test',
       },
     ],
     width: 500,
@@ -33,9 +33,9 @@ test('renderItems - narrow width', () => {
       {
         depth: 0,
         name: 'test',
-        path: '/test',
         selected: false,
         type: 1,
+        uri: '/test',
       },
     ],
     width: 400,
@@ -57,9 +57,9 @@ test('renderItems - load error message', () => {
       {
         depth: 0,
         name: 'test',
-        path: '/test',
         selected: false,
         type: 1,
+        uri: '/test',
       },
     ],
     root: '/workspace',
@@ -167,16 +167,35 @@ test('renderItems - displays a fallback code for load errors without a code', ()
   )
 })
 
-test('renderItems - local Electron drags prevent the HTML drag before requesting native dragging', () => {
+test('renderItems - local Electron workspaces prevent the HTML drag before requesting native dragging', () => {
   const state = {
     ...createDefaultState(),
     focusedIndex: 0,
     initial: false,
-    items: [{ depth: 1, name: 'a.txt', path: '/a.txt', posInSet: 1, selected: false, setSize: 1, type: 7 }],
+    items: [{ depth: 1, name: 'a.txt', posInSet: 1, selected: false, setSize: 1, type: 7, uri: '/a.txt' }],
     platform: 2,
-    pointerDownIndex: 0,
     root: '/',
   }
-  const dom = renderItems(state, state)[2]
-  expect(dom.find((node: any) => node.role === 'tree').onDragStart).toBe(DomEventListenerFunctions.HandleNativeDragStart)
+  const dom = renderItems(state, state)[2] as readonly { readonly onDragStart?: number; readonly role?: string }[]
+  expect(dom.find((node) => node.role === 'tree')?.onDragStart).toBe(DomEventListenerFunctions.HandleNativeDragStart)
+})
+
+test('renderItems - displays workspace progress instead of stale explorer content', () => {
+  const oldState = createDefaultState()
+  const newState = {
+    ...oldState,
+    root: 'remote-ssh://example.com/workspace',
+    workspaceProgressMessage: 'Opening Remote Workspace…',
+  }
+
+  expect(renderItems(oldState, newState)[2]).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        role: 'status',
+      }),
+      expect.objectContaining({
+        text: 'Opening Remote Workspace…',
+      }),
+    ]),
+  )
 })

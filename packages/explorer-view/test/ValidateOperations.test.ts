@@ -50,11 +50,15 @@ test('should return empty array when copy operations are valid', () => {
   expect(result).toEqual([])
 })
 
-test('should return error when copying folder into its own subfolder', () => {
+test.each([
+  { name: 'should return error when copying folder into its own subfolder', path: 'test:///folder1/subfolder' },
+  { name: 'should return error when copying folder into nested subfolder', path: 'test:///folder1/subfolder/nested' },
+  { name: 'should return error with Windows path separators', path: 'test:///folder1\\subfolder' },
+] as const)('$name', ({ path }) => {
   const operations: FileOperation[] = [
     {
       from: 'test:///folder1',
-      path: 'test:///folder1/subfolder',
+      path,
       type: FileOperationType.Copy,
     },
   ]
@@ -62,71 +66,16 @@ test('should return error when copying folder into its own subfolder', () => {
   expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
 })
 
-test('should return error when copying folder into nested subfolder', () => {
+test.each([
+  { name: 'should return empty array when copying file into folder', value: 'test:///file.txt', value2: 'test:///folder/file.txt' },
+  { name: 'should return empty array when copying folder to different location', value: 'test:///folder1', value2: 'test:///folder2' },
+  { name: 'should return empty array when copying folder to parent directory', value: 'test:///folder1/subfolder', value2: 'test:///folder1' },
+  { name: 'should return empty array when paths are exactly the same', value: 'test:///folder1', value2: 'test:///folder1' },
+] as const)('$name', ({ value, value2 }) => {
   const operations: FileOperation[] = [
     {
-      from: 'test:///folder1',
-      path: 'test:///folder1/subfolder/nested',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
-})
-
-test('should return error with Windows path separators', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///folder1',
-      path: 'test:///folder1\\subfolder',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
-})
-
-test('should return empty array when copying file into folder', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///file.txt',
-      path: 'test:///folder/file.txt',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual([])
-})
-
-test('should return empty array when copying folder to different location', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///folder1',
-      path: 'test:///folder2',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual([])
-})
-
-test('should return empty array when copying folder to parent directory', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///folder1/subfolder',
-      path: 'test:///folder1',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual([])
-})
-
-test('should return empty array when paths are exactly the same', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///folder1',
-      path: 'test:///folder1',
+      from: value,
+      path: value2,
       type: FileOperationType.Copy,
     },
   ]
@@ -178,47 +127,16 @@ test('should handle mixed operation types with invalid copy', () => {
   expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
 })
 
-test('should handle paths with trailing separators', () => {
+test.each([
+  { from: 'test:///folder1/', name: 'trailing separators', path: 'test:///folder1/subfolder/' },
+  { from: 'test:///folder1', name: 'mixed path separators', path: 'test:///folder1\\subfolder' },
+  { from: 'test:///folder1', name: 'relative paths', path: 'test:///folder1/subfolder' },
+  { from: 'test:///a/b/c/d/e/folder1', name: 'deep nested paths', path: 'test:///a/b/c/d/e/folder1/subfolder' },
+] as const)('should handle $name', ({ from, path }) => {
   const operations: FileOperation[] = [
     {
-      from: 'test:///folder1/',
-      path: 'test:///folder1/subfolder/',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
-})
-
-test('should handle mixed path separators', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///folder1',
-      path: 'test:///folder1\\subfolder',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
-})
-
-test('should handle relative paths', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///folder1',
-      path: 'test:///folder1/subfolder',
-      type: FileOperationType.Copy,
-    },
-  ]
-  const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
-})
-
-test('should handle deep nested paths', () => {
-  const operations: FileOperation[] = [
-    {
-      from: 'test:///a/b/c/d/e/folder1',
-      path: 'test:///a/b/c/d/e/folder1/subfolder',
+      from,
+      path,
       type: FileOperationType.Copy,
     },
   ]

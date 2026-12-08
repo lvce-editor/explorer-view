@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-new-folder-preserves-expanded-subtree'
 
+// Skip reason: This WebKit case depends on the explorer context-menu interaction fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -14,7 +15,7 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
     { content: '{}', uri: `${tmpDir}/sample-files/package.json` },
     { content: '', uri: `${tmpDir}/scripts/test.js` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(0)
   await Explorer.clickCurrent()
   await Explorer.focusIndex(1)
@@ -33,6 +34,7 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
   const ogv = treeItems.nth(4)
   const packageJson = treeItems.nth(5)
   const inputRow = treeItems.nth(6)
+  const input = inputRow.locator('input')
   const scripts = treeItems.nth(7)
   await expect(treeItems).toHaveCount(8)
   await expect(sampleFiles).toHaveText('sample-files')
@@ -41,7 +43,7 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
   await expect(webm).toHaveText('big_buck_bunny.webm')
   await expect(ogv).toHaveText('echo-hereweare.ogv')
   await expect(packageJson).toHaveText('package.json')
-  await expect(inputRow.locator('input')).toBeFocused()
+  await expect(input).toBeFocused()
   await expect(inputRow).toHaveAttribute('aria-level', '2')
   await expect(scripts).toHaveText('scripts')
 }

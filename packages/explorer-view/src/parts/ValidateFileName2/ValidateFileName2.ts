@@ -2,7 +2,7 @@ import * as Character from '../Character/Character.ts'
 import * as ExplorerStrings from '../ExplorerStrings/ExplorerStrings.ts'
 
 export const validateFileName2 = (name: string, siblingFileNames: readonly string[] = []): string => {
-  if (!name) {
+  if (!name.trim()) {
     const editingErrorMessage = ExplorerStrings.fileOrFolderNameMustBeProvided()
     return editingErrorMessage
   }
@@ -13,14 +13,9 @@ export const validateFileName2 = (name: string, siblingFileNames: readonly strin
     return ExplorerStrings.fileCannotStartWithBackSlash()
   }
 
-  // Disallow reserved directory names
-  if (['.', '..', '...'].includes(name)) {
-    return ExplorerStrings.theNameIsNotValid()
-  }
-
-  // Disallow any filename starting with ../
-  if (name.startsWith('../')) {
-    return ExplorerStrings.theNameIsNotValid()
+  // Disallow reserved directory names and parent path prefixes.
+  if (['.', '..', '...'].includes(name) || name.startsWith('../')) {
+    return ExplorerStrings.theNameIsNotValid(name)
   }
 
   // Check if file already exists

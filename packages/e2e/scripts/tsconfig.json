@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noFallthroughCasesInSwitch": true,
+    "libReplacement": false,
+    "lib": ["esnext", "dom"],
+    "rootDir": ".",
+    "allowImportingTsExtensions": true,
+    "assumeChangesOnlyAffectDirectDependencies": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitAny": true,
+    "noUncheckedSideEffectImports": true,
+    "strict": true
+  },
+  "include": ["*.mjs"],
+  "exclude": []
+}

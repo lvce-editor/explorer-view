@@ -1,4 +1,3 @@
-import { terminate } from '@lvce-editor/viewlet-registry'
 import * as AcceptEdit from '../AcceptEdit/AcceptEdit.ts'
 import * as CancelEdit from '../CancelEdit/CancelEdit.ts'
 import * as CancelTypeAhead from '../CancelTypeAhead/CancelTypeAhead.ts'
@@ -21,6 +20,7 @@ import * as FocusNone from '../FocusNone/FocusNone.ts'
 import * as FocusPrevious from '../FocusPrevious/FocusPrevious.ts'
 import { getComponentDom } from '../GetComponentDom/GetComponentDom.ts'
 import * as GetComponentState from '../GetComponentState/GetComponentState.ts'
+import * as GetContextMenuData from '../GetContextMenuData/GetContextMenuData.ts'
 import * as GetKeyBindings from '../GetKeyBindings/GetKeyBindings.ts'
 import * as GetMenuEntries2 from '../GetMenuEntries2/GetMenuEntries2.ts'
 import * as GetMenuEntries from '../GetMenuEntries/GetMenuEntries.ts'
@@ -50,6 +50,7 @@ import * as HandleDrop from '../HandleDrop/HandleDrop.ts'
 import { handleDropIndex } from '../HandleDropIndex/HandleDropIndex.ts'
 import { handleEscape } from '../HandleEscape/HandleEscape.ts'
 import * as HandleFocus from '../HandleFocus/HandleFocus.ts'
+import { handleGitIgnoreChange } from '../HandleGitIgnoreChange/HandleGitIgnoreChange.ts'
 import * as HandleIconThemeChange from '../HandleIconThemeChange/HandleIconThemeChange.ts'
 import * as HandleInputBlur from '../HandleInputBlur/HandleInputBlur.ts'
 import * as HandleInputClick from '../HandleInputClick/HandleInputClick.ts'
@@ -67,6 +68,7 @@ import { handleScrollBarMove } from '../HandleScrollBarMove/HandleScrollBarMove.
 import * as HandleUpload from '../HandleUpload/HandleUpload.ts'
 import * as HandleWheel from '../HandleWheel/HandleWheel.ts'
 import * as HandleWorkspaceChange from '../HandleWorkspaceChange/HandleWorkspaceChange.ts'
+import * as HandleWorkspaceProgress from '../HandleWorkspaceProgress/HandleWorkspaceProgress.ts'
 import { handleWorkspaceRefresh } from '../HandleWorkspaceRefresh/HandleWorkspaceRefresh.ts'
 import * as Initialize from '../Initialize/Initialize.ts'
 import * as LoadContent from '../LoadContent/LoadContent.ts'
@@ -90,6 +92,7 @@ import * as SelectIndices from '../SelectIndices/SelectIndices.ts'
 import * as SelectUp from '../SelectUp/SelectUp.ts'
 import * as SetComponentState from '../SetComponentState/SetComponentState.ts'
 import * as SetDeltaY from '../SetDeltaY/SetDeltaY.ts'
+import { terminate } from '../Terminate/Terminate.ts'
 import * as ToggleIndividualSelection from '../ToggleIndividualSelection/ToggleIndividualSelection.ts'
 import * as UpdateEditingValue from '../UpdateEditingValue/UpdateEditingValue.ts'
 import * as UpdateIcons from '../UpdateIcons/UpdateIcons.ts'
@@ -121,6 +124,7 @@ export const commandMap = {
   'Explorer.getCommandIds': WrapCommand.getCommandIds,
   'Explorer.getComponentDom': getComponentDom,
   'Explorer.getComponentState': GetComponentState.getComponentState,
+  'Explorer.getContextMenuData': WrapCommand.wrapGetter(GetContextMenuData.getContextMenuData),
   'Explorer.getKeyBindings': GetKeyBindings.getKeyBindings,
   'Explorer.getMenuEntries': GetMenuEntries.getMenuEntries,
   'Explorer.getMenuEntries2': WrapCommand.wrapGetter(GetMenuEntries2.getMenuEntries2),
@@ -150,6 +154,7 @@ export const commandMap = {
   'Explorer.handleDropIndex': WrapCommand.wrapListItemCommand(handleDropIndex),
   'Explorer.handleEscape': WrapCommand.wrapListItemCommand(handleEscape),
   'Explorer.handleFocus': WrapCommand.wrapListItemCommand(HandleFocus.handleFocus),
+  'Explorer.handleGitIgnoreChange': WrapCommand.wrapListItemCommand(handleGitIgnoreChange),
   'Explorer.handleIconThemeChange': WrapCommand.wrapListItemCommand(HandleIconThemeChange.handleIconThemeChange),
   'Explorer.handleInputBlur': WrapCommand.wrapListItemCommand(HandleInputBlur.handleInputBlur),
   'Explorer.handleInputClick': WrapCommand.wrapListItemCommand(HandleInputClick.handleInputClick),
@@ -167,6 +172,7 @@ export const commandMap = {
   'Explorer.handleUpload': WrapCommand.wrapListItemCommand(HandleUpload.handleUpload),
   'Explorer.handleWheel': WrapCommand.wrapListItemCommand(HandleWheel.handleWheel),
   'Explorer.handleWorkspaceChange': WrapCommand.wrapListItemCommandImmediate(HandleWorkspaceChange.handleWorkspaceChange),
+  'Explorer.handleWorkspaceProgress': WrapCommand.wrapListItemCommandImmediate(HandleWorkspaceProgress.handleWorkspaceProgress),
   'Explorer.handleWorkspaceRefresh': WrapCommand.wrapListItemCommandImmediate(handleWorkspaceRefresh),
   'Explorer.initialize': Initialize.initialize,
   'Explorer.loadContent': WrapCommand.wrapListItemCommand(LoadContent.loadContent),

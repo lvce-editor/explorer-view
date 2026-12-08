@@ -6,7 +6,7 @@ import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 
 export const handleMessagePort = async (
   port: MessagePort,
-  viewletCommandMap: Readonly<Record<string, unknown>>,
+  viewletCommandMap: Readonly<Record<string, (...args: readonly any[]) => unknown>>,
   setAsRendererProcess = true,
 ): Promise<void> => {
   const executeViewletCommand = async (uid: number, command: string, ...args: readonly any[]): Promise<void> => {
@@ -17,6 +17,12 @@ export const handleMessagePort = async (
     const applicationId = ExplorerStates.get(uid)?.newState.applicationId
     await fn(uid, ...args)
     await RendererWorker.invoke('Viewlet.requestRender', uid)
+    const focusSelector = RendererProcess.takePostRenderFocusSelector(uid)
+    if (focusSelector) {
+      setTimeout(() => {
+        void RendererProcess.invoke('Viewlet.focusSelector', uid, focusSelector).catch(() => {})
+      }, 0)
+    }
     if (RendererProcess.takePostRenderFocus(uid)) {
       setTimeout(() => {
         void ApplicationRpc.invokeForView(applicationId, uid, 'Main.focus').catch(() => {})

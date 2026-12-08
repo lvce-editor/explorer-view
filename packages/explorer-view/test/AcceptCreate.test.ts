@@ -8,20 +8,20 @@ import * as ExplorerEditingType from '../src/parts/ExplorerEditingType/ExplorerE
 import * as ExplorerStrings from '../src/parts/ExplorerStrings/ExplorerStrings.ts'
 import * as FocusId from '../src/parts/FocusId/FocusId.ts'
 
-test.skip('acceptCreate - empty file name', async () => {
+test.each(['', ' '.repeat(3), '\t'])('acceptCreate - rejects whitespace-only file name %j without filesystem operations', async (editingValue) => {
+  using mockRpc = RendererWorker.registerMockRpc({})
   const state: ExplorerState = {
     ...createDefaultState(),
-    editingValue: '',
+    editingValue,
   }
 
   const result = await acceptCreate(state, DirentType.File)
-  expect(result).toEqual({
-    ...state,
-    editingErrorMessage: ExplorerStrings.fileOrFolderNameMustBeProvided(),
-  })
+  expect(result.editingErrorMessage).toBe(ExplorerStrings.fileOrFolderNameMustBeProvided())
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('acceptCreate - successful file creation', async () => {
+  const focusRequested = Promise.withResolvers<void>()
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.mkdir'() {
       return
@@ -44,7 +44,9 @@ test('acceptCreate - successful file creation', async () => {
     'IconTheme.getIcons'() {
       return Array(2).fill('')
     },
-    'Main.focus'() {},
+    'Main.focus'() {
+      focusRequested.resolve()
+    },
     'Main.openUri'() {},
   })
 
@@ -60,18 +62,18 @@ test('acceptCreate - successful file creation', async () => {
       {
         depth: 0,
         name: 'test',
-        path: 'memfs:///workspace/test',
         selected: false,
         type: DirentType.Directory,
+        uri: 'memfs:///workspace/test',
       },
       {
         depth: 1,
         name: 'test.txt',
-        path: 'memfs:///workspace/test/test.txt',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.EditingFile,
+        uri: 'memfs:///workspace/test/test.txt',
       },
     ],
     minLineY: 0,
@@ -89,24 +91,24 @@ test('acceptCreate - successful file creation', async () => {
       {
         depth: 1,
         name: 'test',
-        path: 'memfs:///workspace/test',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.DirectoryExpanded,
+        uri: 'memfs:///workspace/test',
       },
       {
         depth: 2,
         name: 'test.txt',
-        path: 'memfs:///workspace/test/test.txt',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.File,
+        uri: 'memfs:///workspace/test/test.txt',
       },
     ],
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.mkdir', 'memfs:///workspace/test'],
     ['FileSystem.writeFile', 'memfs:///workspace/test/test.txt', ''],
     ['FileSystem.readDirWithFileTypes', 'memfs:///workspace'],
@@ -114,7 +116,7 @@ test('acceptCreate - successful file creation', async () => {
     ['Layout.handleWorkspaceRefresh'],
     ['Main.openUri', { focus: true, uri: 'memfs:///workspace/test/test.txt' }],
   ])
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await focusRequested.promise
   expect(mockRpc.invocations.at(-1)).toEqual(['Main.focus'])
 })
 
@@ -156,18 +158,18 @@ test('acceptCreate - successful folder creation does not open uri', async () => 
       {
         depth: 0,
         name: 'test',
-        path: 'memfs:///workspace/test',
         selected: false,
         type: DirentType.Directory,
+        uri: 'memfs:///workspace/test',
       },
       {
         depth: 1,
         name: 'newfolder',
-        path: 'memfs:///workspace/test/newfolder',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.EditingFolder,
+        uri: 'memfs:///workspace/test/newfolder',
       },
     ],
     minLineY: 0,
@@ -178,7 +180,7 @@ test('acceptCreate - successful folder creation does not open uri', async () => 
   expect(result.editingIndex).toBe(-1)
   expect(result.editingType).toBe(ExplorerEditingType.None)
   expect(result.focus).toBe(FocusId.List)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.mkdir', 'memfs:///workspace/test'],
     ['FileSystem.mkdir', 'memfs:///workspace/test/newfolder'],
     ['FileSystem.readDirWithFileTypes', 'memfs:///workspace'],
@@ -228,20 +230,20 @@ test('acceptCreate - nested folder creation uses the file parent when a file is 
       {
         depth: 0,
         name: 'file1.txt',
-        path: 'memfs:///workspace/file1.txt',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.File,
+        uri: 'memfs:///workspace/file1.txt',
       },
       {
         depth: 0,
         name: '',
-        path: 'memfs:///workspace',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.EditingFolder,
+        uri: 'memfs:///workspace',
       },
     ],
     minLineY: 0,
@@ -251,7 +253,7 @@ test('acceptCreate - nested folder creation uses the file parent when a file is 
 
   await acceptCreate(state, DirentType.Directory)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.mkdir', 'memfs:///workspace/a'],
     ['FileSystem.mkdir', 'memfs:///workspace/a/b'],
     ['FileSystem.mkdir', 'memfs:///workspace/a/b/c'],

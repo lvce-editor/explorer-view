@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-many-files-20000'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 const totalFiles = 20_000
@@ -21,7 +22,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     )
   }
 
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Explorer.focusIndex(0)

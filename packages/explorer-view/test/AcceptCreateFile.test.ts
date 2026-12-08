@@ -6,6 +6,7 @@ import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaul
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 
 test('acceptCreateFile', async () => {
+  const focusRequested = Promise.withResolvers<void>()
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.createFile'() {},
     'FileSystem.readDirWithFileTypes'(...params: any[]) {
@@ -22,7 +23,9 @@ test('acceptCreateFile', async () => {
     'IconTheme.getIcons'() {
       return ['folder-icon']
     },
-    'Main.focus'() {},
+    'Main.focus'() {
+      focusRequested.resolve()
+    },
     'Main.openUri'() {},
   })
 
@@ -34,9 +37,9 @@ test('acceptCreateFile', async () => {
       {
         depth: 0,
         name: 'test',
-        path: 'test',
         selected: false,
         type: 1,
+        uri: 'test',
       },
     ],
     root: '/test',
@@ -49,6 +52,6 @@ test('acceptCreateFile', async () => {
     ['Layout.handleWorkspaceRefresh'],
     ['Main.openUri', { focus: true, uri: 'test/test.txt' }],
   ])
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await focusRequested.promise
   expect(mockRpc.invocations.at(-1)).toEqual(['Main.focus'])
 })

@@ -4,18 +4,18 @@ import * as ExplorerEditingType from '../ExplorerEditingType/ExplorerEditingType
 
 export const getEditingIcon = async (editingType: number, value: string, direntType?: number): Promise<string> => {
   if (editingType === ExplorerEditingType.CreateFile) {
-    return Rpc.invoke('IconTheme.getFileIcon', { name: value })
+    return Rpc.getFileIcon({ name: value })
   }
   if (editingType === ExplorerEditingType.Rename) {
     if (direntType === DirentType.File || direntType === DirentType.EditingFile) {
-      return Rpc.invoke('IconTheme.getFileIcon', { name: value })
+      return Rpc.getFileIcon({ name: value })
     }
     if (direntType !== undefined && [DirentType.Directory, DirentType.EditingFolder, DirentType.EditingDirectoryExpanded].includes(direntType)) {
-      return Rpc.invoke('IconTheme.getFolderIcon', { name: value })
+      return Rpc.getFolderIcon({ name: value })
     }
   }
   if (editingType === ExplorerEditingType.CreateFolder) {
-    return Rpc.invoke('IconTheme.getFolderIcon', { name: value })
+    return Rpc.getFolderIcon({ name: value })
   }
   return ''
 }

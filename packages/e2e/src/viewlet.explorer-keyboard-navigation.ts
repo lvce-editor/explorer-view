@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-keyboard-navigation'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
 export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -14,7 +15,7 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   await FileSystem.mkdir(`${tmpDir}/folder-2`)
   await FileSystem.mkdir(`${tmpDir}/folder-3`)
   await FileSystem.writeFile(`${tmpDir}/test.txt`, 'div')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Explorer.focusIndex(-1)

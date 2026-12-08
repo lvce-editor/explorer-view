@@ -3,17 +3,17 @@ import type { ExplorerItem } from '../src/parts/ExplorerItem/ExplorerItem.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { selectAll } from '../src/parts/SelectAll/SelectAll.ts'
 
-const createItem = (name: string, selected: boolean): ExplorerItem => ({
+const createItem = (name: string): ExplorerItem => ({
   depth: 0,
   name,
-  path: `/${name}`,
-  selected,
+  selected: false,
   type: 0,
+  uri: `/${name}`,
 })
 
 test('selectAll', () => {
   const state = createDefaultState()
-  const items = [createItem('file1', false), createItem('file2', false), createItem('file3', false)]
+  const items = [createItem('file1'), createItem('file2'), createItem('file3')]
   const newState = selectAll({
     ...state,
     items,

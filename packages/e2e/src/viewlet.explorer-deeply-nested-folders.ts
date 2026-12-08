@@ -7,14 +7,11 @@ const depth = 1200
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  let currentPath = tmpDir
-  for (let i = 0; i < depth; i++) {
-    currentPath += '/a'
-    await FileSystem.mkdir(currentPath)
-  }
+  const currentPath = `${tmpDir}/${'a/'.repeat(depth - 1)}a`
+  await FileSystem.mkdir(currentPath)
   await FileSystem.writeFile(`${currentPath}/deep-file.txt`, 'deep')
 
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusFirst()
 
   // act

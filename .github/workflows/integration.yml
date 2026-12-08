@@ -1,0 +1,50 @@
+name: Integration
+'on':
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - macos-26
+          - windows-2025
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/checkout@v7
+        with:
+          repository: lvce-editor/lvce-editor
+          ref: 9789f62757ddf0cd644bd438592e92a76bc1715f
+          path: .tmp/lvce-integration
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .tmp/lvce-integration/.nvmrc
+      - name: Install application dependencies
+        working-directory: .tmp/lvce-integration
+        run: npm ci
+      - name: Install Chromium
+        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        run: npx playwright install --with-deps chromium
+      - name: Prepare owned integration tests
+        run: node packages/e2e-integration/prepare.mjs .tmp/lvce-integration
+      - name: Prepare disk-backed gitignore regression
+        run: node packages/e2e-integration/prepare-gitignore-live.mjs .tmp/lvce-integration
+      - name: Run owned integration tests
+        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        shell: bash
+        run: npm run e2e:headless --
+      - name: Test live gitignore changes with the source runtime
+        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        run: npm run e2e:headless -- --test-name-prefix=viewlet.explorer-gitignore-live --browser-test=../../../../packages/e2e-integration/scripts/test-gitignore-live.mjs

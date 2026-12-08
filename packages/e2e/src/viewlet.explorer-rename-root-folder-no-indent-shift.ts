@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-rename-root-folder-no-indent-shift'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, IconTheme, Locator, Settings, Workspace }) => {
@@ -12,7 +13,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Icon
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/folder-a`)
   await FileSystem.writeFile(`${tmpDir}/file.txt`, '')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   const extensionUri = import.meta.resolve('../fixtures/sample.icon-theme')
   await Extension.addWebExtension(extensionUri)
   await IconTheme.setIconTheme('test-icon-theme')

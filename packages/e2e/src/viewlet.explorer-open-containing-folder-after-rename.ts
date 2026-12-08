@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-open-containing-folder-after-rename'
 
+// Skip reason: This WebKit case depends on the explorer context-menu interaction fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -12,7 +13,7 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
     { content: '', uri: `${tmpDir}/folder/nested/file.txt` },
     { content: '', uri: `${tmpDir}/root.txt` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.expandRecursively()
   await Explorer.focusIndex(2)
   await Explorer.renameDirent()

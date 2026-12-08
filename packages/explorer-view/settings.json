@@ -5,23 +5,23 @@
     "heading": "Use Chevrons",
     "id": "explorer.useChevrons",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "explorer",
     "description": "Controls whether the Explorer asks for confirmation before deleting files and folders.",
     "heading": "Confirm Delete",
-    "id": "explorer.confirmdelete",
+    "id": "explorer.confirmDelete",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "explorer",
     "description": "Controls whether the Explorer asks for confirmation before pasting files and folders.",
     "heading": "Confirm Paste",
-    "id": "explorer.confirmpaste",
+    "id": "explorer.confirmPaste",
     "type": "boolean",
-    "value": "false"
+    "value": false
   },
   {
     "category": "explorer",
@@ -29,7 +29,7 @@
     "heading": "Git Ignore Decorations",
     "id": "explorer.gitIgnoreDecorations",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "explorer",
@@ -37,7 +37,7 @@
     "heading": "Preserve Expand State",
     "id": "explorer.preserveExpandState",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "explorer",
@@ -45,14 +45,14 @@
     "heading": "Source Control Decorations",
     "id": "explorer.sourceControlDecorations",
     "type": "boolean",
-    "value": "true"
+    "value": true
   },
   {
     "category": "explorer",
     "description": "Configures glob patterns for excluding files and folders from the Explorer.",
     "heading": "Exclude",
     "id": "files.exclude",
-    "type": "array",
+    "type": "object",
     "value": {
       "**/.DS_Store": true,
       "**/.git": true,

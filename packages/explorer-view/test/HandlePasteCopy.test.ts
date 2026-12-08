@@ -31,7 +31,7 @@ test('should focus on first newly created file after paste copy', async () => {
   const initialState: ExplorerState = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [{ depth: 0, name: 'index.js', path: '/test/index.js', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'index.js', selected: false, type: DirentType.File, uri: '/test/index.js' }],
     root: '/test',
   }
 
@@ -46,9 +46,9 @@ test('should focus on first newly created file after paste copy', async () => {
   expect(result).toBeDefined()
   expect(result.items).toHaveLength(2)
   const focusedItem = result.items[result.focusedIndex]
-  expect(focusedItem.path).toBe('/test/index copy.js')
+  expect(focusedItem.uri).toBe('/test/index copy.js')
   expect(result.focused).toBe(true)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.readDirWithFileTypes', '/test'],
     ['FileSystem.copy', '/source/index.js', '/test/index copy.js'],
     ['FileSystem.readDirWithFileTypes', '/test'],
@@ -87,8 +87,8 @@ test('should handle paste copy with multiple files and focus on first', async ()
     ...createDefaultState(),
     focusedIndex: 0,
     items: [
-      { depth: 0, name: 'file1.txt', path: '/test/file1.txt', selected: false, type: DirentType.File },
-      { depth: 0, name: 'file2.txt', path: '/test/file2.txt', selected: false, type: DirentType.File },
+      { depth: 0, name: 'file1.txt', selected: false, type: DirentType.File, uri: '/test/file1.txt' },
+      { depth: 0, name: 'file2.txt', selected: false, type: DirentType.File, uri: '/test/file2.txt' },
     ],
     root: '/test',
   }
@@ -104,9 +104,9 @@ test('should handle paste copy with multiple files and focus on first', async ()
   expect(result).toBeDefined()
   expect(result.items).toHaveLength(4)
   const focusedItem = result.items[result.focusedIndex]
-  expect(focusedItem.path).toBe('/test/file1 copy.txt')
+  expect(focusedItem.uri).toBe('/test/file1 copy.txt')
   expect(result.focused).toBe(true)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.readDirWithFileTypes', '/test'],
     ['FileSystem.copy', '/source/file1.txt', '/test/file1 copy.txt'],
     ['FileSystem.copy', '/source/file2.txt', '/test/file2 copy.txt'],
@@ -145,7 +145,7 @@ test('should handle paste copy with empty files array', async () => {
   expect(result).toBeDefined()
   expect(result.items).toHaveLength(0)
   expect(result.focusedIndex).toBe(0)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.readDirWithFileTypes', '/test'],
     ['FileSystem.readDirWithFileTypes', '/test'],
   ])
@@ -174,8 +174,8 @@ test('should preserve existing file when pasting into collapsed folder', async (
     ...createDefaultState(),
     focusedIndex: 1,
     items: [
-      { depth: 0, name: 'file.txt', path: '/test/file.txt', selected: false, type: DirentType.File },
-      { depth: 0, name: 'target', path: '/test/target', selected: false, type: DirentType.Directory },
+      { depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri: '/test/file.txt' },
+      { depth: 0, name: 'target', selected: false, type: DirentType.Directory, uri: '/test/target' },
     ],
     root: '/test',
   }
@@ -187,9 +187,56 @@ test('should preserve existing file when pasting into collapsed folder', async (
 
   await handlePasteCopy(initialState, nativeFiles)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.readDirWithFileTypes', '/test/target'],
     ['FileSystem.copy', '/test/file.txt', '/test/target/file copy.txt'],
+    ['FileSystem.readDirWithFileTypes', '/test'],
+  ])
+})
+
+test('should duplicate focused folder next to itself when pasting the copied folder', async () => {
+  let readCount = 0
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.copy'() {
+      return undefined
+    },
+    'FileSystem.readDirWithFileTypes'() {
+      readCount++
+      return readCount === 1
+        ? [{ name: 'a', type: DirentType.Directory }]
+        : [
+            { name: 'a', type: DirentType.Directory },
+            { name: 'a copy', type: DirentType.Directory },
+          ]
+    },
+    'IconTheme.getIcons'() {
+      return ['', '']
+    },
+    'Preferences.get'() {
+      return false
+    },
+  })
+
+  const initialState: ExplorerState = {
+    ...createDefaultState(),
+    focusedIndex: 0,
+    items: [{ depth: 0, name: 'a', selected: true, type: DirentType.Directory, uri: '/test/a' }],
+    root: '/test',
+  }
+
+  const nativeFiles = {
+    files: ['/test/a'],
+    source: 'gnomeCopiedFiles' as const,
+    type: 'copy' as const,
+  }
+
+  const result = await handlePasteCopy(initialState, nativeFiles)
+
+  expect(result.items.map((item) => item.uri)).toEqual(['/test/a', '/test/a copy'])
+  expect(result.items[result.focusedIndex].uri).toBe('/test/a copy')
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+    ['FileSystem.readDirWithFileTypes', '/test'],
+    ['FileSystem.copy', '/test/a', '/test/a copy'],
     ['FileSystem.readDirWithFileTypes', '/test'],
   ])
 })

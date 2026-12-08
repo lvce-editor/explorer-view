@@ -8,13 +8,16 @@ import * as GetListItemsVirtualDom from '../GetListItemsVirtualDom/GetListItemsV
 import * as GetLoadErrorVirtualDom from '../GetLoadErrorVirtualDom/GetLoadErrorVirtualDom.ts'
 import * as GetScrollBarSize from '../GetScrollBarSize/GetScrollBarSize.ts'
 import * as GetScrollBarVirtualDom from '../GetScrollBarVirtualDom/GetScrollBarVirtualDom.ts'
+import * as GetWorkspaceProgressVirtualDom from '../GetWorkspaceProgressVirtualDom/GetWorkspaceProgressVirtualDom.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
+
+const explorerClassName = MergeClassNames.mergeClassNames(ClassNames.Viewlet, ClassNames.Explorer)
 
 const getParentNode = (childCount: number): VirtualDomNode => {
   return {
     childCount,
-    className: MergeClassNames.mergeClassNames(ClassNames.Viewlet, ClassNames.Explorer),
+    className: explorerClassName,
     role: AriaRoles.None,
     type: VirtualDomElements.Div,
   }
@@ -44,8 +47,12 @@ export const getExplorerVirtualDom = (
   loadErrorMessage: string,
   showOpenAnotherFolderButton: boolean,
   editingSessionId = 0,
+  workspaceProgressMessage = '',
   nativeDrag = false,
 ): readonly VirtualDomNode[] => {
+  if (workspaceProgressMessage) {
+    return GetWorkspaceProgressVirtualDom.getWorkspaceProgressVirtualDom(workspaceProgressMessage)
+  }
   if (!root) {
     return GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(isWide, dropTargets)
   }

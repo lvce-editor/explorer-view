@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-race-rename-delete'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -11,7 +12,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     { content: 'a', uri: `${tmpDir}/a.txt` },
     { content: 'b', uri: `${tmpDir}/b.txt` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(0)
 
   // act: renameDirent starts inline rename on a.txt, removeDirent deletes a.txt — both fire concurrently

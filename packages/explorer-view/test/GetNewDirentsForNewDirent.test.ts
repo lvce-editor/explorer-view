@@ -20,29 +20,29 @@ test('getNewDirentsForNewDirent - folder with existing children', async () => {
       {
         depth: 1,
         name: 'folder',
-        path: '/root/folder',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.DirectoryExpanded,
+        uri: '/root/folder',
       },
       {
         depth: 2,
         name: 'file1.txt',
-        path: '/root/folder/file1.txt',
         posInSet: 1,
         selected: false,
         setSize: 2,
         type: DirentType.File,
+        uri: '/root/folder/file1.txt',
       },
       {
         depth: 2,
         name: 'file2.txt',
-        path: '/root/folder/file2.txt',
         posInSet: 2,
         selected: false,
         setSize: 2,
         type: DirentType.File,
+        uri: '/root/folder/file2.txt',
       },
     ],
   }
@@ -55,41 +55,41 @@ test('getNewDirentsForNewDirent - folder with existing children', async () => {
     {
       depth: 1,
       name: 'folder',
-      path: '/root/folder',
       posInSet: 1,
       selected: false,
       setSize: 2,
       type: DirentType.DirectoryExpanded,
+      uri: '/root/folder',
     },
     {
       depth: 2,
       name: 'file1.txt',
-      path: '/root/folder/file1.txt',
       posInSet: 1,
       selected: false,
       setSize: 4,
       type: DirentType.File,
+      uri: '/root/folder/file1.txt',
     },
     {
       depth: 2,
       name: 'file2.txt',
-      path: '/root/folder/file2.txt',
       posInSet: 2,
       selected: false,
       setSize: 4,
       type: DirentType.File,
+      uri: '/root/folder/file2.txt',
     },
     {
       depth: 2,
       name: '',
-      path: '/root/folder',
       posInSet: 3,
       selected: false,
       setSize: 4,
       type: DirentType.File,
+      uri: '/root/folder',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('getNewDirentsForNewDirent - folder with an expanded child', async () => {
@@ -103,47 +103,47 @@ test('getNewDirentsForNewDirent - folder with an expanded child', async () => {
     {
       depth: 2,
       name: 'sample-files',
-      path: '/root/packages/sample-files',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.DirectoryExpanded,
+      uri: '/root/packages/sample-files',
     },
     {
       depth: 3,
       name: 'files',
-      path: '/root/packages/sample-files/files',
       posInSet: 1,
       selected: true,
       setSize: 2,
       type: DirentType.DirectoryExpanded,
+      uri: '/root/packages/sample-files/files',
     },
     ...['big_buck_bunny.mp4', 'big_buck_bunny.webm', 'echo-hereweare.ogv'].map((name, index) => ({
       depth: 4,
       name,
-      path: `/root/packages/sample-files/files/${name}`,
       posInSet: index + 1,
       selected: false,
       setSize: 3,
       type: DirentType.File,
+      uri: `/root/packages/sample-files/files/${name}`,
     })),
     {
       depth: 3,
       name: 'package.json',
-      path: '/root/packages/sample-files/package.json',
       posInSet: 2,
       selected: false,
       setSize: 2,
       type: DirentType.File,
+      uri: '/root/packages/sample-files/package.json',
     },
     {
       depth: 1,
       name: 'scripts',
-      path: '/root/scripts',
       posInSet: 2,
       selected: false,
       setSize: 2,
       type: DirentType.Directory,
+      uri: '/root/scripts',
     },
   ]
 
@@ -159,7 +159,7 @@ test('getNewDirentsForNewDirent - folder with an expanded child', async () => {
     { depth: 3, name: '' },
     { depth: 1, name: 'scripts' },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('getNewDirentsForNewDirent - folder without children', async () => {
@@ -177,11 +177,11 @@ test('getNewDirentsForNewDirent - folder without children', async () => {
       {
         depth: 1,
         name: 'folder',
-        path: '/root/folder',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.DirectoryExpanded,
+        uri: '/root/folder',
       },
     ],
   }
@@ -195,23 +195,25 @@ test('getNewDirentsForNewDirent - folder without children', async () => {
     {
       depth: 1,
       name: 'folder',
-      path: '/root/folder',
       posInSet: 1,
       selected: false,
       setSize: 2,
       type: DirentType.DirectoryExpanded,
+      uri: '/root/folder',
     },
     {
       depth: 2,
       name: '',
-      path: '/root/folder',
       posInSet: 1,
       selected: false,
       setSize: 2,
       type: DirentType.File,
+      uri: '/root/folder',
     },
   ])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', '/root/folder']])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+    ['FileSystem.readDirWithFileTypes', '/root/folder'],
+  ])
 })
 
 test('getNewDirentsForNewDirent - no items', async () => {
@@ -236,14 +238,14 @@ test('getNewDirentsForNewDirent - no items', async () => {
     {
       depth: 0,
       name: '',
-      path: '/root',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.File,
+      uri: '/root',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file before existing files', async () => {
@@ -261,11 +263,11 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file before exis
       {
         depth: 0,
         name: 'file1.txt',
-        path: '/root/file1.txt',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.File,
+        uri: '/root/file1.txt',
       },
     ],
   }
@@ -278,23 +280,23 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file before exis
     {
       depth: 0,
       name: '',
-      path: '/root',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.File,
+      uri: '/root',
     },
     {
       depth: 0,
       name: 'file1.txt',
-      path: '/root/file1.txt',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.File,
+      uri: '/root/file1.txt',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file between folders and files', async () => {
@@ -308,29 +310,29 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file between fol
     {
       depth: 1,
       name: 'folder',
-      path: '/root/folder',
       posInSet: 1,
       selected: false,
       setSize: 2,
       type: DirentType.DirectoryExpanded,
+      uri: '/root/folder',
     },
     {
       depth: 2,
       name: 'child.txt',
-      path: '/root/folder/child.txt',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.File,
+      uri: '/root/folder/child.txt',
     },
     {
       depth: 1,
       name: 'file.txt',
-      path: '/root/file.txt',
       posInSet: 2,
       selected: false,
       setSize: 2,
       type: DirentType.File,
+      uri: '/root/file.txt',
     },
   ]
 
@@ -342,7 +344,7 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file between fol
     { depth: 0, name: '', type: DirentType.EditingFile },
     { depth: 1, name: 'file.txt', type: DirentType.File },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('getNewDirentsForNewDirent - top-level new folder is inserted first', async () => {
@@ -360,11 +362,11 @@ test('getNewDirentsForNewDirent - top-level new folder is inserted first', async
       {
         depth: 0,
         name: 'file1.txt',
-        path: '/root/file1.txt',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.File,
+        uri: '/root/file1.txt',
       },
     ],
   }
@@ -377,21 +379,21 @@ test('getNewDirentsForNewDirent - top-level new folder is inserted first', async
     {
       depth: 0,
       name: '',
-      path: '/root',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.EditingFolder,
+      uri: '/root',
     },
     {
       depth: 0,
       name: 'file1.txt',
-      path: '/root/file1.txt',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: DirentType.File,
+      uri: '/root/file1.txt',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })

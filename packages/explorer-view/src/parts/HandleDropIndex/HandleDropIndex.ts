@@ -34,12 +34,11 @@ const handleDropIntoFolder = async (
   index: number,
   fileHandles: readonly FileSystemHandle[],
 ): Promise<ExplorerState> => {
-  const { applicationId } = state
-  const { excluded, items, pathSeparator, root } = state
+  const { applicationId, excluded, items, pathSeparator, root } = state
 
-  await uploadFileSystemHandles(dirent.path, '/', fileHandles, applicationId)
+  await uploadFileSystemHandles(dirent.uri, '/', fileHandles, applicationId)
 
-  const childDirents = await GetChildDirents.getChildDirents(pathSeparator, dirent.path, dirent.depth, excluded, root, applicationId)
+  const childDirents = await GetChildDirents.getChildDirents(pathSeparator, dirent.uri, dirent.depth, excluded, root, applicationId)
   const mergedDirents = getMergedDirents(items, index, dirent, childDirents)
   // TODO update maxlineY
   return {

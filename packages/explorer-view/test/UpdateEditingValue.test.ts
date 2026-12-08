@@ -95,7 +95,7 @@ test('updateEditingValue - updates file icon when renaming file', async () => {
     ...createDefaultState(),
     editingIndex: 0,
     editingType: ExplorerEditingType.Rename,
-    items: [{ depth: 0, name: 'test.txt', path: '/test.txt', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'test.txt', selected: false, type: DirentType.File, uri: '/test.txt' }],
   }
   const newValue = 'new.txt'
   const result = await updateEditingValue(state, newValue)
@@ -117,7 +117,7 @@ test('updateEditingValue - updates folder icon when renaming folder', async () =
     ...createDefaultState(),
     editingIndex: 0,
     editingType: ExplorerEditingType.Rename,
-    items: [{ depth: 0, name: 'test', path: '/test', selected: false, type: DirentType.Directory }],
+    items: [{ depth: 0, name: 'test', selected: false, type: DirentType.Directory, uri: '/test' }],
   }
   const newValue = 'new'
   const result = await updateEditingValue(state, newValue)
@@ -162,11 +162,11 @@ test('updateEditingValue - real-time validation during file creation', async () 
       {
         depth: 0,
         name: 'existing-file.txt',
-        path: '/root/existing-file.txt',
         posInSet: 0,
         selected: false,
         setSize: 1,
         type: DirentType.File,
+        uri: '/root/existing-file.txt',
       },
     ],
   }
@@ -177,6 +177,27 @@ test('updateEditingValue - real-time validation during file creation', async () 
 
   // Test typing a name that doesn't exist
   const result2 = await updateEditingValue(state, 'new-file.txt')
+  expect(result2.editingErrorMessage).toBe('')
+})
+
+test('updateEditingValue - reports whitespace-only name during file creation and clears after valid name', async () => {
+  RendererWorker.registerMockRpc({
+    'IconTheme.getFileIcon'() {
+      return ''
+    },
+  })
+
+  const state: ExplorerState = {
+    ...createDefaultState(),
+    editingType: ExplorerEditingType.CreateFile,
+  }
+
+  const whitespaceOnly = ' '.repeat(3)
+  const result = await updateEditingValue(state, whitespaceOnly)
+  expect(result.editingValue).toBe(whitespaceOnly)
+  expect(result.editingErrorMessage).toBe('A file or folder name must be provided.')
+
+  const result2 = await updateEditingValue(result, 'valid.txt')
   expect(result2.editingErrorMessage).toBe('')
 })
 
@@ -198,11 +219,11 @@ test('updateEditingValue - real-time validation during folder creation', async (
       {
         depth: 0,
         name: 'existing-folder',
-        path: '/root/existing-folder',
         posInSet: 0,
         selected: false,
         setSize: 1,
         type: DirentType.Directory,
+        uri: '/root/existing-folder',
       },
     ],
   }
@@ -234,11 +255,11 @@ test('updateEditingValue - allows current name during rename', async () => {
       {
         depth: 0,
         name: 'existing-file.txt',
-        path: '/root/existing-file.txt',
         posInSet: 0,
         selected: false,
         setSize: 1,
         type: DirentType.File,
+        uri: '/root/existing-file.txt',
       },
     ],
   }
@@ -266,20 +287,20 @@ test('updateEditingValue - validates sibling collision during rename', async () 
       {
         depth: 0,
         name: 'source',
-        path: '/root/source',
         posInSet: 0,
         selected: false,
         setSize: 2,
         type: DirentType.Directory,
+        uri: '/root/source',
       },
       {
         depth: 0,
         name: 'destination',
-        path: '/root/destination',
         posInSet: 1,
         selected: false,
         setSize: 2,
         type: DirentType.Directory,
+        uri: '/root/destination',
       },
     ],
   }

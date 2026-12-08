@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-race-create-folder-delete'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -11,7 +12,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     { content: 'content 1', uri: `${tmpDir}/file1.txt` },
     { content: 'content 2', uri: `${tmpDir}/file2.txt` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.newFolder()
   await Explorer.updateEditingValue('new-folder')
   await Explorer.focusIndex(0)

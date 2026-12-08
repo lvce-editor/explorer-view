@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-create-file-error-permission-denied-escape-then-create-again'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Workspace }) => {
@@ -14,7 +15,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
     { content: 'content 2', uri: `${prefix}/file2.txt` },
     { content: 'content 3', uri: `${prefix}/file3.txt` },
   ])
-  await Workspace.setPath(`${prefix}/`)
+  await Workspace.setUri(`${prefix}/`)
 
   const inputBox = Locator('input')
   const errorMessage = Locator('.ExplorerErrorMessage')

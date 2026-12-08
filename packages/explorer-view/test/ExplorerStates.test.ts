@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { afterEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -11,22 +11,26 @@ import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
 import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
 
+afterEach(() => {
+  jest.useRealTimers()
+})
+
 test('wrapListItemCommand recomputes visible items when focus changes', async () => {
   const uid = 9001
   const items = [
     {
       depth: 1,
       name: 'a.txt',
-      path: '/a.txt',
       selected: false,
       type: DirentType.File,
+      uri: '/a.txt',
     },
     {
       depth: 1,
       name: 'b.txt',
-      path: '/b.txt',
       selected: false,
       type: DirentType.File,
+      uri: '/b.txt',
     },
   ]
   const fileIconCache = {
@@ -45,7 +49,7 @@ test('wrapListItemCommand recomputes visible items when focus changes', async ()
     minLineY: 0,
     visibleExplorerItems: GetVisibleExplorerItems.getVisibleExplorerItems(items, 0, 2, 0, -1, '', ['', ''], false, [], '', [], [], []),
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async () => {
+  const wrapped = ExplorerStates.wrapListItemCommand(() => {
     return {
       ...state,
       focusedIndex: 1,
@@ -89,6 +93,7 @@ test('wrapListItemCommand runs concurrent commands in invocation order', async (
 })
 
 test('wrapListItemCommand remains responsive while a file is opening', async () => {
+  jest.useFakeTimers()
   const uid = 9006
   const editorOpeningStarted = Promise.withResolvers<void>()
   const editorOpened = Promise.withResolvers<void>()
@@ -100,7 +105,7 @@ test('wrapListItemCommand remains responsive while a file is opening', async () 
   })
   const state = {
     ...createDefaultState(),
-    items: [{ depth: 0, name: 'test.ts', path: '/test.ts', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'test.ts', selected: false, type: DirentType.File, uri: '/test.ts' }],
   }
   const wrapped = ExplorerStates.wrapListItemCommand(async (currentState, action: string) => {
     if (action === 'open') {
@@ -126,12 +131,14 @@ test('wrapListItemCommand remains responsive while a file is opening', async () 
     await nextCommand
     return 'completed'
   }
-  const nextCommandResult = await Promise.race([
+  const nextCommandOutcome = Promise.race([
     waitForNextCommand(),
     new Promise<string>((resolve) => {
       setTimeout(resolve, 100, 'blocked')
     }),
   ])
+  await jest.advanceTimersByTimeAsync(100)
+  const nextCommandResult = await nextCommandOutcome
   expect(openCommandCompleted).toBe(false)
   editorOpened.resolve()
   await Promise.all([trackedOpenCommand, nextCommand])
@@ -144,7 +151,7 @@ test('wrapListItemCommand remains responsive while a file is opening', async () 
 test('wrapListItemCommand continues after a command fails', async () => {
   const uid = 9003
   const state = createDefaultState()
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState, value: string) => {
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState, value: string) => {
     if (value === 'fail') {
       throw new Error('Failed command')
     }
@@ -180,7 +187,7 @@ test('wrapListItemCommand preserves user input when a pending render commits', a
     focus: FocusId.Input,
     inputSource: InputSource.Script,
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState) => {
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState) => {
     return {
       ...currentState,
       editingValue: 'new.txt',
@@ -199,7 +206,7 @@ test('wrapListItemCommand preserves user input when a pending render commits', a
 test('wrapListItemCommand schedules drag state changes for rendering', async () => {
   const uid = 9011
   const state = createDefaultState()
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState) => {
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState) => {
     return {
       ...currentState,
       isPointerDown: true,
@@ -222,7 +229,7 @@ test('wrapListItemCommand schedules repeated focus requests for rendering', asyn
     focus: FocusId.List,
     focused: true,
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState) => {
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState) => {
     return {
       ...currentState,
       version: currentState.version + 1,
@@ -243,7 +250,7 @@ test('wrapListItemCommand schedules explorer blur for rendering', async () => {
     focus: FocusId.List,
     focused: true,
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState) => {
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState) => {
     return {
       ...currentState,
       focused: false,
@@ -260,7 +267,7 @@ test('wrapListItemCommand schedules explorer blur for rendering', async () => {
 test('wrapListItemCommandImmediate allows a callback while a queued command is running', async () => {
   const uid = 9004
   const state = createDefaultState()
-  const immediate = ExplorerStates.wrapListItemCommandImmediate(async (currentState) => {
+  const immediate = ExplorerStates.wrapListItemCommandImmediate((currentState) => {
     return {
       ...currentState,
       editingValue: 'callback',
@@ -282,10 +289,14 @@ test('wrapListItemCommandImmediate allows a callback while a queued command is r
 })
 
 test('wrapListItemCommand renders items before gitignore decoration reads finish', async () => {
+  jest.useFakeTimers()
   const uid = 9007
   const gitIgnoreRead = Promise.withResolvers<string>()
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return gitIgnoreRead.promise
     },
@@ -293,15 +304,15 @@ test('wrapListItemCommand renders items before gitignore decoration reads finish
       await updateDecorations(uid, generation, ignoredUris)
     },
   })
-  const item = { depth: 1, name: 'debug.log', path: '/workspace/debug.log', selected: false, type: DirentType.File }
+  const item = { depth: 1, name: 'debug.log', selected: false, type: DirentType.File, uri: '/workspace/debug.log' }
   const state = {
     ...createDefaultState(),
-    fileIconCache: { [item.path]: '' },
+    fileIconCache: { [item.uri]: '' },
     gitIgnoreDecorations: true,
     root: '/workspace',
     uid,
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState) => ({
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState) => ({
     ...currentState,
     items: [item],
   }))
@@ -312,14 +323,111 @@ test('wrapListItemCommand renders items before gitignore decoration reads finish
   expect(ExplorerStates.get(uid).newState.items).toEqual([item])
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual([])
   gitIgnoreRead.resolve('*.log')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/debug.log'])
 })
 
+test('wrapListItemCommand restores cached ignored styling immediately after reopening a folder', async () => {
+  const uid = 9015
+  const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
+  const decorationsUpdated = Promise.withResolvers<void>()
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
+    'FileSystem.readFile'() {
+      return 'node_modules'
+    },
+    async 'Viewlet.executeViewletCommand'(_viewletId: number, _command: string, generation: number, ignoredUris: readonly string[]) {
+      await updateDecorations(uid, generation, ignoredUris)
+      decorationsUpdated.resolve()
+    },
+  })
+  const item = { depth: 2, name: 'node_modules', selected: false, type: DirentType.Directory, uri: '/workspace/packages/node_modules' }
+  const state = {
+    ...createDefaultState(),
+    fileIconCache: { [item.uri]: '' },
+    gitIgnoreDecorations: true,
+    root: '/workspace',
+    uid,
+  }
+  const updateItems = ExplorerStates.wrapListItemCommand((currentState, items: typeof state.items) => ({
+    ...currentState,
+    items,
+  }))
+
+  ExplorerStates.set(uid, state, state)
+  await updateItems(uid, [item])
+  await decorationsUpdated.promise
+  await updateItems(uid, [])
+  await updateItems(uid, [item])
+
+  const { newState } = ExplorerStates.get(uid)
+  expect(newState.gitIgnoreCache[item.uri]).toBe(true)
+  expect(newState.visibleExplorerItems[0].isIgnored).toBe(true)
+  ExplorerStates.clear()
+})
+
+test('updateGitIgnoredUris refreshes cached styling when a decoration is removed', async () => {
+  const uid = 9016
+  const item = { depth: 1, name: 'node_modules', selected: false, type: DirentType.Directory, uri: '/workspace/node_modules' }
+  const state = {
+    ...createDefaultState(),
+    fileIconCache: { [item.uri]: '' },
+    gitIgnoreCache: { [item.uri]: true },
+    gitIgnoreDecorations: true,
+    items: [item],
+    root: '/workspace',
+    sourceControlIgnoredUris: [item.uri],
+    uid,
+  }
+  const { gitIgnoreGeneration } = state
+  const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
+
+  ExplorerStates.set(uid, state, state)
+  await updateDecorations(uid, gitIgnoreGeneration, [])
+
+  const { newState } = ExplorerStates.get(uid)
+  expect(newState.gitIgnoreCache[item.uri]).toBe(false)
+  expect(newState.visibleExplorerItems[0].isIgnored).toBe(false)
+})
+
+test('wrapListItemCommand keeps fresh ignored results when the workspace root changes', async () => {
+  const uid = 9017
+  const item = { depth: 1, name: 'node_modules', selected: false, type: DirentType.Directory, uri: '/new-workspace/node_modules' }
+  const state = {
+    ...createDefaultState(),
+    fileIconCache: { [item.uri]: '' },
+    gitIgnoreCache: { '/old-workspace/node_modules': true },
+    gitIgnoreDecorations: true,
+    root: '/old-workspace',
+    sourceControlIgnoredUris: ['/old-workspace/node_modules'],
+    uid,
+  }
+  const loadWorkspace = ExplorerStates.wrapListItemCommand((currentState) => ({
+    ...currentState,
+    items: [item],
+    root: '/new-workspace',
+    sourceControlIgnoredUris: [item.uri],
+  }))
+
+  ExplorerStates.set(uid, state, state)
+  await loadWorkspace(uid)
+
+  const { newState } = ExplorerStates.get(uid)
+  expect(newState.gitIgnoreCache).toEqual({ [item.uri]: true })
+  expect(newState.sourceControlIgnoredUris).toEqual([item.uri])
+  expect(newState.visibleExplorerItems[0].isIgnored).toBe(true)
+})
+
 test('wrapListItemCommand waits for interaction idle before applying gitignore decorations', async () => {
+  jest.useFakeTimers()
   const uid = 9010
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       return '*.log'
     },
@@ -327,35 +435,36 @@ test('wrapListItemCommand waits for interaction idle before applying gitignore d
       await updateDecorations(uid, generation, ignoredUris)
     },
   })
-  const item = { depth: 1, name: 'debug.log', path: '/workspace/debug.log', selected: false, type: DirentType.File }
+  const item = { depth: 1, name: 'debug.log', selected: false, type: DirentType.File, uri: '/workspace/debug.log' }
   const state = {
     ...createDefaultState(),
-    fileIconCache: { [item.path]: '' },
+    fileIconCache: { [item.uri]: '' },
     gitIgnoreDecorations: true,
     root: '/workspace',
     uid,
   }
-  const readItems = ExplorerStates.wrapListItemCommand(async (currentState) => ({
+  const readItems = ExplorerStates.wrapListItemCommand((currentState) => ({
     ...currentState,
     items: [item],
   }))
-  const interact = ExplorerStates.wrapListItemCommand(async (currentState) => ({
+  const interact = ExplorerStates.wrapListItemCommand((currentState) => ({
     ...currentState,
     focusedIndex: 0,
   }))
 
   ExplorerStates.set(uid, state, state)
   await readItems(uid)
-  await new Promise((resolve) => setTimeout(resolve, 70))
+  await jest.advanceTimersByTimeAsync(70)
   await interact(uid)
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await jest.advanceTimersByTimeAsync(50)
 
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual([])
-  await new Promise((resolve) => setTimeout(resolve, 75))
+  await jest.advanceTimersByTimeAsync(75)
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/debug.log'])
 })
 
 test('wrapListItemCommand does not schedule decoration rendering when gitignore decorations are disabled', async () => {
+  jest.useFakeTimers()
   const uid = 9009
   let renderCount = 0
   using _mockRpc = RendererWorker.registerMockRpc({
@@ -367,25 +476,29 @@ test('wrapListItemCommand does not schedule decoration rendering when gitignore 
     ...createDefaultState(),
     fileIconCache: { '/file.txt': '' },
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState) => ({
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState) => ({
     ...currentState,
-    items: [{ depth: 0, name: 'file.txt', path: '/file.txt', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri: '/file.txt' }],
   }))
 
   ExplorerStates.set(uid, state, state)
   await wrapped(uid)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
 
   expect(renderCount).toBe(0)
 })
 
 test('wrapListItemCommand discards stale gitignore decoration results', async () => {
+  jest.useFakeTimers()
   const uid = 9008
   const firstRead = Promise.withResolvers<string>()
   const secondRead = Promise.withResolvers<string>()
   let readCount = 0
   const updateDecorations = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'() {
       readCount++
       if (readCount === 1) {
@@ -397,16 +510,16 @@ test('wrapListItemCommand discards stale gitignore decoration results', async ()
       await updateDecorations(uid, generation, ignoredUris)
     },
   })
-  const firstItem = { depth: 1, name: 'first.log', path: '/workspace/first.log', selected: false, type: DirentType.File }
-  const secondItem = { depth: 1, name: 'second.tmp', path: '/workspace/second.tmp', selected: false, type: DirentType.File }
+  const firstItem = { depth: 1, name: 'first.log', selected: false, type: DirentType.File, uri: '/workspace/first.log' }
+  const secondItem = { depth: 1, name: 'second.tmp', selected: false, type: DirentType.File, uri: '/workspace/second.tmp' }
   const state = {
     ...createDefaultState(),
-    fileIconCache: { [firstItem.path]: '', [secondItem.path]: '' },
+    fileIconCache: { [firstItem.uri]: '', [secondItem.uri]: '' },
     gitIgnoreDecorations: true,
     root: '/workspace',
     uid,
   }
-  const wrapped = ExplorerStates.wrapListItemCommand(async (currentState, item: typeof firstItem) => ({
+  const wrapped = ExplorerStates.wrapListItemCommand((currentState, item: typeof firstItem) => ({
     ...currentState,
     items: [item],
   }))
@@ -414,12 +527,100 @@ test('wrapListItemCommand discards stale gitignore decoration results', async ()
   ExplorerStates.set(uid, state, state)
   await wrapped(uid, firstItem)
   await wrapped(uid, secondItem)
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  await jest.advanceTimersByTimeAsync(0)
   secondRead.resolve('*.tmp')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
   firstRead.resolve('*.log')
-  await new Promise((resolve) => setTimeout(resolve, 150))
+  await jest.advanceTimersByTimeAsync(150)
 
   expect(ExplorerStates.get(uid).newState.items).toEqual([secondItem])
   expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/second.tmp'])
+})
+
+test('clear cancels pending gitignore decoration updates', async () => {
+  jest.useFakeTimers()
+  const uid = 9014
+  let renderCount = 0
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
+    'FileSystem.readFile'() {
+      return '*.log'
+    },
+    'Viewlet.executeViewletCommand'() {
+      renderCount++
+    },
+  })
+  const item = { depth: 1, name: 'debug.log', selected: false, type: DirentType.File, uri: '/workspace/debug.log' }
+  const state = {
+    ...createDefaultState(),
+    fileIconCache: { [item.uri]: '' },
+    gitIgnoreDecorations: true,
+    root: '/workspace',
+    uid,
+  }
+  const readItems = ExplorerStates.wrapListItemCommand((currentState) => ({
+    ...currentState,
+    items: [item],
+  }))
+
+  ExplorerStates.set(uid, state, state)
+  await readItems(uid)
+  await jest.advanceTimersByTimeAsync(0)
+  ExplorerStates.clear()
+  await jest.advanceTimersByTimeAsync(150)
+
+  expect(renderCount).toBe(0)
+})
+
+test('gitignore changes recompute unchanged items and reject a late read from older rules', async () => {
+  jest.useFakeTimers()
+  const { handleGitIgnoreChange } = await import('../src/parts/HandleGitIgnoreChange/HandleGitIgnoreChange.ts')
+  const uid = 9020
+  const reads = [Promise.withResolvers<string>(), Promise.withResolvers<string>()]
+  let count = 0
+  const update = ExplorerStates.wrapListItemCommand(ExplorerStates.updateGitIgnoredUris)
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
+    'FileSystem.readFile'() {
+      return reads[count++].promise
+    },
+    async 'Viewlet.executeViewletCommand'(_uid: number, _command: string, generation: number, uris: readonly string[]) {
+      await update(uid, generation, uris)
+    },
+  })
+  const item = { depth: 1, name: 'debug.log', selected: false, type: DirentType.File, uri: '/workspace/debug.log' }
+  const state = {
+    ...createDefaultState(),
+    editingIndex: 0,
+    editingValue: 'draft.log',
+    fileIconCache: { [item.uri]: '' },
+    gitIgnoreDecorations: true,
+    items: [item],
+    root: '/workspace',
+    uid,
+  }
+  const { items, root } = state
+  ExplorerStates.set(uid, state, state)
+  const changed = ExplorerStates.wrapListItemCommand(handleGitIgnoreChange)
+  await changed(uid, root)
+  await jest.advanceTimersByTimeAsync(0)
+  await changed(uid, root)
+  await jest.advanceTimersByTimeAsync(0)
+  reads[1].resolve('*.log')
+  // Let the newer result schedule its application, then finish the stale read before that timer runs.
+  await jest.advanceTimersByTimeAsync(10)
+  reads[0].resolve('')
+  await jest.advanceTimersByTimeAsync(150)
+  const next = ExplorerStates.get(uid).newState
+  expect(next.sourceControlIgnoredUris).toEqual([item.uri])
+  expect(next.items).toBe(items)
+  expect(next.editingIndex).toBe(0)
+  expect(next.editingValue).toBe('draft.log')
+  expect(handleGitIgnoreChange(next, '/old-workspace')).toBe(next)
+  const disabled = { ...next, gitIgnoreDecorations: false }
+  expect(handleGitIgnoreChange(disabled, root)).toBe(disabled)
 })

@@ -14,20 +14,20 @@ test('focusLast', () => {
       {
         depth: 1,
         name: 'index.css',
-        path: '/index.css',
         posInSet: 0,
         selected: false,
         setSize: 2,
         type: DirentType.File,
+        uri: '/index.css',
       },
       {
         depth: 1,
         name: 'index.html',
-        path: '/index.html',
         posInSet: 1,
         selected: false,
         setSize: 2,
         type: DirentType.File,
+        uri: '/index.html',
       },
     ],
     root: '/home/test-user/test-path',
@@ -39,7 +39,7 @@ test('focusLast', () => {
 
 test('focusLast - no dirents', () => {
   const state: ExplorerState = {
-    // @ts-ignore
+    // @ts-expect-error Legacy fixture omits unused create arguments.
     ...ViewletExplorer.create(1),
     focusedIndex: -1,
     items: [],
@@ -58,20 +58,20 @@ test('focusLast - focus already at last', () => {
       {
         depth: 1,
         name: 'index.css',
-        path: '/index.css',
         posInSet: 0,
         selected: false,
         setSize: 2,
         type: DirentType.File,
+        uri: '/index.css',
       },
       {
         depth: 1,
         name: 'index.html',
-        path: '/index.html',
         posInSet: 1,
         selected: false,
         setSize: 2,
         type: DirentType.File,
+        uri: '/index.html',
       },
     ],
     root: '/home/test-user/test-path',

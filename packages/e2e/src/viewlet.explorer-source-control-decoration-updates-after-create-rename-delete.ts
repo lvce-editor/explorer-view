@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-source-control-decoration-updates-after-create-rename-delete'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Settings, Workspace }) => {
@@ -16,7 +17,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
     { content: '', uri: `${tmpDir}/tracked.txt` },
     { content: 'ignored.txt', uri: `${tmpDir}/.gitignore` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Explorer.newFile()

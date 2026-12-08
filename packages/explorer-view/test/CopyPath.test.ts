@@ -7,7 +7,7 @@ import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 
 test('copyPath - writes absolute path of focused dirent to clipboard', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ClipBoard.writeText'(text: string) {
+    'ClipBoard.writeText'(_text: string) {
       return
     },
   })
@@ -15,7 +15,7 @@ test('copyPath - writes absolute path of focused dirent to clipboard', async () 
   const state: ExplorerState = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [{ depth: 0, name: 'file.txt', path: '/test/file.txt', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri: '/test/file.txt' }],
   }
 
   const result = await copyPath(state)
@@ -26,7 +26,7 @@ test('copyPath - writes absolute path of focused dirent to clipboard', async () 
 
 test('copyPath - writes absolute path of focused dirent when scrolled', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ClipBoard.writeText'(text: string) {
+    'ClipBoard.writeText'(_text: string) {
       return
     },
   })
@@ -35,9 +35,9 @@ test('copyPath - writes absolute path of focused dirent when scrolled', async ()
     ...createDefaultState(),
     focusedIndex: 1,
     items: [
-      { depth: 0, name: 'first.txt', path: '/test/first.txt', selected: false, type: DirentType.File },
-      { depth: 0, name: 'focused.txt', path: '/test/focused.txt', selected: false, type: DirentType.File },
-      { depth: 0, name: 'last.txt', path: '/test/last.txt', selected: false, type: DirentType.File },
+      { depth: 0, name: 'first.txt', selected: false, type: DirentType.File, uri: '/test/first.txt' },
+      { depth: 0, name: 'focused.txt', selected: false, type: DirentType.File, uri: '/test/focused.txt' },
+      { depth: 0, name: 'last.txt', selected: false, type: DirentType.File, uri: '/test/last.txt' },
     ],
     minLineY: 1,
   }
@@ -50,7 +50,7 @@ test('copyPath - writes absolute path of focused dirent when scrolled', async ()
 
 test('copyPath - writes workspace path when no focused dirent', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ClipBoard.writeText'(text: string) {
+    'ClipBoard.writeText'(_text: string) {
       return
     },
   })
@@ -70,7 +70,7 @@ test('copyPath - writes workspace path when no focused dirent', async () => {
 
 test('copyPath - writes workspace path when focused index is out of bounds', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'ClipBoard.writeText'(text: string) {
+    'ClipBoard.writeText'(_text: string) {
       return
     },
   })
@@ -78,7 +78,7 @@ test('copyPath - writes workspace path when focused index is out of bounds', asy
   const state: ExplorerState = {
     ...createDefaultState(),
     focusedIndex: 2,
-    items: [{ depth: 0, name: 'file.txt', path: 'memfs:///workspace/file.txt', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri: 'memfs:///workspace/file.txt' }],
     root: 'memfs:///workspace',
   }
 

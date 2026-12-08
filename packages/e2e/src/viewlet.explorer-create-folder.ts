@@ -11,7 +11,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     { content: 'content 3', uri: `${tmpDir}/file3.txt` },
   ])
 
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Explorer.newFolder()
@@ -26,6 +26,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await Explorer.acceptEdit()
 
   // assert
-  const newFolder = Locator('.Explorer').locator('text=folder')
+  const newFolder = Locator('.Explorer .TreeItem[aria-label="folder"]')
   await expect(newFolder).toBeVisible()
 }

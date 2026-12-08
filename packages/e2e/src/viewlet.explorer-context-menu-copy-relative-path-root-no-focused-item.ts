@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-context-menu-copy-relative-path-root-no-focused-item'
 
+// Skip reason: This WebKit case requires the explorer’s clipboard command fixture.
 export const skip = ['webkit']
 
 export const test: Test = async ({ ClipBoard, ContextMenu, Explorer, FileSystem, Workspace }) => {
@@ -9,7 +10,7 @@ export const test: Test = async ({ ClipBoard, ContextMenu, Explorer, FileSystem,
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/file.txt`, '')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(-1)
   await ClipBoard.writeText('unchanged')
 

@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-restore-expanded-folders-after-reload'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -9,13 +10,13 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/folder`)
   await FileSystem.writeFile(`${tmpDir}/folder/file.txt`, '')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.expandRecursively()
   const savedState = await Explorer.saveState()
 
   // act
-  await Workspace.setPath('')
-  await Workspace.setPath(tmpDir)
+  await Workspace.close()
+  await Workspace.setUri(tmpDir)
   await Explorer.restoreState(savedState)
 
   // assert

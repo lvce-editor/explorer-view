@@ -4,7 +4,7 @@ import { mergeDirents } from '../MergeDirents/MergeDirents.ts'
 
 // TODO add lots of tests for this
 export const updateRoot = async (state1: ExplorerState): Promise<ExplorerState> => {
-  // @ts-ignore
+  // @ts-expect-error Legacy state includes a disposed flag.
   if (state1.disposed) {
     return state1
   }
@@ -18,6 +18,7 @@ export const updateRoot = async (state1: ExplorerState): Promise<ExplorerState> 
   const newDirents = mergeDirents(state1.items, topLevelDirents)
   const state3 = {
     ...state1,
+    directoryPreload: undefined,
     items: newDirents,
   }
   return state3

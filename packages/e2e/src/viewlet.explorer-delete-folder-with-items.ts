@@ -14,7 +14,7 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   ])
   await FileSystem.mkdir(`${tmpDir}/folder-2`)
   await FileSystem.mkdir(`${tmpDir}/folder-3`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusFirst()
   await Explorer.expandAll()
 
@@ -22,9 +22,9 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
   await Explorer.removeDirent()
 
   // assert
-  const fileA = Locator('text=a.txt')
-  const fileB = Locator('text=a.txt')
-  const fileC = Locator('text=a.txt')
+  const fileA = Locator('.Explorer .TreeItem[aria-label="a.txt"]')
+  const fileB = Locator('.Explorer .TreeItem[aria-label="b.txt"]')
+  const fileC = Locator('.Explorer .TreeItem[aria-label="c.txt"]')
   await expect(fileA).toBeHidden()
   await expect(fileB).toBeHidden()
   await expect(fileC).toBeHidden()

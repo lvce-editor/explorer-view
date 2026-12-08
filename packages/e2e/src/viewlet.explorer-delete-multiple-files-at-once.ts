@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.explorer-delete-multiple-files'
+export const name = 'viewlet.explorer-delete-multiple-files-at-once'
 
 export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
@@ -11,11 +11,10 @@ export const test: Test = async ({ Dialog, expect, Explorer, FileSystem, Locator
     { content: 'content 2', uri: `${tmpDir}/file2.txt` },
     { content: 'content 3', uri: `${tmpDir}/file3.txt` },
   ])
-  await Workspace.setPath(tmpDir)
-  const explorer = Locator('.Explorer')
-  const file1 = explorer.locator('text=file1.txt')
-  const file2 = explorer.locator('text=file2.txt')
-  const file3 = explorer.locator('text=file3.txt')
+  await Workspace.setUri(tmpDir)
+  const file1 = Locator('.Explorer .TreeItem[aria-label="file1.txt"]')
+  const file2 = Locator('.Explorer .TreeItem[aria-label="file2.txt"]')
+  const file3 = Locator('.Explorer .TreeItem[aria-label="file3.txt"]')
   await Explorer.focus()
   await Explorer.selectIndices([0, 1])
 

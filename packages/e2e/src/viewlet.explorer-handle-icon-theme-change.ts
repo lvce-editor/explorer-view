@@ -1,7 +1,8 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.explorer-icon-theme.change'
+export const name = 'viewlet.explorer-handle-icon-theme-change'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ BaseUrl, expect, Extension, FileSystem, IconTheme, Locator, Workspace }) => {
@@ -9,7 +10,7 @@ export const test: Test = async ({ BaseUrl, expect, Extension, FileSystem, IconT
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, 'test')
   await FileSystem.mkdir(`${tmpDir}/test-folder`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   const extensionUri = import.meta.resolve('../fixtures/sample.icon-theme')
   await Extension.addWebExtension(extensionUri)
 

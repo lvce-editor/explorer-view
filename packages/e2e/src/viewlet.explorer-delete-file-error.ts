@@ -2,13 +2,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-delete-file-error'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
-export const test: Test = async ({ Dialog, expect: _expect, Explorer, Extension, FileSystem, Locator: _Locator, Workspace }) => {
+export const test: Test = async ({ Dialog, Explorer, Extension, FileSystem, Workspace }) => {
   // arrange
-  // @ts-ignore
   let _message: string = ''
-  // @ts-ignore
   await Dialog.mockConfirm((message: string) => {
     _message = message
     return true
@@ -21,7 +20,7 @@ export const test: Test = async ({ Dialog, expect: _expect, Explorer, Extension,
     { content: 'content 2', uri: `${prefix}/file2.txt` },
     { content: 'content 3', uri: `${prefix}/file3.txt` },
   ])
-  await Workspace.setPath(prefix)
+  await Workspace.setUri(prefix)
   await Explorer.focusFirst()
 
   // act

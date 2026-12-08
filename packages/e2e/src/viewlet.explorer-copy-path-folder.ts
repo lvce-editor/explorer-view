@@ -7,12 +7,12 @@ export const test: Test = async ({ ClipBoard, Explorer, FileSystem, Workspace })
   await ClipBoard.enableMemoryClipBoard()
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/a`)
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(0)
 
   // act
   await Explorer.copyPath()
 
   // assert
-  await ClipBoard.shouldHaveText('memfs:///workspace/a')
+  await ClipBoard.shouldHaveText(`${tmpDir}/a`)
 }

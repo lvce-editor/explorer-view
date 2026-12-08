@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-source-control-decoration-after-external-refresh'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Settings, Workspace }) => {
@@ -16,7 +17,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
     { content: '', uri: `${tmpDir}/a` },
     { content: '', uri: `${tmpDir}/b` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   const decorated = Locator('.TreeItem[aria-label="a"]')
   const plain = Locator('.TreeItem[aria-label="b"]')
   await expect(decorated).toHaveClass('decoration-ignored')

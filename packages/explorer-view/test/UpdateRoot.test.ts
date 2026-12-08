@@ -6,7 +6,7 @@ import { updateRoot } from '../src/parts/UpdateRoot/UpdateRoot.ts'
 test('updateRoot should return same disposed state', async () => {
   const state = createDefaultState()
   // @ disposed is used in source but not typed
-  // @ts-ignore
+  // @ts-expect-error Legacy state includes a disposed flag.
   state.disposed = true
   const result = await updateRoot(state)
   expect(result).toBe(state)
@@ -28,5 +28,5 @@ test('updateRoot should merge dirents correctly', async () => {
   expect(result.items).toHaveLength(2)
   expect(result.items[0].name).toBe('dir1')
   expect(result.items[1].name).toBe('file1')
-  expect(mockRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', '/']])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([['FileSystem.readDirWithFileTypes', '/']])
 })

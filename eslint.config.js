@@ -11,34 +11,34 @@ export default defineConfig([
     files: ['**/*.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/ban-ts-comment': 'off',
+      '@typescript-eslint/ban-ts-comment': 'error',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-call': 'error',
       '@typescript-eslint/no-unsafe-return': 'off',
-      'no-case-declarations': 'off',
+      'no-case-declarations': 'error',
       '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/restrict-template-expressions': 'off',
-      '@typescript-eslint/no-unused-vars': 'off',
-      '@typescript-eslint/restrict-plus-operands': 'off',
+      '@typescript-eslint/restrict-template-expressions': 'error',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreUsingDeclarations: true }],
+      '@typescript-eslint/restrict-plus-operands': 'error',
       '@typescript-eslint/no-unnecessary-condition': 'off',
-      '@typescript-eslint/require-await': 'off',
-      '@typescript-eslint/no-dynamic-delete': 'off',
+      '@typescript-eslint/require-await': 'error',
+      '@typescript-eslint/no-dynamic-delete': 'error',
       '@typescript-eslint/prefer-readonly-parameter-types': 'off',
-      'prefer-destructuring': 'off',
-      'unicorn/no-for-loop': 'off',
-      'jest/no-identical-title': 'off',
-      'unicorn/prefer-single-call': 'off',
-      'unicorn/no-immediate-mutation': 'off',
-      'unicorn/empty-brace-spaces': 'off',
-      '@typescript-eslint/only-throw-error': 'off',
-      '@typescript-eslint/await-thenable': 'off',
+      'prefer-destructuring': 'error',
+      'unicorn/no-for-loop': 'error',
+      'unicorn/prefer-single-call': 'error',
+      'unicorn/no-immediate-mutation': 'error',
+      'unicorn/empty-brace-spaces': 'error',
+      '@typescript-eslint/only-throw-error': 'error',
+      '@typescript-eslint/await-thenable': 'error',
       '@typescript-eslint/no-import-type-side-effects': 'error',
     },
   },
   {
     files: ['**/*.test.ts'],
     rules: {
+      'jest/no-identical-title': 'error',
       '@typescript-eslint/unbound-method': 'off',
       'virtual-dom/no-object-attribute-values': 'off',
       'virtual-dom/no-raw-text-children': 'off',
@@ -58,6 +58,16 @@ export default defineConfig([
       'e2e/prefer-filesystem-set-files': 'error',
       '@typescript-eslint/no-unnecessary-type-assertion': 'off',
       '@typescript-eslint/no-redundant-type-constituents': 'off',
+      '@typescript-eslint/no-deprecated': [
+        'error',
+        {
+          allow: [
+            { from: 'package', name: 'setPath', package: '@lvce-editor/test-worker' },
+            { from: 'package', name: 'dispatchEvent', package: '@lvce-editor/test-worker' },
+            { from: 'package', name: 'type', package: '@lvce-editor/test-worker' },
+          ],
+        },
+      ],
     },
   },
   {
@@ -90,5 +100,15 @@ export default defineConfig([
     rules: {
       'sonarjs/void-use': 'off',
     },
+  },
+  {
+    // The pinned application supplies its own Node runtime.
+    files: ['.github/workflows/integration.yml'],
+    rules: { 'github-actions/node-version-file': 'off', 'github-actions/on': 'off' },
+  },
+  {
+    // Preserve real DOM input events covered by the migrated application scenarios.
+    files: ['packages/e2e-integration/src/viewlet.explorer-rename-open-file-updates-tab-title.ts'],
+    rules: { '@typescript-eslint/no-deprecated': 'off' },
   },
 ])

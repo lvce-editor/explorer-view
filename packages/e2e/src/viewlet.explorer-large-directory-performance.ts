@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-large-directory-performance'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
@@ -16,7 +17,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     }),
   )
 
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // Test 1: Initial load performance
   await Explorer.focusIndex(0)

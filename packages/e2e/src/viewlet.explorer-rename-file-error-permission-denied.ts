@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-rename-file-error-permission-denied'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Workspace }) => {
@@ -11,7 +12,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
 
   const prefix = 'extension-host://xyz://'
   await FileSystem.writeFile(`${prefix}/file1.txt`, 'content 1')
-  await Workspace.setPath(`${prefix}/`)
+  await Workspace.setUri(`${prefix}/`)
   await Explorer.focusIndex(0)
 
   // act

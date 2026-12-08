@@ -7,7 +7,7 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
   for (let index = 0; index < 100; index++) {
     await FileSystem.mkdir(`${tmpDir}/parts/folder-${index}`)
   }
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.focusIndex(0)
   await Explorer.clickCurrent()
 
@@ -19,6 +19,6 @@ export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Lo
   await expect(input).toBeFocused()
   await Explorer.updateEditingValue('zz-new-folder')
   await Explorer.acceptEdit()
-  const newFolder = Locator('.Explorer').locator('text=zz-new-folder')
+  const newFolder = Locator('.Explorer .TreeItem[aria-label="zz-new-folder"]')
   await expect(newFolder).toBeVisible()
 }

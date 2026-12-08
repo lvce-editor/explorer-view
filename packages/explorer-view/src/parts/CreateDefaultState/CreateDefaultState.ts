@@ -34,6 +34,7 @@ export const createDefaultState = (): ExplorerState => ({
   focusedIndex: 0,
   focusWord: '',
   focusWordTimeout: 1000,
+  gitIgnoreCache: {},
   gitIgnoreDecorations: false,
   gitIgnoreGeneration: 0,
   handleOffset: 0,
@@ -51,6 +52,7 @@ export const createDefaultState = (): ExplorerState => ({
   maxIndent: 0,
   maxLineY: 0,
   minLineY: 0,
+  nativeDragPaths: [],
   padding: 10,
   parentUid: 0,
   pasteShouldMove: false,
@@ -68,6 +70,7 @@ export const createDefaultState = (): ExplorerState => ({
   version: 1,
   visibleExplorerItems: [],
   width: 100,
+  workspaceProgressMessage: '',
   x: 0,
   y: 0,
 })

@@ -3,8 +3,8 @@ import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 
 const getLastSelectedIndex = (items: readonly ExplorerItem[]): number => {
   let lastSelectedIndex = -1
-  for (let index = 0; index < items.length; index++) {
-    if (items[index].selected) {
+  for (const [index, item] of items.entries()) {
+    if (item.selected) {
       lastSelectedIndex = index
     }
   }
@@ -20,7 +20,7 @@ export const selectDown = (state: ExplorerState): ExplorerState => {
   }
   const newItems = items.map((item, i) => ({
     ...item,
-    selected: i === targetIndex + 1 ? true : item.selected || i === focusedIndex,
+    selected: i === targetIndex + 1 || item.selected || i === focusedIndex,
   }))
   return {
     ...state,

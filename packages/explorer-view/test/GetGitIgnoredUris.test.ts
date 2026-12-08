@@ -5,6 +5,12 @@ import { getGitIgnoredUris } from '../src/parts/GetGitIgnoredUris/GetGitIgnoredU
 
 test('getGitIgnoredUris reads root gitignore and matches items', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getDirectoryVersion'() {
+      return null
+    },
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'(path: string) {
       if (path === '/workspace/.gitignore') {
         return '*.log'
@@ -15,18 +21,28 @@ test('getGitIgnoredUris reads root gitignore and matches items', async () => {
   const result = await getGitIgnoredUris(
     '/workspace',
     [
-      { depth: 1, name: 'debug.log', path: '/workspace/debug.log', selected: false, type: DirentType.File },
-      { depth: 1, name: 'keep.txt', path: '/workspace/keep.txt', selected: false, type: DirentType.File },
+      { depth: 1, name: 'debug.log', selected: false, type: DirentType.File, uri: '/workspace/debug.log' },
+      { depth: 1, name: 'keep.txt', selected: false, type: DirentType.File, uri: '/workspace/keep.txt' },
     ],
     '/',
     true,
   )
   expect(result).toEqual(['/workspace/debug.log'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/workspace/.gitignore']])
+  expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getDirectoryVersion', '/workspace'],
+    ['FileSystem.readDirWithFileTypes', '/workspace'],
+    ['FileSystem.readFile', '/workspace/.gitignore'],
+  ])
 })
 
-test('getGitIgnoredUris reads nested gitignore files', async () => {
+test('getGitIgnoredUris reads nested gitignore files and skips missing ones', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getDirectoryVersion'() {
+      return null
+    },
+    'FileSystem.readDirWithFileTypes'(path: string) {
+      return path === '/workspace/packages' ? [] : [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'(path: string) {
       if (path === '/workspace/.gitignore') {
         return ''
@@ -40,24 +56,35 @@ test('getGitIgnoredUris reads nested gitignore files', async () => {
   const result = await getGitIgnoredUris(
     '/workspace',
     [
-      { depth: 1, name: 'packages', path: '/workspace/packages', selected: false, type: DirentType.DirectoryExpanded },
-      { depth: 2, name: 'app', path: '/workspace/packages/app', selected: false, type: DirentType.DirectoryExpanded },
-      { depth: 3, name: 'file.tmp', path: '/workspace/packages/app/file.tmp', selected: false, type: DirentType.File },
-      { depth: 2, name: 'file.tmp', path: '/workspace/packages/file.tmp', selected: false, type: DirentType.File },
+      { depth: 1, name: 'packages', selected: false, type: DirentType.DirectoryExpanded, uri: '/workspace/packages' },
+      { depth: 2, name: 'app', selected: false, type: DirentType.DirectoryExpanded, uri: '/workspace/packages/app' },
+      { depth: 3, name: 'file.tmp', selected: false, type: DirentType.File, uri: '/workspace/packages/app/file.tmp' },
+      { depth: 2, name: 'file.tmp', selected: false, type: DirentType.File, uri: '/workspace/packages/file.tmp' },
     ],
     '/',
     true,
   )
   expect(result).toEqual(['/workspace/packages/app/file.tmp'])
   expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getDirectoryVersion', '/workspace'],
+    ['FileSystem.getDirectoryVersion', '/workspace/packages'],
+    ['FileSystem.getDirectoryVersion', '/workspace/packages/app'],
+    ['FileSystem.readDirWithFileTypes', '/workspace'],
+    ['FileSystem.readDirWithFileTypes', '/workspace/packages'],
+    ['FileSystem.readDirWithFileTypes', '/workspace/packages/app'],
     ['FileSystem.readFile', '/workspace/.gitignore'],
-    ['FileSystem.readFile', '/workspace/packages/.gitignore'],
     ['FileSystem.readFile', '/workspace/packages/app/.gitignore'],
   ])
 })
 
 test('getGitIgnoredUris does not read gitignore files from collapsed folders', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.getDirectoryVersion'() {
+      return null
+    },
+    'FileSystem.readDirWithFileTypes'() {
+      return [{ name: '.gitignore', type: DirentType.File }]
+    },
     'FileSystem.readFile'(path: string) {
       if (path === '/workspace/.gitignore') {
         return 'build/'
@@ -68,14 +95,18 @@ test('getGitIgnoredUris does not read gitignore files from collapsed folders', a
   const result = await getGitIgnoredUris(
     '/workspace',
     [
-      { depth: 1, name: 'packages', path: '/workspace/packages', selected: false, type: DirentType.Directory },
-      { depth: 1, name: 'build', path: '/workspace/build', selected: false, type: DirentType.Directory },
+      { depth: 1, name: 'packages', selected: false, type: DirentType.Directory, uri: '/workspace/packages' },
+      { depth: 1, name: 'build', selected: false, type: DirentType.Directory, uri: '/workspace/build' },
     ],
     '/',
     true,
   )
   expect(result).toEqual(['/workspace/build'])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/workspace/.gitignore']])
+  expect(mockRpc.invocations).toEqual([
+    ['FileSystem.getDirectoryVersion', '/workspace'],
+    ['FileSystem.readDirWithFileTypes', '/workspace'],
+    ['FileSystem.readFile', '/workspace/.gitignore'],
+  ])
 })
 
 test('getGitIgnoredUris returns empty when disabled', async () => {
@@ -86,7 +117,7 @@ test('getGitIgnoredUris returns empty when disabled', async () => {
   })
   const result = await getGitIgnoredUris(
     '/workspace',
-    [{ depth: 1, name: 'debug.log', path: '/workspace/debug.log', selected: false, type: DirentType.File }],
+    [{ depth: 1, name: 'debug.log', selected: false, type: DirentType.File, uri: '/workspace/debug.log' }],
     '/',
     false,
   )

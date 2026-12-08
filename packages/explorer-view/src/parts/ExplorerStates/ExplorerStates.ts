@@ -3,13 +3,16 @@ import * as ViewletRegistry from '@lvce-editor/viewlet-registry'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import * as CommandCompletion from '../CommandCompletion/CommandCompletion.ts'
 import * as GetFileIcons from '../GetFileIcons/GetFileIcons.ts'
+import * as GetGitIgnoreCandidateDirs from '../GetGitIgnoreCandidateDirs/GetGitIgnoreCandidateDirs.ts'
 import * as GetGitIgnoredUris from '../GetGitIgnoredUris/GetGitIgnoredUris.ts'
 import * as GetExplorerMaxLineY from '../GetMaxLineY/GetMaxLineY.ts'
 import * as GetVisibleExplorerItems from '../GetVisibleExplorerItems/GetVisibleExplorerItems.ts'
 import * as InputSource from '../InputSource/InputSource.ts'
 import { syncExpandedPaths } from '../SyncExpandedPaths/SyncExpandedPaths.ts'
 
-export const { clear, get, getCommandIds, registerCommands, set, wrapGetter } = ViewletRegistry.create<ExplorerState>()
+const { clear: clearStates, get, getCommandIds, registerCommands, set, wrapGetter } = ViewletRegistry.create<ExplorerState>()
+
+export { get, getCommandIds, registerCommands, set, wrapGetter }
 
 interface Fn<T extends any[]> {
   (state: ExplorerState, ...args: T): ExplorerState | Promise<ExplorerState>
@@ -18,12 +21,37 @@ interface Fn<T extends any[]> {
 const commandQueues = new Map<number, Promise<void>>()
 const gitIgnoreApplyDelay = 100
 
+const updateGitIgnoreCache = (
+  items: ExplorerState['items'],
+  gitIgnoreCache: ExplorerState['gitIgnoreCache'],
+  sourceControlIgnoredUris: readonly string[],
+): ExplorerState['gitIgnoreCache'] => {
+  const ignoredUriSet = new Set(sourceControlIgnoredUris)
+  const updatedCache = { ...gitIgnoreCache }
+  for (const item of items) {
+    updatedCache[item.uri] = ignoredUriSet.has(item.uri)
+  }
+  return updatedCache
+}
+
 interface PendingGitIgnoreUpdate {
   readonly run: () => void
   readonly timer: NodeJS.Timeout
 }
 
 const pendingGitIgnoreUpdates = new Map<number, PendingGitIgnoreUpdate>()
+
+const hasExplorerState = (uid: number): boolean => {
+  return Boolean(get(uid))
+}
+
+export const clear = (): void => {
+  for (const { timer } of pendingGitIgnoreUpdates.values()) {
+    clearTimeout(timer)
+  }
+  pendingGitIgnoreUpdates.clear()
+  clearStates()
+}
 
 interface CommandRunResult {
   readonly completion: Promise<void> | undefined
@@ -82,14 +110,37 @@ const hasSameDragDataInputs = (oldState: ExplorerState, newState: ExplorerState)
 }
 
 export const updateGitIgnoredUris = (state: ExplorerState, generation: number, sourceControlIgnoredUris: readonly string[]): ExplorerState => {
-  const { gitIgnoreGeneration } = state
+  const { gitIgnoreCache, gitIgnoreGeneration, items } = state
   if (gitIgnoreGeneration !== generation) {
     return state
   }
   return {
     ...state,
+    gitIgnoreCache: updateGitIgnoreCache(items, gitIgnoreCache, sourceControlIgnoredUris),
     sourceControlIgnoredUris,
   }
+}
+
+const getCachedGitIgnoredUris = (
+  items: ExplorerState['items'],
+  sourceControlIgnoredUris: readonly string[],
+  gitIgnoreCache: ExplorerState['gitIgnoreCache'] = {},
+): readonly string[] => {
+  const ignoredUris = new Set(sourceControlIgnoredUris)
+  let changed = false
+  for (const item of items) {
+    if (Object.hasOwn(gitIgnoreCache, item.uri)) {
+      if (gitIgnoreCache[item.uri]) {
+        if (!ignoredUris.has(item.uri)) {
+          ignoredUris.add(item.uri)
+          changed = true
+        }
+      } else {
+        changed = ignoredUris.delete(item.uri) || changed
+      }
+    }
+  }
+  return changed ? [...ignoredUris] : sourceControlIgnoredUris
 }
 
 const scheduleGitIgnoredUrisUpdate = (uid: number, generation: number, sourceControlIgnoredUris: readonly string[]): void => {
@@ -99,6 +150,9 @@ const scheduleGitIgnoredUrisUpdate = (uid: number, generation: number, sourceCon
   }
   const run = (): void => {
     pendingGitIgnoreUpdates.delete(uid)
+    if (!hasExplorerState(uid)) {
+      return
+    }
     void RendererWorker.invoke('Viewlet.executeViewletCommand', uid, 'updateGitIgnoredUris', generation, sourceControlIgnoredUris).catch(() => {
       // Ignored decorations are optional and must not block explorer interaction.
     })
@@ -120,21 +174,68 @@ const postponeGitIgnoredUrisUpdate = (uid: number): void => {
 const maybeScheduleGitIgnoredUrisUpdate = (oldState: ExplorerState, newState: ExplorerState): void => {
   if (
     !newState.gitIgnoreDecorations ||
-    oldState.items === newState.items ||
+    (oldState.items === newState.items && oldState.gitIgnoreGeneration === newState.gitIgnoreGeneration) ||
     oldState.sourceControlIgnoredUris !== newState.sourceControlIgnoredUris
   ) {
     return
   }
   const { gitIgnoreDecorations, gitIgnoreGeneration, items, pathSeparator, root, uid } = newState
   setTimeout(() => {
+    if (!hasExplorerState(uid)) {
+      return
+    }
     void GetGitIgnoredUris.getGitIgnoredUris(root, items, pathSeparator, gitIgnoreDecorations, newState.applicationId)
       .then((sourceControlIgnoredUris) => {
+        if (!hasExplorerState(uid) || get(uid).newState.gitIgnoreGeneration !== gitIgnoreGeneration) {
+          return
+        }
         scheduleGitIgnoredUrisUpdate(uid, gitIgnoreGeneration, sourceControlIgnoredUris)
       })
       .catch(() => {
         // Ignored decorations are optional and must not block explorer interaction.
       })
   }, 0)
+}
+
+const updateGitIgnoreState = (previousState: ExplorerState, state: ExplorerState): ExplorerState => {
+  const { gitIgnoreCache, gitIgnoreDecorations, items, root, sourceControlIgnoredUris } = state
+  if (gitIgnoreDecorations) {
+    if (root !== previousState.root) {
+      const hasFreshGitIgnoreResults = sourceControlIgnoredUris !== previousState.sourceControlIgnoredUris
+      const nextGitIgnoreCache = hasFreshGitIgnoreResults
+        ? updateGitIgnoreCache(items, Object.create(null), sourceControlIgnoredUris)
+        : Object.create(null)
+      return {
+        ...state,
+        gitIgnoreCache: nextGitIgnoreCache,
+        sourceControlIgnoredUris: hasFreshGitIgnoreResults ? sourceControlIgnoredUris : [],
+      }
+    }
+    const nextGitIgnoreCache =
+      sourceControlIgnoredUris === previousState.sourceControlIgnoredUris
+        ? gitIgnoreCache
+        : updateGitIgnoreCache(items, gitIgnoreCache, sourceControlIgnoredUris)
+    return {
+      ...state,
+      gitIgnoreCache: nextGitIgnoreCache,
+      sourceControlIgnoredUris: getCachedGitIgnoredUris(items, sourceControlIgnoredUris, nextGitIgnoreCache),
+    }
+  }
+  return {
+    ...state,
+    gitIgnoreCache: Object.create(null),
+    sourceControlIgnoredUris: sourceControlIgnoredUris.length === 0 ? sourceControlIgnoredUris : [],
+  }
+}
+
+const syncGitIgnoreWatcher = async (uid: number, state: ExplorerState): Promise<void> => {
+  const { gitIgnoreDecorations, items, pathSeparator, root } = state
+  const directories = gitIgnoreDecorations ? GetGitIgnoreCandidateDirs.getGitIgnoreCandidateDirs(root, items, pathSeparator) : []
+  try {
+    await RendererWorker.invoke('FileWatcher.watchGitIgnore', uid, root, directories)
+  } catch {
+    // Older runtimes and virtual filesystems may not support disk watching.
+  }
 }
 
 const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean): ((id: number, ...args: T) => Promise<void>) => {
@@ -153,12 +254,15 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
       newState.root !== rawUpdatedState.root ||
       newState.pathSeparator !== rawUpdatedState.pathSeparator ||
       newState.gitIgnoreDecorations !== rawUpdatedState.gitIgnoreDecorations
-    const updatedState = gitIgnoreInputsChanged
-      ? {
-          ...rawUpdatedState,
-          gitIgnoreGeneration: newState.gitIgnoreGeneration + 1,
-        }
-      : rawUpdatedState
+    const updatedState = updateGitIgnoreState(
+      newState,
+      gitIgnoreInputsChanged
+        ? {
+            ...rawUpdatedState,
+            gitIgnoreGeneration: newState.gitIgnoreGeneration + 1,
+          }
+        : rawUpdatedState,
+    )
     const {
       cutItems,
       decorations,
@@ -177,6 +281,10 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
     } = updatedState
     const intermediate = get(id)
     set(id, intermediate.oldState, updatedState, intermediate.scheduledState)
+    if (gitIgnoreInputsChanged) {
+      void syncGitIgnoreWatcher(id, updatedState)
+    }
+    maybeScheduleGitIgnoredUrisUpdate(newState, updatedState)
     if (hasSameVisibleExplorerItemInputs(intermediate.newState, updatedState)) {
       if (
         updatedState.inputSource === InputSource.User ||
@@ -218,7 +326,6 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
     }
     const intermediate2 = get(id)
     set(id, intermediate2.oldState, finalState)
-    maybeScheduleGitIgnoredUrisUpdate(newState, finalState)
     return {
       completion,
     }

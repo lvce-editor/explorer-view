@@ -4,7 +4,7 @@ import type { ExplorerItem } from '../src/parts/ExplorerItem/ExplorerItem.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { getNewDirentsAccept } from '../src/parts/GetNewDirentsAccept/GetNewDirentsAccept.ts'
 
-test('getNewDirentsAccept - create file in root', async () => {
+test('getNewDirentsAccept - create file in root', () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.writeFile'() {
       return
@@ -22,17 +22,17 @@ test('getNewDirentsAccept - create file in root', async () => {
   expect(result.dirents[0]).toEqual({
     depth: 1,
     name: 'test.txt',
-    path: '/root/test.txt',
     posInSet: 1,
     selected: false,
     setSize: 1,
     type: DirentType.File,
+    uri: '/root/test.txt',
   })
   expect(result.newFocusedIndex).toBe(0)
   expect(mockRpc.invocations).toEqual([])
 })
 
-test('getNewDirentsAccept - create file in subfolder', async () => {
+test('getNewDirentsAccept - create file in subfolder', () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.writeFile'() {
       return
@@ -49,11 +49,11 @@ test('getNewDirentsAccept - create file in subfolder', async () => {
     {
       depth: 1,
       name: 'folder',
-      path: '/root/folder',
       posInSet: 1,
       selected: false,
       setSize: 1,
       type: 2,
+      uri: '/root/folder',
     },
   ]
 
@@ -63,17 +63,17 @@ test('getNewDirentsAccept - create file in subfolder', async () => {
   expect(result.dirents[1]).toEqual({
     depth: 2,
     name: 'test.txt',
-    path: '/root/folder/test.txt',
     posInSet: 1,
     selected: false,
     setSize: 1,
     type: DirentType.File,
+    uri: '/root/folder/test.txt',
   })
   expect(result.newFocusedIndex).toBe(1)
   expect(mockRpc.invocations).toEqual([])
 })
 
-test('getNewDirentsAccept - create nested file', async () => {
+test('getNewDirentsAccept - create nested file', () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'FileSystem.mkdir'() {
       return
@@ -94,17 +94,17 @@ test('getNewDirentsAccept - create nested file', async () => {
   expect(result.dirents[0]).toEqual({
     depth: 1,
     name: 'a/b/c/test.txt',
-    path: '/root/a/b/c/test.txt',
     posInSet: 1,
     selected: false,
     setSize: 1,
     type: DirentType.File,
+    uri: '/root/a/b/c/test.txt',
   })
   expect(result.newFocusedIndex).toBe(0)
   expect(mockRpc.invocations).toEqual([])
 })
 
-test.skip('getNewDirentsAccept - handle error', async () => {
+test.skip('getNewDirentsAccept - handle error', () => {
   RendererWorker.registerMockRpc({
     'FileSystem.writeFile'() {
       return Promise.reject(new Error('Failed to create file'))

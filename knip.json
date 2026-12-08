@@ -2,15 +2,17 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "project": ["*.js"]
+      "entry": ["*.js", "packages/e2e-integration/src/**/*.ts"],
+      "project": ["*.js", "packages/e2e-integration/src/**/*.ts"]
     },
     "packages/build": {
       "project": ["src/**/*.ts"],
       "ignoreDependencies": ["esbuild", "playwright"]
     },
     "packages/e2e": {
-      "entry": ["src/**/*.ts", "scripts/*.js", "fixtures/**/main.js"],
-      "project": ["src/**/*.ts", "scripts/*.js", "fixtures/**/*.js"]
+      "entry": ["src/**/*.ts", "scripts/*.js", "fixtures/**/main.ts"],
+      "project": ["src/**/*.ts", "scripts/*.js", "fixtures/**/*.ts"],
+      "ignoreDependencies": ["@lvce-editor/test-worker"]
     },
     "packages/explorer-view": {
       "entry": ["test/**/*.test.ts"],

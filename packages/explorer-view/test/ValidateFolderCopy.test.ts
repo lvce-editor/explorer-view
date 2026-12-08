@@ -11,18 +11,12 @@ test('should return null when copying file to different location', () => {
   expect(result).toBeNull()
 })
 
-test('should return error when copying folder into its own subfolder', () => {
-  const result = ValidateFolderCopy.validateFolderCopy('test:///folder1', 'test:///folder1/subfolder')
-  expect(result).toBe('Cannot copy folder folder1 into a subfolder of itself')
-})
-
-test('should return error when copying folder into nested subfolder', () => {
-  const result = ValidateFolderCopy.validateFolderCopy('test:///folder1', 'test:///folder1/subfolder/nested')
-  expect(result).toBe('Cannot copy folder folder1 into a subfolder of itself')
-})
-
-test('should return error with Windows path separators', () => {
-  const result = ValidateFolderCopy.validateFolderCopy('test:///folder1', 'test:///folder1\\subfolder')
+test.each([
+  { name: 'should return error when copying folder into its own subfolder', value: 'test:///folder1/subfolder' },
+  { name: 'should return error when copying folder into nested subfolder', value: 'test:///folder1/subfolder/nested' },
+  { name: 'should return error with Windows path separators', value: 'test:///folder1\\subfolder' },
+] as const)('$name', ({ value }) => {
+  const result = ValidateFolderCopy.validateFolderCopy('test:///folder1', value)
   expect(result).toBe('Cannot copy folder folder1 into a subfolder of itself')
 })
 

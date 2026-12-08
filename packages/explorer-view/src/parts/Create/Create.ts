@@ -56,6 +56,7 @@ export const create = (
     focusedIndex: -1,
     focusWord: '',
     focusWordTimeout: 800,
+    gitIgnoreCache: Object.create(null),
     gitIgnoreDecorations: false,
     gitIgnoreGeneration: 0,
     handleOffset: 0,
@@ -73,6 +74,7 @@ export const create = (
     maxIndent: 0,
     maxLineY: 0,
     minLineY: 0,
+    nativeDragPaths: [],
     padding: 10,
     parentUid,
     pasteShouldMove: false,
@@ -90,6 +92,7 @@ export const create = (
     version: 0,
     visibleExplorerItems: [],
     width,
+    workspaceProgressMessage: '',
     x,
     y,
   }

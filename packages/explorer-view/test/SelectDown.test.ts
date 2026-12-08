@@ -6,9 +6,9 @@ import { selectDown } from '../src/parts/SelectDown/SelectDown.ts'
 const createTestState = (): ExplorerState => ({
   ...createDefaultState(),
   items: [
-    { depth: 1, name: 'a', path: '/a', selected: false, type: 0 },
-    { depth: 1, name: 'b', path: '/b', selected: false, type: 0 },
-    { depth: 1, name: 'c', path: '/c', selected: false, type: 0 },
+    { depth: 1, name: 'a', selected: false, type: 0, uri: '/a' },
+    { depth: 1, name: 'b', selected: false, type: 0, uri: '/b' },
+    { depth: 1, name: 'c', selected: false, type: 0, uri: '/c' },
   ],
 })
 
@@ -46,8 +46,7 @@ test('selectDown - multiple selections', () => {
 })
 
 test('selectDown - at end', () => {
-  const state = createTestState()
-  const { items } = state
+  const { items } = createTestState()
   const lastIndex = items.length - 1
   const stateWithSelection = createStateWithSelections([lastIndex])
   const newState = selectDown(stateWithSelection)
@@ -59,8 +58,8 @@ test('selectDown - last item', () => {
     ...createDefaultState(),
     focusedIndex: 1,
     items: [
-      { depth: 1, name: 'a', path: '/a', selected: false, type: 0 },
-      { depth: 1, name: 'b', path: '/b', selected: false, type: 0 },
+      { depth: 1, name: 'a', selected: false, type: 0, uri: '/a' },
+      { depth: 1, name: 'b', selected: false, type: 0, uri: '/b' },
     ],
   }
   const newState = selectDown(state)
@@ -72,8 +71,8 @@ test('selectDown - first item', () => {
     ...createDefaultState(),
     focusedIndex: 0,
     items: [
-      { depth: 1, name: 'a', path: '/a', selected: false, type: 0 },
-      { depth: 1, name: 'b', path: '/b', selected: false, type: 0 },
+      { depth: 1, name: 'a', selected: false, type: 0, uri: '/a' },
+      { depth: 1, name: 'b', selected: false, type: 0, uri: '/b' },
     ],
   }
   const newState = selectDown(state)
@@ -86,9 +85,9 @@ test.skip('selectDown - multiple items with selection', () => {
     ...createDefaultState(),
     focusedIndex: 0,
     items: [
-      { depth: 1, name: 'a', path: '/a', selected: false, type: 0 },
-      { depth: 1, name: 'b', path: '/b', selected: true, type: 0 },
-      { depth: 1, name: 'c', path: '/c', selected: false, type: 0 },
+      { depth: 1, name: 'a', selected: false, type: 0, uri: '/a' },
+      { depth: 1, name: 'b', selected: true, type: 0, uri: '/b' },
+      { depth: 1, name: 'c', selected: false, type: 0, uri: '/c' },
     ],
   }
   const newState = selectDown(state)
@@ -102,9 +101,9 @@ test('selectDown - multiple items with selection at bottom', () => {
     ...createDefaultState(),
     focusedIndex: 1,
     items: [
-      { depth: 1, name: 'a', path: '/a', selected: false, type: 0 },
-      { depth: 1, name: 'b', path: '/b', selected: false, type: 0 },
-      { depth: 1, name: 'c', path: '/c', selected: true, type: 0 },
+      { depth: 1, name: 'a', selected: false, type: 0, uri: '/a' },
+      { depth: 1, name: 'b', selected: false, type: 0, uri: '/b' },
+      { depth: 1, name: 'c', selected: true, type: 0, uri: '/c' },
     ],
   }
   const newState = selectDown(state)
@@ -118,9 +117,9 @@ test.skip('selectDown - multiple items with multiple selections', () => {
     ...createDefaultState(),
     focusedIndex: 0,
     items: [
-      { depth: 1, name: 'a', path: '/a', selected: true, type: 0 },
-      { depth: 1, name: 'b', path: '/b', selected: true, type: 0 },
-      { depth: 1, name: 'c', path: '/c', selected: false, type: 0 },
+      { depth: 1, name: 'a', selected: true, type: 0, uri: '/a' },
+      { depth: 1, name: 'b', selected: true, type: 0, uri: '/b' },
+      { depth: 1, name: 'c', selected: false, type: 0, uri: '/c' },
     ],
   }
   const newState = selectDown(state)

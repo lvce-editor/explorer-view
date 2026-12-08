@@ -11,7 +11,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     { content: 'content 3', uri: `${tmpDir}/file3.txt` },
   ])
 
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   // act
   await Explorer.newFile()
@@ -26,6 +26,6 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await Explorer.acceptEdit()
 
   // assert
-  const newFile = Locator('.Explorer').locator('text=file\nwith\nnewline.txt')
+  const newFile = Locator('.Explorer .TreeItem[aria-label="file\\a with\\a newline.txt"]')
   await expect(newFile).toBeVisible()
 }

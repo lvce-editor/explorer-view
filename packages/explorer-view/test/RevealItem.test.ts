@@ -3,6 +3,8 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { ExplorerState } from '../src/parts/ExplorerState/ExplorerState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
+import * as FocusId from '../src/parts/FocusId/FocusId.ts'
+import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 import { revealItem } from '../src/parts/RevealItem/RevealItem.ts'
 
 test('revealItem - excluded uri leaves state unchanged', async () => {
@@ -11,7 +13,7 @@ test('revealItem - excluded uri leaves state unchanged', async () => {
     excluded: ['**/.git'],
     focused: true,
     focusedIndex: 0,
-    items: [{ depth: 1, name: 'visible.txt', path: '/root/visible.txt', selected: false, type: DirentType.File }],
+    items: [{ depth: 1, name: 'visible.txt', selected: false, type: DirentType.File, uri: '/root/visible.txt' }],
     pathSeparator: '/',
     root: '/root',
   }
@@ -29,7 +31,7 @@ test('revealItem - item not found', async () => {
   const state = createDefaultState()
   const newState = await revealItem(state, 'test')
   expect(newState.items).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('revealItem - uri outside root', async () => {
@@ -45,7 +47,7 @@ test('revealItem - uri outside root', async () => {
   }
   const newState = await revealItem(state, 'non-existent:///some-file.txt')
   expect(newState).toEqual(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('revealItem - item found', async () => {
@@ -61,27 +63,31 @@ test('revealItem - item found', async () => {
       {
         depth: 0,
         name: 'test',
-        path: 'test',
         selected: false,
         type: 1,
+        uri: '/root/test',
       },
     ],
+    pathSeparator: '/',
+    root: '/root',
   }
-  const newState = await revealItem(state, 'test')
-  expect(newState.items[0].path).toBe('test')
-  expect(mockRpc.invocations).toEqual([])
+  const newState = await revealItem(state, '/root/test')
+  expect(newState.items[0].uri).toBe('/root/test')
+  expect(newState.focus).toBe(FocusId.List)
+  expect(newState.inputSource).toBe(InputSource.Script)
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
 })
 
 test('revealItem - reveals hidden item inside root', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.readDirWithFileTypes'(uri: string) {
-      if (uri === '/workspace') {
+    'FileSystem.readDirWithFileTypes'(path: string) {
+      if (path === '/workspace') {
         return [{ name: 'src', type: DirentType.Directory }]
       }
-      if (uri === '/workspace/src') {
+      if (path === '/workspace/src') {
         return [{ name: 'index.ts', type: DirentType.File }]
       }
-      throw new Error(`unexpected read ${uri}`)
+      throw new Error(`unexpected read ${path}`)
     },
   })
 
@@ -93,10 +99,10 @@ test('revealItem - reveals hidden item inside root', async () => {
   const newState = await revealItem(state, '/workspace/src/index.ts')
   expect(newState.focusedIndex).toBe(1)
   expect(newState.items).toEqual([
-    { depth: 1, name: 'src', path: '/workspace/src', posInSet: 1, selected: false, setSize: 1, type: DirentType.DirectoryExpanded },
-    { depth: 2, name: 'index.ts', path: '/workspace/src/index.ts', posInSet: 1, selected: false, setSize: 1, type: DirentType.File },
+    { depth: 1, name: 'src', posInSet: 1, selected: false, setSize: 1, type: DirentType.DirectoryExpanded, uri: '/workspace/src' },
+    { depth: 2, name: 'index.ts', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/src/index.ts' },
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace/src'],
   ])

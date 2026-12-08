@@ -2,14 +2,15 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-rename-file-preserves-order'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
   const assertOrder = async (expected: readonly string[]): Promise<void> => {
     const treeItems = Locator('.TreeItem')
-    for (let i = 0; i < expected.length; i++) {
+    for (const [i, element] of expected.entries()) {
       const treeItem = treeItems.nth(i)
-      await expect(treeItem).toHaveText(expected[i])
+      await expect(treeItem).toHaveText(element)
     }
     await expect(treeItems).toHaveCount(expected.length)
   }
@@ -23,7 +24,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     { content: '', uri: `${tmpDir}/eslint.config.js` },
     { content: '', uri: `${tmpDir}/package.json` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Explorer.refresh()
 
   const initialOrder = ['.nvmrc', 'eslint.config.js', 'LICENSE', 'package.json', 'README.md']

@@ -42,7 +42,7 @@ test('newDirent sets focus and updates state when no item is focused', async () 
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
   expect(result).toEqual({
     ...mockState,
     editingIndex: 0,
@@ -55,11 +55,11 @@ test('newDirent sets focus and updates state when no item is focused', async () 
       {
         depth: 0,
         name: '',
-        path: 'file:///new/path',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: 107,
+        uri: 'file:///new/path',
       },
     ],
   })
@@ -87,12 +87,14 @@ test('newDirent handles directory click when focused item is a directory', async
   const mockState: ExplorerState = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [{ depth: 0, name: 'test', path: '/test', selected: false, type: DirentType.Directory }],
+    items: [{ depth: 0, name: 'test', selected: false, type: DirentType.Directory, uri: '/test' }],
   }
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', '/test']])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+    ['FileSystem.readDirWithFileTypes', '/test'],
+  ])
   expect(result).toEqual({
     ...mockState,
     editingIndex: 1,
@@ -102,15 +104,15 @@ test('newDirent handles directory click when focused item is a directory', async
     focus: 2,
     focusedIndex: 1,
     items: [
-      { depth: 0, name: 'test', path: '/test', selected: false, setSize: 1, type: DirentType.DirectoryExpanded },
+      { depth: 0, name: 'test', selected: false, setSize: 1, type: DirentType.DirectoryExpanded, uri: '/test' },
       {
         depth: 1,
         name: '',
-        path: '/test',
         posInSet: 1,
         selected: false,
         setSize: 2,
         type: DirentType.EditingFile,
+        uri: '/test',
       },
     ],
     visibleExplorerItems: expect.anything(),
@@ -142,13 +144,13 @@ test('newDirent updates state when focused item is not a directory', async () =>
   const mockState: ExplorerState = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [{ depth: 0, name: 'test.txt', path: '/test.txt', selected: false, type: DirentType.File }],
+    items: [{ depth: 0, name: 'test.txt', selected: false, type: DirentType.File, uri: '/test.txt' }],
     root: 'file:///new/path',
   }
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
   expect(result).toEqual({
     ...mockState,
     editingIndex: 1,
@@ -161,18 +163,18 @@ test('newDirent updates state when focused item is not a directory', async () =>
       {
         depth: 0,
         name: 'test.txt',
-        path: '/test.txt',
         selected: false,
         type: DirentType.File,
+        uri: '/test.txt',
       },
       {
         depth: 0,
         name: '',
-        path: 'file:///new/path',
         posInSet: 1,
         selected: false,
         setSize: 1,
         type: DirentType.EditingFile,
+        uri: 'file:///new/path',
       },
     ],
     visibleExplorerItems: expect.anything(),
@@ -201,12 +203,14 @@ test('newDirent expands a closed folder when creating a file inside it', async (
   const mockState: ExplorerState = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [{ depth: 0, name: 'folder', path: '/folder', selected: false, type: DirentType.Directory }],
+    items: [{ depth: 0, name: 'folder', selected: false, type: DirentType.Directory, uri: '/folder' }],
   }
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', '/folder']])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+    ['FileSystem.readDirWithFileTypes', '/folder'],
+  ])
   // The folder should be expanded (type changed to DirectoryExpanded)
   expect(result.items[0].type).toBe(DirentType.DirectoryExpanded)
   expect(result.editingIndex).toBe(1)

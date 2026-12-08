@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-drag-autoscroll-long-list'
 
+// Skip reason: The explorer interaction in this case still requires WebKit coverage.
 export const skip = ['webkit']
 
-export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
+export const test: Test = async ({ expect, Explorer, FileSystem, Locator, OriginPrivateFileSystem, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.mkdir(`${tmpDir}/target`)
@@ -14,9 +15,10 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
       uri: `${tmpDir}/file-${index.toString().padStart(2, '0')}.txt`,
     })),
   )
-  await Workspace.setPath(tmpDir)
-  const opfsRoot = await navigator.storage.getDirectory()
-  const fileHandle = await opfsRoot.getFileHandle('file-79.txt', { create: true })
+  await Workspace.setUri(tmpDir)
+  await using opfs = await OriginPrivateFileSystem.create()
+  // eslint-disable-next-line e2e/require-awaited-opfs-cleanup -- async disposal removes this test's created entry.
+  const fileHandle = await opfs.getFileHandle('file-79.txt', { create: true })
 
   // act
   await Explorer.focusIndex(80)

@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { ExplorerItem } from '../src/parts/ExplorerItem/ExplorerItem.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -6,56 +6,106 @@ import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { handleDragStart } from '../src/parts/HandleDragStart/HandleDragStart.ts'
 import * as PlatformType from '../src/parts/PlatformType/PlatformType.ts'
 
-const createItem = (path: string, selected = false): ExplorerItem => ({
+const createItem = (uri: string, selected = false): ExplorerItem => ({
   depth: 1,
-  name: path,
-  path,
+  name: uri,
   posInSet: 1,
   selected,
   setSize: 1,
   type: DirentType.File,
+  uri,
 })
 
-test('starts a native drag with the focused and selected local files', async () => {
-  using rpc = RendererWorker.registerMockRpc({ 'ElectronWindow.startDrag': () => {} })
+test('starts a native drag with the focused and selected local files', () => {
+  using rpc = RendererWorker.registerMockRpc({ 'ElectronWindow.startDrag'() {} })
   const state = {
     ...createDefaultState(),
     focusedIndex: 1,
-    items: [createItem('/a.txt', true), createItem('file:///b.txt')],
+    isPointerDown: true,
+    items: [createItem('/workspace/a.txt', true), createItem('/workspace/b.txt')],
     platform: PlatformType.Electron,
     pointerDownIndex: 1,
+    root: '/workspace',
   }
-  expect(await handleDragStart(state)).toBe(state)
-  expect(rpc.invocations).toEqual([['ElectronWindow.startDrag', ['/a.txt', 'file:///b.txt']]])
+  expect(handleDragStart(state)).toEqual({
+    ...state,
+    isPointerDown: false,
+    nativeDragPaths: ['/workspace/a.txt', '/workspace/b.txt'],
+    pointerDownIndex: -1,
+  })
+  expect(rpc.invocations).toEqual([['ElectronWindow.startDrag', ['/workspace/a.txt', '/workspace/b.txt']]])
 })
 
-test('dragging an unselected item excludes the old selection', async () => {
-  using rpc = RendererWorker.registerMockRpc({ 'ElectronWindow.startDrag': () => {} })
+test('dragging an unselected item excludes the old selection', () => {
+  using rpc = RendererWorker.registerMockRpc({ 'ElectronWindow.startDrag'() {} })
   const state = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: [createItem('/a.txt', true), createItem('C:\\workspace\\b.txt')],
+    items: [createItem('C:\\workspace\\a.txt', true), createItem('C:\\workspace\\b.txt')],
     platform: PlatformType.Electron,
     pointerDownIndex: 1,
+    root: 'C:\\workspace',
   }
-  await handleDragStart(state)
+  expect(handleDragStart(state).nativeDragPaths).toEqual(['C:\\workspace\\b.txt'])
   expect(rpc.invocations).toEqual([['ElectronWindow.startDrag', ['C:\\workspace\\b.txt']]])
 })
 
+test('does not wait for the native drag session to finish', () => {
+  using _rpc = RendererWorker.registerMockRpc({
+    'ElectronWindow.startDrag'() {
+      return new Promise(() => {})
+    },
+  })
+  const state = {
+    ...createDefaultState(),
+    focusedIndex: 0,
+    items: [createItem('/workspace/a.txt', true)],
+    platform: PlatformType.Electron,
+    pointerDownIndex: 0,
+    root: '/workspace',
+  }
+  expect(handleDragStart(state).nativeDragPaths).toEqual(['/workspace/a.txt'])
+})
+
+test('logs a failed native drag request', async () => {
+  const { promise: logged, resolve: resolveLogged } = Promise.withResolvers<void>()
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {
+    resolveLogged()
+  })
+  using _rpc = RendererWorker.registerMockRpc({
+    'ElectronWindow.startDrag'() {
+      throw new Error('drag failed')
+    },
+  })
+  const state = {
+    ...createDefaultState(),
+    focusedIndex: 0,
+    items: [createItem('/workspace/a.txt', true)],
+    platform: PlatformType.Electron,
+    pointerDownIndex: 0,
+    root: '/workspace',
+  }
+  handleDragStart(state)
+  await logged
+  expect(errorSpy).toHaveBeenCalledWith(new Error('Failed to start native drag: drag failed'))
+  errorSpy.mockRestore()
+})
+
 test.each([
-  { paths: ['/a.txt'], platform: 0 },
-  { paths: [], platform: PlatformType.Electron },
-  { paths: ['memfs:///a.txt'], platform: PlatformType.Electron },
-  { paths: ['/a.txt', 'remote-ssh://host/b.txt'], platform: PlatformType.Electron },
-])('keeps HTML dragging for unsupported sources: %j', async ({ paths, platform }) => {
+  { platform: 1, root: '/workspace', uris: ['/workspace/a.txt'] },
+  { platform: PlatformType.Electron, root: '/workspace', uris: [] },
+  { platform: PlatformType.Electron, root: 'memfs:///workspace', uris: ['memfs:///workspace/a.txt'] },
+  { platform: PlatformType.Electron, root: 'remote-ssh://host/workspace', uris: ['remote-ssh://host/workspace/a.txt'] },
+])('keeps HTML dragging for unsupported sources: %j', ({ platform, root, uris }) => {
   using rpc = RendererWorker.registerMockRpc({})
   const state = {
     ...createDefaultState(),
     focusedIndex: 0,
-    items: paths.map((path) => createItem(path, true)),
+    items: uris.map((uri) => createItem(uri, true)),
     platform,
     pointerDownIndex: 0,
+    root,
   }
-  expect(await handleDragStart(state)).toBe(state)
+  expect(handleDragStart(state)).toBe(state)
   expect(rpc.invocations).toEqual([])
 })

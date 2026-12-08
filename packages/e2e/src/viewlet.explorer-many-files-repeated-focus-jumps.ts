@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-many-files-repeated-focus-jumps'
 
+// Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.
 export const skip = 1
 
 const totalFiles = 2000
@@ -20,7 +21,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
       }),
     )
   }
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
 
   const indices = [0, 250, 1999, 125, 1500, 1, 1998]
 

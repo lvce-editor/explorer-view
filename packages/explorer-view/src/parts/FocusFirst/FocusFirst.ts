@@ -3,7 +3,7 @@ import { focusIndex } from '../FocusIndex/FocusIndex.ts'
 
 export const focusFirst = (state: ExplorerState): ExplorerState => {
   const { focusedIndex, items } = state
-  if (items.length === 0 || focusedIndex === 0) {
+  if (focusedIndex === 0 || items.length === 0) {
     return state
   }
   return focusIndex(state, 0)
