@@ -193,3 +193,50 @@ test('should preserve existing file when pasting into collapsed folder', async (
     ['FileSystem.readDirWithFileTypes', '/test'],
   ])
 })
+
+test('should duplicate focused folder next to itself when pasting the copied folder', async () => {
+  let readCount = 0
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.copy'() {
+      return undefined
+    },
+    'FileSystem.readDirWithFileTypes'() {
+      readCount++
+      return readCount === 1
+        ? [{ name: 'a', type: DirentType.Directory }]
+        : [
+            { name: 'a', type: DirentType.Directory },
+            { name: 'a copy', type: DirentType.Directory },
+          ]
+    },
+    'IconTheme.getIcons'() {
+      return ['', '']
+    },
+    'Preferences.get'() {
+      return false
+    },
+  })
+
+  const initialState: ExplorerState = {
+    ...createDefaultState(),
+    focusedIndex: 0,
+    items: [{ depth: 0, name: 'a', selected: true, type: DirentType.Directory, uri: '/test/a' }],
+    root: '/test',
+  }
+
+  const nativeFiles = {
+    files: ['/test/a'],
+    source: 'gnomeCopiedFiles' as const,
+    type: 'copy' as const,
+  }
+
+  const result = await handlePasteCopy(initialState, nativeFiles)
+
+  expect(result.items.map((item) => item.uri)).toEqual(['/test/a', '/test/a copy'])
+  expect(result.items[result.focusedIndex].uri).toBe('/test/a copy')
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+    ['FileSystem.readDirWithFileTypes', '/test'],
+    ['FileSystem.copy', '/test/a', '/test/a copy'],
+    ['FileSystem.readDirWithFileTypes', '/test'],
+  ])
+})

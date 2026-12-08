@@ -5,7 +5,7 @@ import * as ApplyFileOperations from '../ApplyFileOperations/ApplyFileOperations
 import * as FileSystem from '../FileSystem/FileSystem.ts'
 import { getFileOperationsCopy } from '../GetFileOperationsCopy/GetFileOperationsCopy.ts'
 import { getIndex } from '../GetIndex/GetIndex.ts'
-import { getParentFolder } from '../GetParentFolder/GetParentFolder.ts'
+import { getPasteCopyTargetUri } from '../GetPasteCopyTargetUri/GetPasteCopyTargetUri.ts'
 import * as Path from '../Path/Path.ts'
 import { refresh } from '../Refresh/Refresh.ts'
 
@@ -19,7 +19,7 @@ export const handlePasteCopy = async (state: ExplorerState, nativeFiles: NativeF
 
   // TODO use file operations and bulk edit
   const { focusedIndex, items, pathSeparator, root } = state
-  const targetUri = getParentFolder(items, focusedIndex, root, pathSeparator)
+  const targetUri = getPasteCopyTargetUri(items, focusedIndex, root, pathSeparator, nativeFiles.files)
   const targetDirents = await FileSystem.readDirWithFileTypes(targetUri, applicationId)
   const existingUris = targetDirents.map((dirent) => Path.join2(targetUri, dirent.name))
   const operations = getFileOperationsCopy(targetUri, existingUris, nativeFiles.files)
