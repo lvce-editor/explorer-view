@@ -74,7 +74,7 @@ export const create = (
     maxIndent: 0,
     maxLineY: 0,
     minLineY: 0,
-    nativeDragPaths: [],
+    nativeDragUris: [],
     padding: 10,
     parentUid,
     pasteShouldMove: false,

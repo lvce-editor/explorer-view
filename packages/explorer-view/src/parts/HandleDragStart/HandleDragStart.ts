@@ -1,6 +1,6 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
-import { getNativeDragPaths } from '../GetNativeDragPaths/GetNativeDragPaths.ts'
+import { getNativeDrag } from '../GetNativeDrag/GetNativeDrag.ts'
 import { VError } from '../VError/VError.ts'
 
 const startNativeDrag = async (paths: readonly string[]): Promise<void> => {
@@ -12,7 +12,7 @@ const startNativeDrag = async (paths: readonly string[]): Promise<void> => {
 }
 
 export const handleDragStart = (state: ExplorerState): ExplorerState => {
-  const paths = getNativeDragPaths(state)
+  const { paths, uris } = getNativeDrag(state)
   if (paths.length === 0) {
     return state
   }
@@ -22,7 +22,7 @@ export const handleDragStart = (state: ExplorerState): ExplorerState => {
   return {
     ...state,
     isPointerDown: false,
-    nativeDragPaths: paths,
+    nativeDragUris: uris,
     pointerDownIndex: -1,
   }
 }

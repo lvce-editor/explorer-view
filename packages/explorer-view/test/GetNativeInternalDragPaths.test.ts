@@ -8,6 +8,14 @@ test('recognizes the files of the explorer native drag', () => {
   ])
 })
 
+test('matches file uris of the explorer against dropped file system paths', () => {
+  expect(getNativeInternalDragPaths(['file:///workspace/my%20file.txt'], ['/workspace/my file.txt'])).toEqual(['file:///workspace/my%20file.txt'])
+})
+
+test('matches windows paths regardless of the path separator', () => {
+  expect(getNativeInternalDragPaths(['file:///C:/workspace/a.txt'], ['C:\\workspace\\a.txt'])).toEqual(['file:///C:/workspace/a.txt'])
+})
+
 test.each([
   { dropped: ['/workspace/a.txt'], native: [] },
   { dropped: [], native: ['/workspace/a.txt'] },

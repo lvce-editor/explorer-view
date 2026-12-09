@@ -30,10 +30,24 @@ test('starts a native drag with the focused and selected local files', () => {
   expect(handleDragStart(state)).toEqual({
     ...state,
     isPointerDown: false,
-    nativeDragPaths: ['/workspace/a.txt', '/workspace/b.txt'],
+    nativeDragUris: ['/workspace/a.txt', '/workspace/b.txt'],
     pointerDownIndex: -1,
   })
   expect(rpc.invocations).toEqual([['ElectronWindow.startDrag', ['/workspace/a.txt', '/workspace/b.txt']]])
+})
+
+test('converts file uris of the dragged items to file system paths', () => {
+  using rpc = RendererWorker.registerMockRpc({ 'ElectronWindow.startDrag'() {} })
+  const state = {
+    ...createDefaultState(),
+    focusedIndex: 0,
+    items: [createItem('file:///workspace/my%20file.txt', true)],
+    platform: PlatformType.Electron,
+    pointerDownIndex: 0,
+    root: 'file:///workspace',
+  }
+  expect(handleDragStart(state).nativeDragUris).toEqual(['file:///workspace/my%20file.txt'])
+  expect(rpc.invocations).toEqual([['ElectronWindow.startDrag', ['/workspace/my file.txt']]])
 })
 
 test('dragging an unselected item excludes the old selection', () => {
@@ -46,7 +60,7 @@ test('dragging an unselected item excludes the old selection', () => {
     pointerDownIndex: 1,
     root: 'C:\\workspace',
   }
-  expect(handleDragStart(state).nativeDragPaths).toEqual(['C:\\workspace\\b.txt'])
+  expect(handleDragStart(state).nativeDragUris).toEqual(['C:\\workspace\\b.txt'])
   expect(rpc.invocations).toEqual([['ElectronWindow.startDrag', ['C:\\workspace\\b.txt']]])
 })
 
@@ -64,7 +78,7 @@ test('does not wait for the native drag session to finish', () => {
     pointerDownIndex: 0,
     root: '/workspace',
   }
-  expect(handleDragStart(state).nativeDragPaths).toEqual(['/workspace/a.txt'])
+  expect(handleDragStart(state).nativeDragUris).toEqual(['/workspace/a.txt'])
 })
 
 test('logs a failed native drag request', async () => {

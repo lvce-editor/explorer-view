@@ -20,18 +20,18 @@ const clearDropTargets = (state: ExplorerState): ExplorerState => {
 }
 
 const clearNativeDragPaths = (state: ExplorerState): ExplorerState => {
-  const { nativeDragPaths } = state
-  if (nativeDragPaths.length === 0) {
+  const { nativeDragUris } = state
+  if (nativeDragUris.length === 0) {
     return state
   }
   return {
     ...state,
-    nativeDragPaths: [],
+    nativeDragUris: [],
   }
 }
 
 export const handleDrop = async (initialState: ExplorerState, x: number, y: number, dropId: number): Promise<ExplorerState> => {
-  const { nativeDragPaths } = initialState
+  const { nativeDragUris } = initialState
   const state = clearNativeDragPaths(initialState)
   const { isReadonly, items, platform, root } = state
   try {
@@ -43,7 +43,7 @@ export const handleDrop = async (initialState: ExplorerState, x: number, y: numb
     const { fileHandles, paths, uris } = await getDroppedItemsByDropId(dropId, isElectron)
     const index = GetIndexFromPosition.getIndexFromPosition(state, x, y)
     const fn = getDropHandler(index)
-    const nativeInternalPaths = getNativeInternalDragPaths(nativeDragPaths, paths)
+    const nativeInternalPaths = getNativeInternalDragPaths(nativeDragUris, paths)
     if (nativeInternalPaths.length > 0) {
       return await fn(state, [], nativeInternalPaths, index)
     }
