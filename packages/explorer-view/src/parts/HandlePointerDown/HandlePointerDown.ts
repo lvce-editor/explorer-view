@@ -49,6 +49,7 @@ export const handlePointerDown = (state: ExplorerState, button: number, x: numbe
       ...state,
       directoryPreload,
       isPointerDown: true,
+      nativeDragUris: [],
       pointerDownIndex: index,
     }
   }

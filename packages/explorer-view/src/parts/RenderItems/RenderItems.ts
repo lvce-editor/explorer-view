@@ -2,6 +2,7 @@ import { ViewletCommand } from '@lvce-editor/constants'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import * as GetExplorerVirtualDom from '../GetExplorerVirtualDom/GetExplorerVirtualDom.ts'
 import * as GetLoadErrorMessage from '../GetLoadErrorMessage/GetLoadErrorMessage.ts'
+import { isNativeDragEnabled } from '../GetNativeDrag/GetNativeDrag.ts'
 
 export const renderItems = (oldState: ExplorerState, newState: ExplorerState): any => {
   const {
@@ -40,6 +41,7 @@ export const renderItems = (oldState: ExplorerState, newState: ExplorerState): a
     showOpenAnotherFolderButton,
     editingSessionId,
     workspaceProgressMessage,
+    isNativeDragEnabled(newState),
   )
   return [ViewletCommand.SetDom2, newState.uid, dom]
 }

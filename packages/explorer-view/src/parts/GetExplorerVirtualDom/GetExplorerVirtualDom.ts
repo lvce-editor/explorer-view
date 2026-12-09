@@ -48,6 +48,7 @@ export const getExplorerVirtualDom = (
   showOpenAnotherFolderButton: boolean,
   editingSessionId = 0,
   workspaceProgressMessage = '',
+  nativeDrag = false,
 ): readonly VirtualDomNode[] => {
   if (workspaceProgressMessage) {
     return GetWorkspaceProgressVirtualDom.getWorkspaceProgressVirtualDom(workspaceProgressMessage)
@@ -65,7 +66,7 @@ export const getExplorerVirtualDom = (
   const parentNode = getParentNode(childCount)
   const dom: readonly VirtualDomNode[] = [
     parentNode,
-    ...GetListItemsVirtualDom.getListItemsVirtualDom(visibleItems, focusedIndex, focused, dropTargets, editingSessionId),
+    ...GetListItemsVirtualDom.getListItemsVirtualDom(visibleItems, focusedIndex, focused, dropTargets, editingSessionId, nativeDrag),
     ...scrollBarDom,
     ...errorDom,
   ]

@@ -116,6 +116,11 @@ export const renderEventListeners = (): readonly DomEventListener[] => {
       params: ['handleDragEnd'],
     },
     {
+      name: DomEventListenersFunctions.HandleNativeDragStart,
+      params: ['handleDragStart'],
+      preventDefault: true,
+    },
+    {
       // @ts-expect-error Legacy drag listener includes a drag effect.
       dragEffect: 'copyMove',
       name: DomEventListenersFunctions.HandleDragStart,

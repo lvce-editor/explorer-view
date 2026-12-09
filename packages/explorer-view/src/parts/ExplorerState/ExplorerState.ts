@@ -66,6 +66,7 @@ export interface ExplorerState {
   readonly maxIndent: number
   readonly maxLineY: number
   readonly minLineY: number
+  readonly nativeDragUris: readonly string[]
   readonly padding: number
   readonly parentUid: number
   readonly pasteShouldMove: boolean

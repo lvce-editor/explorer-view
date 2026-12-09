@@ -5,6 +5,7 @@ export const handleDragEnd = (state: ExplorerState): ExplorerState => {
     ...state,
     dropTargets: [],
     isPointerDown: false,
+    nativeDragUris: [],
     pointerDownIndex: -1,
   }
 }

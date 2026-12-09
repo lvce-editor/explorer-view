@@ -3,6 +3,7 @@ import { DragAndDropWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { handleDrop } from '../src/parts/HandleDrop/HandleDrop.ts'
+import * as PlatformType from '../src/parts/PlatformType/PlatformType.ts'
 
 test('handleDrop - successful drop', async () => {
   using dragRpc = DragAndDropWorker.registerMockRpc({
@@ -131,4 +132,120 @@ test('handleDrop - wraps internal move failures', async () => {
   await expect(handleDrop(state, 0, 0, 1)).resolves.toEqual({ ...state, dropTargets: [] })
   expect(errorSpy).toHaveBeenCalledWith(new Error('Failed to drop files: permission denied'))
   errorSpy.mockRestore()
+})
+
+test('handleDrop - moves files of an explorer native drag instead of copying them', async () => {
+  let moved = false
+  using _dragRpc = DragAndDropWorker.registerMockRpc({
+    'DragAndDrop.getDroppedItemsByDropId'() {
+      return {
+        files: [{ kind: 'file', name: 'Main.elm', path: '/workspace/Main.elm' }],
+        strings: [],
+        uris: ['file:///workspace/Main.elm'],
+      }
+    },
+  })
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'(path: string) {
+      if (path === '/workspace') {
+        return [{ name: 'src', type: DirentType.Directory }, ...(moved ? [] : [{ name: 'Main.elm', type: DirentType.File }])]
+      }
+      return moved ? [{ name: 'Main.elm', type: DirentType.File }] : []
+    },
+    'FileSystem.rename'() {
+      moved = true
+    },
+  })
+  const state = {
+    ...createDefaultState(),
+    dropTargets: [0],
+    items: [
+      { depth: 1, name: 'src', selected: false, type: DirentType.Directory, uri: '/workspace/src' },
+      { depth: 1, name: 'Main.elm', selected: false, type: DirentType.File, uri: '/workspace/Main.elm' },
+    ],
+    nativeDragUris: ['/workspace/Main.elm'],
+    platform: PlatformType.Electron,
+    root: '/workspace',
+  }
+
+  const result = await handleDrop(state, 0, 0, 1)
+
+  expect(result.items.map((item) => item.uri)).toEqual(['/workspace/src', '/workspace/src/Main.elm'])
+  expect(result.nativeDragUris).toEqual([])
+  expect(result.dropTargets).toEqual([])
+  expect(mockRpc.invocations).toContainEqual(['FileSystem.rename', '/workspace/Main.elm', '/workspace/src/Main.elm'])
+})
+
+test('handleDrop - keeps copying external files that do not match the explorer native drag', async () => {
+  using _dragRpc = DragAndDropWorker.registerMockRpc({
+    'DragAndDrop.getDroppedItemsByDropId'() {
+      return {
+        files: [{ kind: 'file', name: 'Other.elm', path: '/home/user/Other.elm' }],
+        strings: [],
+        uris: ['file:///home/user/Other.elm'],
+      }
+    },
+  })
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.copy'() {},
+    'FileSystem.readDirWithFileTypes'() {
+      return []
+    },
+    'IconTheme.getIcons'() {
+      return ['']
+    },
+  })
+  const state = {
+    ...createDefaultState(),
+    dropTargets: [-1],
+    items: [{ depth: 1, name: 'Main.elm', selected: false, type: DirentType.File, uri: '/workspace/Main.elm' }],
+    nativeDragUris: ['/workspace/Main.elm'],
+    platform: PlatformType.Electron,
+    root: '/workspace',
+  }
+
+  const result = await handleDrop(state, 0, 1000, 1)
+
+  expect(result.nativeDragUris).toEqual([])
+  expect(mockRpc.invocations.map(([method]) => method)).not.toContain('FileSystem.rename')
+})
+
+test('handleDrop - moves files of an explorer native drag with file uris', async () => {
+  let moved = false
+  using _dragRpc = DragAndDropWorker.registerMockRpc({
+    'DragAndDrop.getDroppedItemsByDropId'() {
+      return {
+        files: [{ kind: 'file', name: 'Main.elm', path: '/workspace/Main.elm' }],
+        strings: [],
+        uris: [],
+      }
+    },
+  })
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'(uri: string) {
+      if (uri === 'file:///workspace') {
+        return [{ name: 'src', type: DirentType.Directory }, ...(moved ? [] : [{ name: 'Main.elm', type: DirentType.File }])]
+      }
+      return moved ? [{ name: 'Main.elm', type: DirentType.File }] : []
+    },
+    'FileSystem.rename'() {
+      moved = true
+    },
+  })
+  const state = {
+    ...createDefaultState(),
+    dropTargets: [0],
+    items: [
+      { depth: 1, name: 'src', selected: false, type: DirentType.Directory, uri: 'file:///workspace/src' },
+      { depth: 1, name: 'Main.elm', selected: false, type: DirentType.File, uri: 'file:///workspace/Main.elm' },
+    ],
+    nativeDragUris: ['file:///workspace/Main.elm'],
+    platform: PlatformType.Electron,
+    root: 'file:///workspace',
+  }
+
+  const result = await handleDrop(state, 0, 0, 1)
+
+  expect(result.nativeDragUris).toEqual([])
+  expect(mockRpc.invocations).toContainEqual(['FileSystem.rename', 'file:///workspace/Main.elm', 'file:///workspace/src/Main.elm'])
 })
