@@ -107,3 +107,47 @@ test('revealItem - reveals hidden item inside root', async () => {
     ['FileSystem.readDirWithFileTypes', '/workspace/src'],
   ])
 })
+
+test('revealItem - reveals file inside collapsed scoped package folder', async () => {
+  const root = 'file:///home/user/workspace'
+  using mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'(path: string) {
+      if (path === `${root}/node_modules`) {
+        return [{ name: '@types', type: DirentType.Directory }]
+      }
+      if (path === `${root}/node_modules/@types`) {
+        return [{ name: 'node', type: DirentType.Directory }]
+      }
+      if (path === `${root}/node_modules/@types/node`) {
+        return [{ name: 'path.d.ts', type: DirentType.File }]
+      }
+      throw new Error(`unexpected read ${path}`)
+    },
+  })
+
+  const state: ExplorerState = {
+    ...createDefaultState(),
+    items: [
+      { depth: 1, name: 'node_modules', selected: false, type: DirentType.Directory, uri: `${root}/node_modules` },
+      { depth: 1, name: 'src', selected: false, type: DirentType.Directory, uri: `${root}/src` },
+    ],
+    maxLineY: 10,
+    pathSeparator: '/',
+    root,
+  }
+  const newState = await revealItem(state, `${root}/node_modules/@types/node/path.d.ts`)
+  expect(newState.items.map((item) => item.uri)).toEqual([
+    `${root}/node_modules`,
+    `${root}/node_modules/@types`,
+    `${root}/node_modules/@types/node`,
+    `${root}/node_modules/@types/node/path.d.ts`,
+    `${root}/src`,
+  ])
+  expect(newState.focusedIndex).toBe(3)
+  expect(newState.items[newState.focusedIndex].uri).toBe(`${root}/node_modules/@types/node/path.d.ts`)
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+    ['FileSystem.readDirWithFileTypes', `${root}/node_modules`],
+    ['FileSystem.readDirWithFileTypes', `${root}/node_modules/@types`],
+    ['FileSystem.readDirWithFileTypes', `${root}/node_modules/@types/node`],
+  ])
+})
