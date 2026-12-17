@@ -20,16 +20,16 @@ export const handleNativePaste = async (state: ExplorerState, itemIds: readonly 
     if (isElectron) {
       const nativePaths = paths.filter(Boolean)
       if (nativePaths.length === 0) {
-        return HandlePaste.handlePaste(state)
+        return await HandlePaste.handlePaste(state)
       }
-      return HandlePasteCopy.handlePasteCopy(state, {
+      return await HandlePasteCopy.handlePasteCopy(state, {
         files: nativePaths,
         source: 'gnomeCopiedFiles',
         type: 'copy',
       })
     }
     const handleDrop = getDropHandler(focusedIndex)
-    return handleDrop(state, fileHandles, paths, focusedIndex)
+    return await handleDrop(state, fileHandles, paths, focusedIndex)
   } catch (error) {
     throw new VError(error, 'Failed to paste native files')
   }

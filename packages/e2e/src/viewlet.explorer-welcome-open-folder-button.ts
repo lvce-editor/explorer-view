@@ -13,4 +13,7 @@ export const test: Test = async ({ expect, Explorer, Locator, Workspace }) => {
 
   // act
   await Explorer.handleClickOpenFolder()
+
+  // assert
+  await expect(openFolderButton).toBeVisible()
 }

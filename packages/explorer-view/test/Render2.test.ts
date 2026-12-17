@@ -1,4 +1,4 @@
-import { expect, jest, test } from '@jest/globals'
+import { beforeEach, expect, jest, test } from '@jest/globals'
 import { WhenExpression } from '@lvce-editor/constants'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -7,6 +7,10 @@ import * as ExplorerStates from '../src/parts/ExplorerStates/ExplorerStates.ts'
 import * as FocusId from '../src/parts/FocusId/FocusId.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
 import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
+
+beforeEach(() => {
+  ExplorerStates.clear()
+})
 
 test('render2 - returns renderer commands when no direct renderer is connected', async () => {
   const uid = 3

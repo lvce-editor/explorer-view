@@ -31,6 +31,7 @@ export const refresh = async (state: ExplorerState): Promise<ExplorerState> => {
   }
   const sourceControlIgnoredUris = await GetGitIgnoredUris.getGitIgnoredUris(root, newItems, pathSeparator, gitIgnoreDecorations, applicationId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     directoryPreload: undefined,
     focusedIndex: newFocusedIndex,

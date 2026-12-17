@@ -20,6 +20,7 @@ export const handleCut = async (state: ExplorerState): Promise<ExplorerState> =>
   await ClipBoard.writeNativeFiles('cut', files)
   await RendererWorker.setFocus(WhenExpression.FocusExplorer)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     cutItems: files,
     focus: FocusId.List,

@@ -15,6 +15,7 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoa
   const editorInput = Locator('.EditorInput textarea')
   const editorCursor = Locator('.Editor .EditorCursor')
   await expect(editorInput).toBeFocused()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = (await Command.execute('ComponentState.getComponents')) as readonly { moduleId: string; uid: number }[]
   const editor = components.find((component) => component.moduleId === 'Editor')
   if (!editor) {

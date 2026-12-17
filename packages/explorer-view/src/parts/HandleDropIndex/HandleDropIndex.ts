@@ -42,6 +42,7 @@ const handleDropIntoFolder = async (
   const mergedDirents = getMergedDirents(items, index, dirent, childDirents)
   // TODO update maxlineY
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     dropTargets: [],
     items: mergedDirents,

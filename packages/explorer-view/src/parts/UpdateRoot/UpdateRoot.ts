@@ -17,6 +17,7 @@ export const updateRoot = async (state1: ExplorerState): Promise<ExplorerState> 
   // }
   const newDirents = mergeDirents(state1.items, topLevelDirents)
   const state3 = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state1,
     directoryPreload: undefined,
     items: newDirents,

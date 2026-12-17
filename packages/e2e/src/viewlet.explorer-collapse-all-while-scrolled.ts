@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-collapse-all-while-scrolled'
 export const test: Test = async ({ Command, expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  const nestedPath = Array.from({ length: 40 }, (_, index) => `folder-${index.toString().padStart(2, '0')}`).join('/')
+  const nestedPath = Array.from({ length: 40 }, (_, index) => `folder-${String(index).padStart(2, '0')}`).join('/')
   await FileSystem.mkdir(`${tmpDir}/${nestedPath}`)
   await Workspace.setUri(tmpDir)
   await Explorer.expandRecursively()

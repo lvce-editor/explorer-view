@@ -1,7 +1,11 @@
-import { test, expect } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as ExplorerStates from '../src/parts/ExplorerStates/ExplorerStates.ts'
 import { renderActions } from '../src/parts/RenderActions2/RenderActions2.ts'
+
+beforeEach(() => {
+  ExplorerStates.clear()
+})
 
 test('should render actions for valid uid', () => {
   const uid = 123

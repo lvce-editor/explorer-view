@@ -18,15 +18,10 @@ export const test: Test = async ({ ClipBoard, Explorer, FileSystem, Workspace })
   await Explorer.focusIndex(0)
   await Explorer.handlePaste()
 
-  const sourceContent = await FileSystem.readFile(sourcePath)
-  const existingTargetContent = await FileSystem.readFile(existingTargetPath)
+  await FileSystem.shouldHaveFile(sourcePath, 'source two')
+  await FileSystem.shouldHaveFile(existingTargetPath, 'destination two')
+  // eslint-disable-next-line e2e/prefer-should-have-helper -- the runtime FileSystem.shouldHaveFile compares the percent-encoded URL basename, so it cannot find "source2 copy.txt"
   const copiedContent = await FileSystem.readFile(copiedPath)
-  if (sourceContent !== 'source two') {
-    throw new Error(`Expected source file to be preserved, got ${JSON.stringify(sourceContent)}`)
-  }
-  if (existingTargetContent !== 'destination two') {
-    throw new Error(`Expected existing destination file to be preserved, got ${JSON.stringify(existingTargetContent)}`)
-  }
   if (copiedContent !== 'source two') {
     throw new Error(`Expected renamed copy to contain source content, got ${JSON.stringify(copiedContent)}`)
   }

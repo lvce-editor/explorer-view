@@ -12,7 +12,7 @@ export const test: Test = async ({ ClipBoard, ContextMenu, Explorer, FileSystem,
   await FileSystem.writeFiles(
     Array.from({ length: 80 }, (_, index) => ({
       content: '',
-      uri: `${tmpDir}/file-${index.toString().padStart(2, '0')}.txt`,
+      uri: `${tmpDir}/file-${String(index).padStart(2, '0')}.txt`,
     })),
   )
   await Workspace.setUri(tmpDir)

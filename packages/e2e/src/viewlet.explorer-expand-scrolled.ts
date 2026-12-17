@@ -5,11 +5,11 @@ export const name = 'viewlet.explorer-expand-scrolled'
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Promise.all(Array.from({ length: 100 }, (_, index) => FileSystem.mkdir(`${tmpDir}/folder-${index.toString().padStart(2, '0')}`)))
+  await Promise.all(Array.from({ length: 100 }, (_, index) => FileSystem.mkdir(`${tmpDir}/folder-${String(index).padStart(2, '0')}`)))
   await FileSystem.writeFiles(
     Array.from({ length: 100 }, (_, index) => ({
       content: '',
-      uri: `${tmpDir}/folder-${index.toString().padStart(2, '0')}/child-${index.toString().padStart(2, '0')}.txt`,
+      uri: `${tmpDir}/folder-${String(index).padStart(2, '0')}/child-${String(index).padStart(2, '0')}.txt`,
     })),
   )
   await Workspace.setUri(tmpDir)

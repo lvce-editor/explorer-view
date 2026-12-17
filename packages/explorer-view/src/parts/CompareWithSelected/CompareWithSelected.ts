@@ -10,6 +10,7 @@ export const compareWithSelected = async (state: ExplorerState): Promise<Explore
   }
   await OpenDiff.openDiff(compareSourceUri, focusedFile.uri, true, applicationId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     compareSourceUri: '',
   }

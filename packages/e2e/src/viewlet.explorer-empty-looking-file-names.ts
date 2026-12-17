@@ -2,13 +2,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-empty-looking-file-names'
 
-const fileNames = [
-  '\u{180E}', // Mongolian vowel separator
-  '\u{200B}', // zero-width space
-  '\u{200C}', // zero-width non-joiner
-  ' ',
-  '\u{00A0}', // non-breaking space
-]
+const mongolianVowelSeparator = '\u{180E}'
+const zeroWidthSpace = '\u{200B}'
+const zeroWidthNonJoiner = '\u{200C}'
+const nonBreakingSpace = '\u{00A0}'
+
+const fileNames = [mongolianVowelSeparator, zeroWidthSpace, zeroWidthNonJoiner, ' ', nonBreakingSpace]
 
 export const test: Test = async ({ expect, FileSystem, Locator, Workspace }) => {
   // arrange

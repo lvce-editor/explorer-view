@@ -32,6 +32,7 @@ export const expandAll = async (state: ExplorerState): Promise<ExplorerState> =>
     // await expand(state, dirent.index)
   }
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     items: newDirents,
   }

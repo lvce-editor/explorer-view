@@ -14,6 +14,7 @@ import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.t
 const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 1)
 
 beforeEach(() => {
+  ExplorerStates.clear()
   queueCommands.mockClear()
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
 })

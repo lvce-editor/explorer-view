@@ -16,7 +16,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     await Promise.all(
       Array.from({ length: end - start }, (_, index) => {
         const number = start + index
-        const fileName = `file-${number.toString().padStart(5, '0')}.txt`
+        const fileName = `file-${String(number).padStart(5, '0')}.txt`
         return FileSystem.writeFile(`${tmpDir}/${fileName}`, `content ${number}`)
       }),
     )

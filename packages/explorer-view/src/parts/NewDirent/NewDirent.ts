@@ -25,6 +25,7 @@ export const newDirent = async (state: ExplorerState, editingType: number, editi
   )
   const newEditingIndex = newDirents.findIndex((item) => item.type === DirentType.EditingFile || item.type === DirentType.EditingFolder)
   const newState = {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     editingIcon,
     editingIndex: newEditingIndex,

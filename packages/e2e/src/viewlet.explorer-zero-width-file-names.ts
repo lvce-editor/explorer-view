@@ -2,7 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-zero-width-file-names'
 
-const fileNames = ['a\u{200B}b.txt', 'a\u{200C}b.txt', 'a\u{200D}b.txt']
+const zeroWidthSpace = '\u{200B}'
+const zeroWidthNonJoiner = '\u{200C}'
+const zeroWidthJoiner = '\u{200D}'
+
+const fileNames = [`a${zeroWidthSpace}b.txt`, `a${zeroWidthNonJoiner}b.txt`, `a${zeroWidthJoiner}b.txt`]
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange

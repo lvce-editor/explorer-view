@@ -27,6 +27,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileS
   await Main.openUri(secondFile)
   const tab = Locator('.MainTab[title$="b.txt"]')
   await expect(tab).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Layout.hideSideBar')
   await expect(secondTreeItem).toBeHidden()
 

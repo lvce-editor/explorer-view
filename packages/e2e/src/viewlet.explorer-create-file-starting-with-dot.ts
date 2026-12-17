@@ -29,4 +29,5 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
 
   // cleanup
   await Explorer.cancelEdit()
+  await expect(inputBox).toBeHidden()
 }
