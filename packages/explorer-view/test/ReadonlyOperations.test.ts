@@ -23,7 +23,7 @@ const handleReadonlyDrop = async (): Promise<ExplorerState> => {
   using _dragRpc = DragAndDropWorker.registerMockRpc({
     'DragAndDrop.discardDrop'() {},
   })
-  return handleDrop(state, 0, 0, 1)
+  return await handleDrop(state, 0, 0, 1)
 }
 
 test.each([

@@ -6,6 +6,7 @@ export const updateIcons = async (state: ExplorerState): Promise<ExplorerState> 
   const visible = items.slice(minLineY, maxLineY)
   const { icons, newFileIconCache } = await GetFileIcons.getFileIcons(visible, Object.create(null))
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     fileIconCache: newFileIconCache,
     icons,

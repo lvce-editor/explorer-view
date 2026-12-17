@@ -11,4 +11,5 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const thumb = Locator('.Explorer .ScrollBarThumb')
   await expect(thumb).toBeVisible()
   await Explorer.handleResize({ height: 499, width: 1184 })
+  await expect(thumb).toBeVisible()
 }

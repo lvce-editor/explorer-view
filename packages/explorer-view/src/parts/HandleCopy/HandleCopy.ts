@@ -13,6 +13,7 @@ export const handleCopy = async (state: ExplorerState): Promise<ExplorerState> =
   const files = dirents.map((dirent) => dirent.uri)
   await ClipBoard.writeNativeFiles('copy', files)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     cutItems: [],
     pasteShouldMove: false,

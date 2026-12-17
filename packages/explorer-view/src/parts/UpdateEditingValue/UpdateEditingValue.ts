@@ -20,6 +20,7 @@ export const updateEditingValue = async (state: ExplorerState, value: string, in
 
   const editingErrorMessage = ValidateFileName2.validateFileName2(value, siblingFileNames)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     editingErrorMessage,
     editingIcon,

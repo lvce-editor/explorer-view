@@ -1,12 +1,14 @@
 import { test, expect } from '@jest/globals'
 import * as ValidateFileName2 from '../src/parts/ValidateFileName2/ValidateFileName2.ts'
 
+const nonBreakingSpace = '\u{A0}'
+
 test('validateFileName2 - empty name', () => {
   const result = ValidateFileName2.validateFileName2('')
   expect(result).toBe('A file or folder name must be provided.')
 })
 
-test.each([' ', ' '.repeat(2), '\t', '\n', '\u{A0}'])('validateFileName2 - whitespace-only name %j', (name) => {
+test.each([' ', ' '.repeat(2), '\t', '\n', nonBreakingSpace])('validateFileName2 - whitespace-only name %j', (name) => {
   const result = ValidateFileName2.validateFileName2(name)
   expect(result).toBe('A file or folder name must be provided.')
 })

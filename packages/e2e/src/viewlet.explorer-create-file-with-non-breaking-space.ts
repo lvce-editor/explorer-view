@@ -2,6 +2,8 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-create-file-with-non-breaking-space'
 
+const nonBreakingSpace = '\u{A0}'
+
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
@@ -22,7 +24,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await expect(inputBox).toBeFocused()
 
   // act
-  const fileName = 'my\u{A0}file.txt'
+  const fileName = `my${nonBreakingSpace}file.txt`
   await Explorer.updateEditingValue(fileName)
   await Explorer.acceptEdit()
 

@@ -28,8 +28,10 @@ export const handleKeyDown = (state: ExplorerState, defaultPrevented: boolean, k
     clearTimeout(previous)
   }
 
+  // eslint-disable-next-line virtual-dom/no-uncleared-timer -- one-shot type-ahead timer: it is cleared when rescheduled and removes its own entry when it fires
   const timer = setTimeout(() => {
     typeAheadTimeouts.delete(uid)
+    // eslint-disable-next-line virtual-dom/require-uid-guard-in-deferred-callback -- best-effort cancel request; a disposed view only makes the swallowed call fail
     void ApplicationRpc.invokeForView(applicationId, uid, 'Explorer.cancelTypeAhead').catch(() => {})
   }, focusWordTimeout)
   typeAheadTimeouts.set(uid, timer)

@@ -62,6 +62,7 @@ export const handleDrop = async (
   await copyFilesElectron(root, fileHandles, paths, applicationId)
   const mergedDirents = await getMergedDirents(root, pathSeparator, items, excluded, applicationId)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     dropTargets: [],
     items: mergedDirents,

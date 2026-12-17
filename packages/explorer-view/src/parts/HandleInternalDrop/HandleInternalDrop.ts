@@ -109,6 +109,7 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
   }
   const expandedItems = expandTargetFolder(items, targetFolder)
   const expandedPaths = preserveExpandState ? [...new Set([...oldExpandedPaths, targetFolder])] : oldExpandedPaths
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
   const updated = await Refresh.refresh({ ...state, expandedPaths, items: expandedItems })
   return {
     ...updated,

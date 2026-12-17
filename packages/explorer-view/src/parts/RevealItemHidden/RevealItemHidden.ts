@@ -38,6 +38,7 @@ export const revealItemHidden = async (state: ExplorerState, uri: string): Promi
   }
   return revealItemVisible(
     {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
       ...state,
       items: newDirents,
     },

@@ -20,11 +20,13 @@ export const handleMessagePort = async (
     const focusSelector = RendererProcess.takePostRenderFocusSelector(uid)
     if (focusSelector) {
       setTimeout(() => {
+        // eslint-disable-next-line virtual-dom/require-uid-guard-in-deferred-callback -- best-effort post-render focus; a disposed view only makes the swallowed call fail
         void RendererProcess.invoke('Viewlet.focusSelector', uid, focusSelector).catch(() => {})
       }, 0)
     }
     if (RendererProcess.takePostRenderFocus(uid)) {
       setTimeout(() => {
+        // eslint-disable-next-line virtual-dom/require-uid-guard-in-deferred-callback -- best-effort post-render focus; a disposed view only makes the swallowed call fail
         void ApplicationRpc.invokeForView(applicationId, uid, 'Main.focus').catch(() => {})
       }, 0)
     }

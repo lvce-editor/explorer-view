@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { beforeEach, expect, test } from '@jest/globals'
 import { ViewletCommand } from '@lvce-editor/constants'
 import type { ExplorerState } from '../src/parts/ExplorerState/ExplorerState.ts'
 import type { VisibleExplorerItem } from '../src/parts/VisibleExplorerItem/VisibleExplorerItem.ts'
@@ -8,6 +8,10 @@ import * as ExplorerStates from '../src/parts/ExplorerStates/ExplorerStates.ts'
 import { getVisibleExplorerItems } from '../src/parts/GetVisibleExplorerItems/GetVisibleExplorerItems.ts'
 import { render2 } from '../src/parts/Render2/Render2.ts'
 import { setComponentState } from '../src/parts/SetComponentState/SetComponentState.ts'
+
+beforeEach(() => {
+  ExplorerStates.clear()
+})
 
 type Mutable<T> = { -readonly [Key in keyof T]: T[Key] }
 

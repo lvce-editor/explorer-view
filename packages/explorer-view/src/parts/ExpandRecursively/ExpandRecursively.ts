@@ -27,12 +27,14 @@ export const expandRecursively = async (state: ExplorerState): Promise<ExplorerS
     const endIndex = GetParentEndIndex.getParentEndIndex(items, focusedIndex)
     const newDirents = [...items.slice(0, startIndex), ...childDirents, ...items.slice(endIndex)]
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
       ...state,
       items: newDirents,
     }
   }
   const newDirents = childDirents.slice(1)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     items: newDirents,
   }

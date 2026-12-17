@@ -35,6 +35,7 @@ export const acceptRename = async (state: ExplorerState): Promise<ExplorerState>
   const renameErrorMessage = await ApplyFileOperations.applyFileOperations(operations, applicationId)
   if (renameErrorMessage) {
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
       ...state,
       editingErrorMessage: renameErrorMessage,
     }
@@ -46,6 +47,7 @@ export const acceptRename = async (state: ExplorerState): Promise<ExplorerState>
   const newDirents = treeToArray(newTree, root)
   const newFocusedIndex = getIndex(newDirents, newUri)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     editingIcon: '',
     editingIndex: -1,

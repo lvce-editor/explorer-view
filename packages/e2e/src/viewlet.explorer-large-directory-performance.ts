@@ -43,6 +43,8 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   // Test 5: Test scrolling by focusing different items
   await Explorer.focusIndex(9000)
   await Explorer.focusIndex(100)
+  const explorer = Locator('.Explorer')
+  await expect(explorer).toBeVisible()
 
   // TODO need to autoscroll to those locations
   // Test 6: Verify explorer is still responsive

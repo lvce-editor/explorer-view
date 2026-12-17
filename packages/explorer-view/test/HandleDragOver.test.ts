@@ -36,6 +36,6 @@ test('handleDragOver - allows dropping into an empty readonly workspace', () => 
 
 test.skip('handleDragOver - throws error for invalid coordinates', () => {
   const state = createDefaultState()
-  expect(() => handleDragOver(state, NaN, 100)).toThrow()
-  expect(() => handleDragOver(state, 100, NaN)).toThrow()
+  expect(() => handleDragOver(state, NaN, 100)).toThrow('expected value to be of type number')
+  expect(() => handleDragOver(state, 100, NaN)).toThrow('expected value to be of type number')
 })
