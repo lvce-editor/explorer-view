@@ -9,7 +9,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await FileSystem.writeFiles(
     Array.from({ length: 100 }, (_, index) => ({
       content: '',
-      uri: `${tmpDir}/stress-folder/item-${index.toString().padStart(5, '0')}.txt`,
+      uri: `${tmpDir}/stress-folder/item-${String(index).padStart(5, '0')}.txt`,
     })),
   )
   await Workspace.setUri(tmpDir)

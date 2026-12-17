@@ -10,7 +10,7 @@ test.each([false, true])('restoreExpandedState loads a large directory (nested: 
   const root = '/workspace'
   const directory = nested ? `${root}/folder` : root
   const files = Array.from({ length: fileCount }, (_, index) => ({
-    name: `file-${(fileCount - index - 1).toString().padStart(6, '0')}.txt`,
+    name: `file-${String(fileCount - index - 1).padStart(6, '0')}.txt`,
     type: File,
   }))
   using mockRpc = RendererWorker.registerMockRpc({

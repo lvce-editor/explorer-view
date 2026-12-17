@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.explorer-blur-removes-focus-outline'
 
-export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoard, Locator, Workspace }) => {
+export const test: Test = async ({ Command, ComponentState, expect, Explorer, FileSystem, KeyBoard, Locator, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.setFiles([{ content: 'content', uri: `${tmpDir}/file.txt` }])
   await Workspace.setUri(tmpDir)
@@ -15,7 +15,7 @@ export const test: Test = async ({ Command, expect, Explorer, FileSystem, KeyBoa
   const editorInput = Locator('.EditorInput textarea')
   const editorCursor = Locator('.Editor .EditorCursor')
   await expect(editorInput).toBeFocused()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly { moduleId: string; uid: number }[]
+  const components = (await ComponentState.getComponents()) as readonly { moduleId: string; uid: number }[]
   const editor = components.find((component) => component.moduleId === 'Editor')
   if (!editor) {
     throw new Error('Editor component not found')

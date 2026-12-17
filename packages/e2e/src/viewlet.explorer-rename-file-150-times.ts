@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-rename-file-150-times'
 const renameCount = 150
 
 const getFileName = (index: number): string => {
-  return `file-${index.toString().padStart(3, '0')}.txt`
+  return `file-${String(index).padStart(3, '0')}.txt`
 }
 
 export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Workspace }) => {

@@ -8,7 +8,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   await FileSystem.writeFiles(
     Array.from({ length: 40 }, (_, index) => ({
       content: '',
-      uri: `${tmpDir}/file-${index.toString().padStart(2, '0')}.txt`,
+      uri: `${tmpDir}/file-${String(index).padStart(2, '0')}.txt`,
     })),
   )
   await FileSystem.mkdir(`${tmpDir}/target-folder`)

@@ -16,7 +16,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     await Promise.all(
       Array.from({ length: end - start }, (_, index) => {
         const number = start + index
-        const fileName = `file-${number.toString().padStart(4, '0')}.txt`
+        const fileName = `file-${String(number).padStart(4, '0')}.txt`
         return FileSystem.writeFile(`${tmpDir}/${fileName}`, `content ${number}`)
       }),
     )
@@ -26,7 +26,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const indices = [0, 250, 1999, 125, 1500, 1, 1998]
 
   for (const index of indices) {
-    const fileName = `file-${index.toString().padStart(4, '0')}.txt`
+    const fileName = `file-${String(index).padStart(4, '0')}.txt`
     const file = Locator('.TreeItem', { hasText: fileName })
     await Explorer.focusIndex(index)
     await expect(file).toBeVisible()

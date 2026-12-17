@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-reveal-from-tab-context-menu'
 // Skip reason: This scenario requires the integrated explorer context menu and command routing.
 export const skip = 1
 
-export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ ContextMenu, expect, Explorer, FileSystem, Layout, Locator, Main, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   const firstFile = `${tmpDir}/a.txt`
@@ -27,7 +27,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, Explorer, FileS
   await Main.openUri(secondFile)
   const tab = Locator('.MainTab[title$="b.txt"]')
   await expect(tab).toBeVisible()
-  await Command.execute('Layout.hideSideBar')
+  await Layout.hideSideBar()
   await expect(secondTreeItem).toBeHidden()
 
   // act

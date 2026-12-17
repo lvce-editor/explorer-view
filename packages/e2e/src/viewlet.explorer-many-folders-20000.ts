@@ -16,7 +16,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
     await Promise.all(
       Array.from({ length: end - start }, (_, index) => {
         const number = start + index
-        const folderName = `folder-${number.toString().padStart(5, '0')}`
+        const folderName = `folder-${String(number).padStart(5, '0')}`
         return FileSystem.mkdir(`${tmpDir}/${folderName}`)
       }),
     )

@@ -13,7 +13,7 @@ export const test: Test = async ({ expect, Explorer, FileSystem, Locator, Worksp
   const numbers = Array.from(Array(10_000), (_, index) => index)
   await Promise.all(
     numbers.map((number) => {
-      return FileSystem.writeFile(`${tmpDir}/file${number.toString().padStart(4, '0')}.txt`, `content ${number}`)
+      return FileSystem.writeFile(`${tmpDir}/file${String(number).padStart(4, '0')}.txt`, `content ${number}`)
     }),
   )
 

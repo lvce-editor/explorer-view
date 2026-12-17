@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-create-folder-nested-150-times'
 const depth = 150
 
 const getFolderName = (index: number): string => {
-  return `folder-${index.toString().padStart(3, '0')}`
+  return `folder-${String(index).padStart(3, '0')}`
 }
 
 // Skip reason: This scenario requires the integrated explorer and workspace filesystem fixtures.

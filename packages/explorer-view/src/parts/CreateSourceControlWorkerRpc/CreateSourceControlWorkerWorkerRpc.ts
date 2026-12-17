@@ -8,13 +8,9 @@ const send = (port: MessagePort): Promise<void> => {
 }
 
 export const createSourceControlWorkerRpc = async (): Promise<Rpc> => {
-  try {
-    const rpc = await LazyTransferMessagePortRpcParent.create({
-      commandMap: {},
-      send,
-    })
-    return rpc
-  } catch (error) {
-    throw new VError(error, `Failed to create source control worker rpc`)
-  }
+  const rpc = await LazyTransferMessagePortRpcParent.create({
+    commandMap: {},
+    send,
+  })
+  return rpc
 }
