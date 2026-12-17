@@ -1,6 +1,5 @@
 import { type Rpc, LazyTransferMessagePortRpcParent } from '@lvce-editor/rpc'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
-import { VError } from '@lvce-editor/verror'
 
 const send = (port: MessagePort): Promise<void> => {
   // @ts-expect-error Legacy call uses an older RPC signature.
