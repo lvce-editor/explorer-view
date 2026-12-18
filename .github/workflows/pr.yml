@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-11-arm, windows-2025, macos-15]
+        os: [windows-11-arm, windows-2025]
         browser: [chromium, firefox]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
@@ -39,7 +39,7 @@ jobs:
         run: npx playwright install ${{ matrix.browser }}
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
-      - name: repeat enter-focus scenario 40 times
+      - name: repeat explorer-e suite subset 30 times
         working-directory: ./packages/e2e
         shell: bash
         env:
@@ -48,20 +48,20 @@ jobs:
           out=../../.tmp/enter-focus-diagnostics
           mkdir -p "$out"
           failed=0
-          for attempt in $(seq 1 40); do
+          for attempt in $(seq 1 30); do
             status=0
             npx test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --headless \
               --browser=${{ matrix.browser }} --timeout=120000 --trace-renderer-worker \
-              --filter=viewlet.explorer-enter-focuses-editor-after-space > "$out/attempt-$attempt.log" 2>&1 || status=$?
-            grep -E '^(PASS|FAIL)' "$out/attempt-$attempt.log" | sed "s/^/attempt $attempt: /" || echo "attempt $attempt: no result (status $status)"
+              --filter=viewlet.explorer-e > "$out/attempt-$attempt.log" 2>&1 || status=$?
+            grep -E '^(FAIL|[0-9]+ tests? )|enter-focuses' "$out/attempt-$attempt.log" | sed "s/^/attempt $attempt: /" || echo "attempt $attempt: no result (status $status)"
             if [ "$status" -ne 0 ]; then
               failed=$((failed + 1))
-              cp renderer-worker-traces/viewlet.explorer-enter-focuses-editor-after-space.json "$out/fail-$attempt.json" || true
+              cp -r renderer-worker-traces "$out/fail-$attempt" || true
             elif [ "$attempt" -le 2 ]; then
               cp renderer-worker-traces/viewlet.explorer-enter-focuses-editor-after-space.json "$out/pass-$attempt.json" || true
             fi
           done
-          echo "failed attempts: $failed/40"
+          echo "failed attempts: $failed/30"
           test "$failed" -eq 0
       - name: upload diagnostics
         if: always()
