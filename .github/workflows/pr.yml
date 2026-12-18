@@ -99,14 +99,14 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
       - name: Capture Windows ARM scroll diagnostic
-        if: always() && matrix.os == 'windows-11-arm'
+        if: always() && matrix.os == 'windows-11-arm' && hashFiles('packages/e2e/renderer-worker-traces/viewlet.explorer-scroll.json') != ''
         uses: actions/upload-artifact@v7
         with:
           name: explorer-scroll-arm-trace
           path: |
             packages/e2e/renderer-worker-traces/viewlet.explorer-scroll.json
             .tmp/scroll-diagnostics
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: e2e webkit
         working-directory: ./packages/e2e
         run: npm run e2e:webkit:headless -- --timeout=2100000
