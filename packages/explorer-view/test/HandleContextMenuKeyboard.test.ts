@@ -18,8 +18,8 @@ test('handleContextMenuKeyboard', async () => {
     y: 200,
   }
   const result = await HandleContextMenuKeyboard.handleContextMenuKeyboard(state)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 1, 4, 100, 260, { menuId: 4 }]])
-  expect(result).toEqual({
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 260, { menuId: 4 }]])
+  expect(result).toStrictEqual({
     ...state,
     focused: false,
   })

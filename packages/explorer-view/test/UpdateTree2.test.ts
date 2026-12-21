@@ -10,7 +10,7 @@ test('updateTree2 - merges updates into existing tree', () => {
   const childItems: readonly ExplorerItem[] = [
     { depth: 2, name: 'index.ts', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/src/index.ts' },
   ]
-  expect(updateTree2({ '': rootItems }, { '/src': childItems })).toEqual({
+  expect(updateTree2({ '': rootItems }, { '/src': childItems })).toStrictEqual({
     '': rootItems,
     '/src': childItems,
   })
@@ -23,7 +23,7 @@ test('updateTree2 - update overrides existing path', () => {
   const newItems: readonly ExplorerItem[] = [
     { depth: 1, name: 'new.txt', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/new.txt' },
   ]
-  expect(updateTree2({ '': oldItems }, { '': newItems })).toEqual({
+  expect(updateTree2({ '': oldItems }, { '': newItems })).toStrictEqual({
     '': newItems,
   })
 })

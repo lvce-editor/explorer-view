@@ -9,7 +9,7 @@ import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 test('collapseAll - empty state', async () => {
   const state: ExplorerState = createDefaultState()
   const result = await collapseAll(state)
-  expect(result).toEqual(state)
+  expect(result).toStrictEqual(state)
 })
 
 test('collapseAll - with nested items', async () => {
@@ -30,7 +30,7 @@ test('collapseAll - with nested items', async () => {
   }
 
   const result = await collapseAll(state)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     items: [
       { depth: 1, name: 'folder1', selected: false, type: DirentType.Directory, uri: '/folder1' },
@@ -78,5 +78,5 @@ test('collapseAll - cancels file creation at the folder boundary', async () => {
   expect(result.editingValue).toBe('')
   expect(result.focusedIndex).toBe(0)
   expect(result.inputSource).toBe(InputSource.Script)
-  expect(result.items).toEqual([{ depth: 1, name: 'file1.txt', selected: false, type: DirentType.File, uri: '/file1.txt' }])
+  expect(result.items).toStrictEqual([{ depth: 1, name: 'file1.txt', selected: false, type: DirentType.File, uri: '/file1.txt' }])
 })

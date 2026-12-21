@@ -3,15 +3,15 @@ import * as GetPathParts from '../src/parts/GetPathParts/GetPathParts.ts'
 import * as PathSeparatorType from '../src/parts/PathSeparatorType/PathSeparatorType.ts'
 
 test('getPathParts - empty path', () => {
-  expect(GetPathParts.getPathParts('', '', PathSeparatorType.Slash)).toEqual([])
+  expect(GetPathParts.getPathParts('', '', PathSeparatorType.Slash)).toStrictEqual([])
 })
 
 test('getPathParts - root path', () => {
-  expect(GetPathParts.getPathParts('/', '/', PathSeparatorType.Slash)).toEqual([])
+  expect(GetPathParts.getPathParts('/', '/', PathSeparatorType.Slash)).toStrictEqual([])
 })
 
 test('getPathParts - single level', () => {
-  expect(GetPathParts.getPathParts('/root', '/root/folder', PathSeparatorType.Slash)).toEqual([
+  expect(GetPathParts.getPathParts('/root', '/root/folder', PathSeparatorType.Slash)).toStrictEqual([
     {
       depth: 0,
       expanded: true,
@@ -23,7 +23,7 @@ test('getPathParts - single level', () => {
 })
 
 test('getPathParts - multiple levels', () => {
-  expect(GetPathParts.getPathParts('/root', '/root/folder/subfolder/file.txt', PathSeparatorType.Slash)).toEqual([
+  expect(GetPathParts.getPathParts('/root', '/root/folder/subfolder/file.txt', PathSeparatorType.Slash)).toStrictEqual([
     {
       depth: 0,
       expanded: true,
@@ -49,11 +49,11 @@ test('getPathParts - multiple levels', () => {
 })
 
 test('getPathParts - path equals root', () => {
-  expect(GetPathParts.getPathParts('/root', '/root', PathSeparatorType.Slash)).toEqual([])
+  expect(GetPathParts.getPathParts('/root', '/root', PathSeparatorType.Slash)).toStrictEqual([])
 })
 
 test('getPathParts - trailing slash', () => {
-  expect(GetPathParts.getPathParts('/root', '/root/folder/', PathSeparatorType.Slash)).toEqual([
+  expect(GetPathParts.getPathParts('/root', '/root/folder/', PathSeparatorType.Slash)).toStrictEqual([
     {
       depth: 0,
       expanded: true,
@@ -72,7 +72,7 @@ test('getPathParts - trailing slash', () => {
 })
 
 test('getPathParts - multiple slashes', () => {
-  expect(GetPathParts.getPathParts('/root', '/root/folder//subfolder', PathSeparatorType.Slash)).toEqual([
+  expect(GetPathParts.getPathParts('/root', '/root/folder//subfolder', PathSeparatorType.Slash)).toStrictEqual([
     {
       depth: 0,
       expanded: true,

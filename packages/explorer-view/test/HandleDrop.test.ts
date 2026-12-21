@@ -27,11 +27,13 @@ test('handleDrop - successful drop', async () => {
 
   const result = await handleDrop(state, 0, 0, 1)
   expect(result).toBeDefined()
-  expect(result.dropTargets).toEqual([])
-  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(result.dropTargets).toStrictEqual([])
+  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['DragAndDrop.getDroppedItemsByDropId', 1, false],
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([['FileSystem.readDirWithFileTypes', '/']])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
+    ['FileSystem.readDirWithFileTypes', '/'],
+  ])
 })
 
 test('handleDrop - discards an opt-in drop for a readonly workspace', async () => {
@@ -45,8 +47,8 @@ test('handleDrop - discards an opt-in drop for a readonly workspace', async () =
     root: '/workspace',
   }
 
-  await expect(handleDrop(state, 0, 0, 21)).resolves.toEqual({ ...state, dropTargets: [] })
-  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([['DragAndDrop.discardDrop', 21]])
+  await expect(handleDrop(state, 0, 0, 21)).resolves.toStrictEqual({ ...state, dropTargets: [] })
+  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([['DragAndDrop.discardDrop', 21]])
 })
 
 test('handleDrop - error case', async () => {
@@ -62,10 +64,10 @@ test('handleDrop - error case', async () => {
     dropTargets: [0],
   }
 
-  await expect(handleDrop(state, 0, 0, 1)).resolves.toEqual({ ...state, dropTargets: [] })
+  await expect(handleDrop(state, 0, 0, 1)).resolves.toStrictEqual({ ...state, dropTargets: [] })
   expect(errorSpy).toHaveBeenCalledWith(new Error('Failed to drop files: test error'))
   errorSpy.mockRestore()
-  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['DragAndDrop.getDroppedItemsByDropId', 1, false],
   ])
 })
@@ -100,8 +102,8 @@ test('handleDrop - moves an internal Explorer file into the drop target folder',
 
   const result = await handleDrop(state, 0, 0, 1)
 
-  expect(result.items.map((item) => item.uri)).toEqual(['/workspace/src', '/workspace/src/Main.elm'])
-  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(result.items.map((item) => item.uri)).toStrictEqual(['/workspace/src', '/workspace/src/Main.elm'])
+  expect(dragRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['DragAndDrop.getDroppedItemsByDropId', 1, false],
   ])
   expect(mockRpc.invocations).toContainEqual(['FileSystem.rename', '/workspace/Main.elm', '/workspace/src/Main.elm'])
@@ -129,7 +131,7 @@ test('handleDrop - wraps internal move failures', async () => {
     root: '/workspace',
   }
 
-  await expect(handleDrop(state, 0, 0, 1)).resolves.toEqual({ ...state, dropTargets: [] })
+  await expect(handleDrop(state, 0, 0, 1)).resolves.toStrictEqual({ ...state, dropTargets: [] })
   expect(errorSpy).toHaveBeenCalledWith(new Error('Failed to drop files: permission denied'))
   errorSpy.mockRestore()
 })
@@ -170,9 +172,9 @@ test('handleDrop - moves files of an explorer native drag instead of copying the
 
   const result = await handleDrop(state, 0, 0, 1)
 
-  expect(result.items.map((item) => item.uri)).toEqual(['/workspace/src', '/workspace/src/Main.elm'])
-  expect(result.nativeDragUris).toEqual([])
-  expect(result.dropTargets).toEqual([])
+  expect(result.items.map((item) => item.uri)).toStrictEqual(['/workspace/src', '/workspace/src/Main.elm'])
+  expect(result.nativeDragUris).toStrictEqual([])
+  expect(result.dropTargets).toStrictEqual([])
   expect(mockRpc.invocations).toContainEqual(['FileSystem.rename', '/workspace/Main.elm', '/workspace/src/Main.elm'])
 })
 
@@ -206,7 +208,7 @@ test('handleDrop - keeps copying external files that do not match the explorer n
 
   const result = await handleDrop(state, 0, 1000, 1)
 
-  expect(result.nativeDragUris).toEqual([])
+  expect(result.nativeDragUris).toStrictEqual([])
   expect(mockRpc.invocations.map(([method]) => method)).not.toContain('FileSystem.rename')
 })
 
@@ -246,6 +248,6 @@ test('handleDrop - moves files of an explorer native drag with file uris', async
 
   const result = await handleDrop(state, 0, 0, 1)
 
-  expect(result.nativeDragUris).toEqual([])
+  expect(result.nativeDragUris).toStrictEqual([])
   expect(mockRpc.invocations).toContainEqual(['FileSystem.rename', 'file:///workspace/Main.elm', 'file:///workspace/src/Main.elm'])
 })

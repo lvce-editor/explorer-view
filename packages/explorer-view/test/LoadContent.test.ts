@@ -52,9 +52,9 @@ test('loadContent applies files.exclude before computing aria metadata', async (
 
   const result = await loadContent(createDefaultState(), undefined)
 
-  expect(result.excluded).toEqual(['**/.git', '**/*.tmp'])
+  expect(result.excluded).toStrictEqual(['**/.git', '**/*.tmp'])
   expect(result.pathSeparator).toBe('/')
-  expect(result.items).toEqual([
+  expect(result.items).toStrictEqual([
     { depth: 1, name: 'a.txt', posInSet: 1, setSize: 2, type: File, uri: 'file:///workspace/a.txt' },
     { depth: 1, name: 'c.txt', posInSet: 2, setSize: 2, type: File, uri: 'file:///workspace/c.txt' },
   ])
@@ -92,7 +92,7 @@ test('loadContent clamps restored deltaY to 0 when content is shorter after relo
     deltaY: result.deltaY,
     items: result.items,
     minLineY: result.minLineY,
-  }).toEqual({
+  }).toStrictEqual({
     deltaY: 0,
     items: [
       {
@@ -114,7 +114,7 @@ test('loadContent clamps restored deltaY to 0 when content is shorter after relo
     ],
     minLineY: 0,
   })
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
     ['Preferences.get', 'explorer.confirmPaste'],
@@ -166,7 +166,7 @@ test('loadContent clamps restored deltaY to maxDeltaY when content is still scro
     isReadonly: result.isReadonly,
     items: result.items,
     minLineY: result.minLineY,
-  }).toEqual({
+  }).toStrictEqual({
     deltaY: 60,
     isReadonly: true,
     items: [
@@ -181,7 +181,7 @@ test('loadContent clamps restored deltaY to maxDeltaY when content is still scro
     ],
     minLineY: 3,
   })
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
     ['Preferences.get', 'explorer.confirmPaste'],
@@ -228,11 +228,11 @@ test('loadContent reapplies the current workspace expand state when rebuilding w
 
   const result = await loadContent(state, undefined)
 
-  expect(result.items).toEqual([
+  expect(result.items).toStrictEqual([
     expect.objectContaining({ type: DirectoryExpanded, uri: 'file:///workspace/outer' }),
     expect.objectContaining({ type: DirectoryExpanded, uri: 'file:///workspace/outer/inner' }),
     expect.objectContaining({ type: File, uri: 'file:///workspace/outer/inner/file.txt' }),
   ])
-  expect(result.expandedPaths).toEqual(expandedPaths)
+  expect(result.expandedPaths).toStrictEqual(expandedPaths)
   expect(mockRpc.invocations).toContainEqual(['FileSystem.readDirWithFileTypes', 'file:///workspace/outer/inner'])
 })

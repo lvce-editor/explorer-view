@@ -11,7 +11,7 @@ test('should apply empty operations', async () => {
   })
   const operations: readonly FileOperation[] = []
   await applyFileOperations(operations)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('should create folder', async () => {
@@ -21,7 +21,7 @@ test('should create folder', async () => {
   })
   const operations: readonly FileOperation[] = [{ path: '/test/folder', type: FileOperationType.CreateFolder }]
   await applyFileOperations(operations)
-  expect(mockRpc.invocations).toEqual([['FileSystem.mkdir', '/test/folder']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.mkdir', '/test/folder']])
 })
 
 test('should create file', async () => {
@@ -31,7 +31,7 @@ test('should create file', async () => {
   })
   const operations: readonly FileOperation[] = [{ path: '/test/file.txt', text: 'content', type: FileOperationType.CreateFile }]
   await applyFileOperations(operations)
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeFile', '/test/file.txt', 'content']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/test/file.txt', 'content']])
 })
 
 test('should apply multiple operations in sequence', async () => {
@@ -44,7 +44,7 @@ test('should apply multiple operations in sequence', async () => {
     { path: '/test/folder/file.txt', text: 'content', type: FileOperationType.CreateFile },
   ]
   await applyFileOperations(operations)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.mkdir', '/test/folder'],
     ['FileSystem.writeFile', '/test/folder/file.txt', 'content'],
   ])

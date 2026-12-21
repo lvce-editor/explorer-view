@@ -25,7 +25,7 @@ test('handleClickAt - shift click with no selection uses focused item as anchor'
     ],
   }
   const result = await handleClickAt({ ...state, focusedIndex: 1, itemHeight: 20, maxLineY: 2 }, false, LeftClick, false, true, 0, 0)
-  expect(result.items.map((item) => item.selected)).toEqual([true, true])
+  expect(result.items.map((item) => item.selected)).toStrictEqual([true, true])
   expect(result.focusedIndex).toBe(0)
 })
 
@@ -39,7 +39,7 @@ test('handleClickAt - shift click with existing selection selects the complete r
     ],
   }
   const result = await handleClickAt({ ...state, itemHeight: 20, maxLineY: 3 }, false, LeftClick, false, true, 0, 40)
-  expect(result.items.map((item) => item.selected)).toEqual([true, true, true])
+  expect(result.items.map((item) => item.selected)).toStrictEqual([true, true, true])
   expect(result.focusedIndex).toBe(2)
 })
 

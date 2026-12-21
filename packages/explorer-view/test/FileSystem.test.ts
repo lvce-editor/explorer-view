@@ -13,11 +13,11 @@ test('readDirWithFileTypes', async () => {
   })
 
   const result = await FileSystem.readDirWithFileTypes('/test')
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { name: 'file.txt', type: 1 },
     { name: 'folder', type: 2 },
   ])
-  expect(mockRpc.invocations).toEqual([['FileSystem.readDirWithFileTypes', '/test']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readDirWithFileTypes', '/test']])
 })
 
 test('readFile', async () => {
@@ -29,7 +29,7 @@ test('readFile', async () => {
 
   const result = await FileSystem.readFile('/test/file.txt')
   expect(result).toBe('content')
-  expect(mockRpc.invocations).toEqual([['FileSystem.readFile', '/test/file.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.readFile', '/test/file.txt']])
 })
 
 test('writeFile', async () => {
@@ -40,7 +40,7 @@ test('writeFile', async () => {
   })
 
   await expect(FileSystem.writeFile('/test/file.txt', 'content')).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeFile', '/test/file.txt', 'content']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeFile', '/test/file.txt', 'content']])
 })
 
 test('remove', async () => {
@@ -51,7 +51,7 @@ test('remove', async () => {
   })
 
   await expect(FileSystem.remove('/test/file.txt')).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['FileSystem.remove', '/test/file.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.remove', '/test/file.txt']])
 })
 
 test('mkdir', async () => {
@@ -62,7 +62,7 @@ test('mkdir', async () => {
   })
 
   await expect(FileSystem.mkdir('/test/newfolder')).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['FileSystem.mkdir', '/test/newfolder']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.mkdir', '/test/newfolder']])
 })
 
 test('rename', async () => {
@@ -73,7 +73,7 @@ test('rename', async () => {
   })
 
   await expect(FileSystem.rename('/test/old.txt', '/test/new.txt')).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['FileSystem.rename', '/test/old.txt', '/test/new.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.rename', '/test/old.txt', '/test/new.txt']])
 })
 
 test('copy', async () => {
@@ -84,7 +84,7 @@ test('copy', async () => {
   })
 
   await expect(FileSystem.copy('/test/source.txt', '/test/dest.txt')).resolves.toBeUndefined()
-  expect(mockRpc.invocations).toEqual([['FileSystem.copy', '/test/source.txt', '/test/dest.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.copy', '/test/source.txt', '/test/dest.txt']])
 })
 
 test('getRealPath', async () => {
@@ -96,7 +96,7 @@ test('getRealPath', async () => {
 
   const path = await FileSystem.getRealPath('/test/link')
   expect(path).toBe('/real/path')
-  expect(mockRpc.invocations).toEqual([['FileSystem.getRealPath', '/test/link']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.getRealPath', '/test/link']])
 })
 
 test('isReadonly', async () => {
@@ -108,5 +108,5 @@ test('isReadonly', async () => {
 
   const result = await FileSystem.isReadonly('/test')
   expect(result).toBe(true)
-  expect(mockRpc.invocations).toEqual([['FileSystem.isReadonly', '/test']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.isReadonly', '/test']])
 })

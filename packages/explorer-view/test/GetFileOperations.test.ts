@@ -5,7 +5,7 @@ import { getFileOperations } from '../src/parts/GetFileOperations/GetFileOperati
 test('getFileOperations - empty tree', () => {
   const root = '/test'
   const uploadTree = {}
-  expect(getFileOperations(root, uploadTree)).toEqual([])
+  expect(getFileOperations(root, uploadTree)).toStrictEqual([])
 })
 
 test('getFileOperations - single file', () => {
@@ -13,7 +13,7 @@ test('getFileOperations - single file', () => {
   const uploadTree = {
     'file.txt': { blob: new Blob(['content']) },
   }
-  expect(getFileOperations(root, uploadTree)).toEqual([
+  expect(getFileOperations(root, uploadTree)).toStrictEqual([
     { blob: uploadTree['file.txt'].blob, path: '/test/file.txt', type: FileOperationType.CreateFile },
   ])
 })
@@ -23,7 +23,7 @@ test('getFileOperations - single folder', () => {
   const uploadTree = {
     folder: {},
   }
-  expect(getFileOperations(root, uploadTree)).toEqual([{ path: '/test/folder', type: FileOperationType.CreateFolder }])
+  expect(getFileOperations(root, uploadTree)).toStrictEqual([{ path: '/test/folder', type: FileOperationType.CreateFolder }])
 })
 
 test('getFileOperations - nested structure', () => {
@@ -40,7 +40,7 @@ test('getFileOperations - nested structure', () => {
       },
     },
   }
-  expect(getFileOperations(root, uploadTree)).toEqual([
+  expect(getFileOperations(root, uploadTree)).toStrictEqual([
     { blob: blob3, path: '/test/file3.txt', type: FileOperationType.CreateFile },
     { path: '/test/folder1', type: FileOperationType.CreateFolder },
     { blob: blob1, path: '/test/folder1/file1.txt', type: FileOperationType.CreateFile },
@@ -56,7 +56,7 @@ test('getFileOperations - folder containing a file named blob', () => {
       blob: { blob },
     },
   }
-  expect(getFileOperations('/test', uploadTree)).toEqual([
+  expect(getFileOperations('/test', uploadTree)).toStrictEqual([
     { path: '/test/folder', type: FileOperationType.CreateFolder },
     { blob, path: '/test/folder/blob', type: FileOperationType.CreateFile },
   ])

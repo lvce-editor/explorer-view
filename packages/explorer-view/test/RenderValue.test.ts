@@ -11,7 +11,7 @@ test('should return empty array when inputSource is User', () => {
 
   const result = renderValue(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return setValue command when focus is Input', () => {
@@ -20,7 +20,7 @@ test('should return setValue command when focus is Input', () => {
 
   const result = renderValue(oldState, newState)
 
-  expect(result).toEqual(['Viewlet.setValueByName', newState.uid, InputName.ExplorerInput, 'test-value'])
+  expect(result).toStrictEqual(['Viewlet.setValueByName', newState.uid, InputName.ExplorerInput, 'test-value'])
 })
 
 test('should return empty array when focus is not Input', () => {
@@ -29,7 +29,7 @@ test('should return empty array when focus is not Input', () => {
 
   const result = renderValue(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return empty array when focus is None', () => {
@@ -38,7 +38,7 @@ test('should return empty array when focus is None', () => {
 
   const result = renderValue(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return empty array when inputSource is Script and focus is not Input', () => {
@@ -47,5 +47,5 @@ test('should return empty array when inputSource is Script and focus is not Inpu
 
   const result = renderValue(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

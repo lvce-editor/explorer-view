@@ -51,7 +51,7 @@ test('getNewDirentsForNewDirent - folder with existing children', async () => {
   const { focusedIndex, items } = state
   const result = await getNewDirentsForNewDirent(items, focusedIndex, DirentType.File, root)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder',
@@ -89,7 +89,7 @@ test('getNewDirentsForNewDirent - folder with existing children', async () => {
       uri: '/root/folder',
     },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('getNewDirentsForNewDirent - folder with an expanded child', async () => {
@@ -149,7 +149,7 @@ test('getNewDirentsForNewDirent - folder with an expanded child', async () => {
 
   const result = await getNewDirentsForNewDirent(items, 0, DirentType.EditingFolder, '/root')
 
-  expect(result.map(({ depth, name }) => ({ depth, name }))).toEqual([
+  expect(result.map(({ depth, name }) => ({ depth, name }))).toStrictEqual([
     { depth: 2, name: 'sample-files' },
     { depth: 3, name: 'files' },
     { depth: 4, name: 'big_buck_bunny.mp4' },
@@ -159,7 +159,7 @@ test('getNewDirentsForNewDirent - folder with an expanded child', async () => {
     { depth: 3, name: '' },
     { depth: 1, name: 'scripts' },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('getNewDirentsForNewDirent - folder without children', async () => {
@@ -191,7 +191,7 @@ test('getNewDirentsForNewDirent - folder without children', async () => {
   const { focusedIndex, items } = state
   const result = await getNewDirentsForNewDirent(items, focusedIndex, DirentType.File, root)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder',
@@ -211,7 +211,7 @@ test('getNewDirentsForNewDirent - folder without children', async () => {
       uri: '/root/folder',
     },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/root/folder'],
   ])
 })
@@ -234,7 +234,7 @@ test('getNewDirentsForNewDirent - no items', async () => {
   const { focusedIndex, items } = state
   const result = await getNewDirentsForNewDirent(items, focusedIndex, DirentType.File, root)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 0,
       name: '',
@@ -245,7 +245,7 @@ test('getNewDirentsForNewDirent - no items', async () => {
       uri: '/root',
     },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file before existing files', async () => {
@@ -276,7 +276,7 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file before exis
   const { focusedIndex, items } = state
   const result = await getNewDirentsForNewDirent(items, focusedIndex, DirentType.File, root, [], true)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 0,
       name: '',
@@ -296,7 +296,7 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file before exis
       uri: '/root/file1.txt',
     },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file between folders and files', async () => {
@@ -338,13 +338,13 @@ test('getNewDirentsForNewDirent - focusedIndex -1 inserts a new file between fol
 
   const result = await getNewDirentsForNewDirent(items, -1, DirentType.EditingFile, '/root', [], true)
 
-  expect(result.map(({ depth, name, type }) => ({ depth, name, type }))).toEqual([
+  expect(result.map(({ depth, name, type }) => ({ depth, name, type }))).toStrictEqual([
     { depth: 1, name: 'folder', type: DirentType.DirectoryExpanded },
     { depth: 2, name: 'child.txt', type: DirentType.File },
     { depth: 0, name: '', type: DirentType.EditingFile },
     { depth: 1, name: 'file.txt', type: DirentType.File },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('getNewDirentsForNewDirent - top-level new folder is inserted first', async () => {
@@ -375,7 +375,7 @@ test('getNewDirentsForNewDirent - top-level new folder is inserted first', async
   const { focusedIndex, items } = state
   const result = await getNewDirentsForNewDirent(items, focusedIndex, DirentType.EditingFolder, root)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 0,
       name: '',
@@ -395,5 +395,5 @@ test('getNewDirentsForNewDirent - top-level new folder is inserted first', async
       uri: '/root/file1.txt',
     },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })

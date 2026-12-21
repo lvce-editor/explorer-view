@@ -3,12 +3,12 @@ import type { ExplorerItem } from '../src/parts/ExplorerItem/ExplorerItem.ts'
 import { orderDirents } from '../src/parts/OrderDirents/OrderDirents.ts'
 
 test('empty array returns empty array', () => {
-  expect(orderDirents([])).toEqual([])
+  expect(orderDirents([])).toStrictEqual([])
 })
 
 test('orders single top level item', () => {
   const input: readonly ExplorerItem[] = [{ depth: 1, name: 'file1', selected: false, type: 1, uri: '/file1' }]
-  expect(orderDirents(input)).toEqual(input)
+  expect(orderDirents(input)).toStrictEqual(input)
 })
 
 test('orders multiple top level items', () => {
@@ -20,7 +20,7 @@ test('orders multiple top level items', () => {
     { depth: 1, name: 'file2', selected: false, type: 1, uri: '/file2' },
     { depth: 1, name: 'file1', selected: false, type: 1, uri: '/file1' },
   ]
-  expect(orderDirents(input)).toEqual(expected)
+  expect(orderDirents(input)).toStrictEqual(expected)
 })
 
 test('orders nested items correctly', () => {
@@ -36,7 +36,7 @@ test('orders nested items correctly', () => {
     { depth: 1, name: 'folder2', selected: false, type: 2, uri: '/folder2' },
     { depth: 2, name: 'file2', selected: false, type: 1, uri: '/folder2/file2' },
   ]
-  expect(orderDirents(input)).toEqual(expected)
+  expect(orderDirents(input)).toStrictEqual(expected)
 })
 
 test('orders deeply nested items correctly', () => {
@@ -52,7 +52,7 @@ test('orders deeply nested items correctly', () => {
     { depth: 3, name: 'file1', selected: false, type: 1, uri: '/folder1/subfolder/file1' },
     { depth: 1, name: 'folder2', selected: false, type: 2, uri: '/folder2' },
   ]
-  expect(orderDirents(input)).toEqual(expected)
+  expect(orderDirents(input)).toStrictEqual(expected)
 })
 
 test('orders subtree whose root is deeper than top level', () => {
@@ -64,5 +64,5 @@ test('orders subtree whose root is deeper than top level', () => {
     { depth: 2, name: 'subfolder', selected: false, type: 2, uri: '/folder1/subfolder' },
     { depth: 3, name: 'file1', selected: false, type: 1, uri: '/folder1/subfolder/file1' },
   ]
-  expect(orderDirents(input)).toEqual(expected)
+  expect(orderDirents(input)).toStrictEqual(expected)
 })

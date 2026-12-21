@@ -20,5 +20,5 @@ test('diffEditingSelection - returns new selection when different', () => {
     editingSelectionStart: 0,
   }
   const result = diffEditingSelection(state, 1, 6)
-  expect(result).toEqual({ end: 6, start: 1 })
+  expect(result).toStrictEqual({ end: 6, start: 1 })
 })

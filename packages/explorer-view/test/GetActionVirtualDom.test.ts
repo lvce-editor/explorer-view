@@ -22,5 +22,5 @@ test('getActionVirtualDom - unknown action type', () => {
     type: 999, // Using a number that's not defined in ActionType
   }
   const result = getActionVirtualDom(action)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

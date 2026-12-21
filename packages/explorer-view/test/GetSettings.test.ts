@@ -9,7 +9,7 @@ test('getSettings - useChevrons true', async () => {
     },
   })
   const settings = await getSettings()
-  expect(settings).toEqual({
+  expect(settings).toStrictEqual({
     confirmDelete: true,
     confirmPaste: false,
     excluded: [],
@@ -18,7 +18,7 @@ test('getSettings - useChevrons true', async () => {
     sourceControlDecorations: true,
     useChevrons: true,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
     ['Preferences.get', 'explorer.confirmPaste'],
@@ -48,7 +48,7 @@ test('getSettings - useChevrons false', async () => {
     },
   })
   const settings = await getSettings()
-  expect(settings).toEqual({
+  expect(settings).toStrictEqual({
     confirmDelete: true,
     confirmPaste: false,
     excluded: ['**/.git'],
@@ -57,7 +57,7 @@ test('getSettings - useChevrons false', async () => {
     sourceControlDecorations: false,
     useChevrons: false,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
     ['Preferences.get', 'explorer.confirmPaste'],
@@ -75,7 +75,7 @@ test('getSettings - useChevrons undefined', async () => {
     },
   })
   const settings = await getSettings()
-  expect(settings).toEqual({
+  expect(settings).toStrictEqual({
     confirmDelete: true,
     confirmPaste: false,
     excluded: [],
@@ -84,7 +84,7 @@ test('getSettings - useChevrons undefined', async () => {
     sourceControlDecorations: true,
     useChevrons: true,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
     ['Preferences.get', 'explorer.confirmPaste'],
@@ -106,7 +106,7 @@ test('getSettings - confirmDelete false', async () => {
   })
   const settings = await getSettings()
   expect(settings.confirmDelete).toBe(false)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
     ['Preferences.get', 'explorer.confirmPaste'],

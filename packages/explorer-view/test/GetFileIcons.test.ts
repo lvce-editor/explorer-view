@@ -9,11 +9,11 @@ test('getFileIcons - empty dirents', async () => {
   using mockRpc = IconThemeWorker.registerMockRpc({})
 
   const result = await GetFileIcons.getFileIcons([], {})
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     icons: [],
     newFileIconCache: {},
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getFileIcons - all cached', async () => {
@@ -28,11 +28,11 @@ test('getFileIcons - all cached', async () => {
     '/b': 'cached-b',
   }
   const result = await GetFileIcons.getFileIcons(dirents, cache)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     icons: ['cached-a', 'cached-b'],
     newFileIconCache: cache,
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getFileIcons - none cached', async () => {
@@ -48,14 +48,14 @@ test('getFileIcons - none cached', async () => {
   })
 
   const result = await GetFileIcons.getFileIcons(dirents, {})
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     icons: ['file-icon', 'folder-icon'],
     newFileIconCache: {
       '/a.txt': 'file-icon',
       '/b': 'folder-icon',
     },
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -83,7 +83,7 @@ test('getFileIcons - mixed cache', async () => {
   })
 
   const result = await GetFileIcons.getFileIcons(dirents, cache)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     icons: ['cached-a', 'folder-icon', 'file-icon'],
     newFileIconCache: {
       '/a.txt': 'cached-a',
@@ -91,7 +91,7 @@ test('getFileIcons - mixed cache', async () => {
       '/c.txt': 'file-icon',
     },
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -118,12 +118,12 @@ test('getFileIcons - expanded folder uses expanded request and cache entry', asy
   })
 
   const result = await GetFileIcons.getFileIcons(dirents, cache)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     icons: ['folder-packages', 'folder-packages-open'],
     newFileIconCache: {
       '/packages': 'folder-packages',
       '/packages#expanded': 'folder-packages-open',
     },
   })
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ expanded: true, name: 'packages', type: 2 }]]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ expanded: true, name: 'packages', type: 2 }]]])
 })

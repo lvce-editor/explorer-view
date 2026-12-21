@@ -43,7 +43,6 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Workspa
   await Command.execute('ComponentState.setState', explorer.uid, editedState)
   await expect(rows).toHaveCount(0)
 
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ComponentState.setState', explorer.uid, state)
   await expect(rows).toHaveCount(3)
   await expect(secondLabel).toHaveText('b.txt')

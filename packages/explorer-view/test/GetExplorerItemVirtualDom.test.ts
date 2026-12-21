@@ -57,7 +57,7 @@ test('item without an icon does not render a file icon placeholder', () => {
 
   expect(dom[0].childCount).toBe(2)
   expect(dom).toHaveLength(4)
-  expect(dom[1]).toEqual({ childCount: 0, className: 'FileIconSlot', type: VirtualDomElements.Div })
+  expect(dom[1]).toStrictEqual({ childCount: 0, className: 'FileIconSlot', type: VirtualDomElements.Div })
   expect(dom.some((node) => node.className === 'FileIcon')).toBe(false)
 })
 

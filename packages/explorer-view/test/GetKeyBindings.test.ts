@@ -12,7 +12,7 @@ test('registers one explorer Escape keybinding', () => {
   const keyBindings = getKeyBindings()
   const escapeKeyBindings = keyBindings.filter(({ key, when }) => key === KeyCode.Escape && when === WhenExpression.FocusExplorer)
 
-  expect(escapeKeyBindings).toEqual([
+  expect(escapeKeyBindings).toStrictEqual([
     {
       command: 'Explorer.handleEscape',
       key: KeyCode.Escape,
@@ -25,7 +25,7 @@ test('registers Space to open the focused item without moving focus', () => {
   const keyBindings = getKeyBindings()
   const spaceKeyBindings = keyBindings.filter(({ key, when }) => key === KeyCode.Space && when === WhenExpression.FocusExplorer)
 
-  expect(spaceKeyBindings).toEqual([
+  expect(spaceKeyBindings).toStrictEqual([
     {
       command: 'Explorer.handleClickCurrentButKeepFocus',
       key: KeyCode.Space,
@@ -40,5 +40,5 @@ test('allows the browser to dispatch native paste events', () => {
     ({ key, when }) => key === (KeyModifier.CtrlCmd | KeyCode.KeyV) && when === WhenExpression.FocusExplorer,
   )
 
-  expect(pasteKeyBindings).toEqual([])
+  expect(pasteKeyBindings).toStrictEqual([])
 })

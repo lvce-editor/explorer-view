@@ -10,7 +10,7 @@ test('getNewDropTargets - index -1', () => {
     items: [],
   }
   const result = getNewDropTargets(state, -1)
-  expect(result).toEqual([-1])
+  expect(result).toStrictEqual([-1])
 })
 
 test('getNewDropTargets - cannot be dropped into', () => {
@@ -19,7 +19,7 @@ test('getNewDropTargets - cannot be dropped into', () => {
     items: [{ depth: 0, name: 'test.txt', selected: false, type: DirentType.File, uri: '/test.txt' }],
   }
   const result = getNewDropTargets(state, 0)
-  expect(result).toEqual([-1, 0, 1])
+  expect(result).toStrictEqual([-1, 0, 1])
 })
 
 test('getNewDropTargets - can be dropped into', () => {
@@ -28,5 +28,5 @@ test('getNewDropTargets - can be dropped into', () => {
     items: [{ depth: 0, name: 'test', selected: false, type: DirentType.Directory, uri: '/test' }],
   }
   const result = getNewDropTargets(state, 0)
-  expect(result).toEqual([0])
+  expect(result).toStrictEqual([0])
 })

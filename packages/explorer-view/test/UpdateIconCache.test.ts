@@ -17,7 +17,7 @@ test('updateIconCache - new icons', () => {
   }
   const requests: readonly IconRequest[] = [{ name: 'file2.txt', path: '/test/file2.txt', type: DirentType.File }]
   const newIcons: readonly string[] = ['icon2']
-  expect(UpdateIconCache.updateIconCache(cache, requests, newIcons)).toEqual({
+  expect(UpdateIconCache.updateIconCache(cache, requests, newIcons)).toStrictEqual({
     '/test/file1.txt': 'icon1',
     '/test/file2.txt': 'icon2',
   })
@@ -29,7 +29,7 @@ test('updateIconCache - immutability', () => {
   const newIcons: readonly string[] = ['new-icon']
   const result = UpdateIconCache.updateIconCache(cache, requests, newIcons)
   expect(result).not.toBe(cache)
-  expect(cache).toEqual({ existing: 'icon' })
+  expect(cache).toStrictEqual({ existing: 'icon' })
 })
 
 test('updateIconCache - expanded folder', () => {
@@ -38,7 +38,7 @@ test('updateIconCache - expanded folder', () => {
   }
   const requests: readonly IconRequest[] = [{ expanded: true, name: 'packages', path: '/test/packages', type: DirentType.DirectoryExpanded }]
   const newIcons: readonly string[] = ['folder-icon-open']
-  expect(UpdateIconCache.updateIconCache(cache, requests, newIcons)).toEqual({
+  expect(UpdateIconCache.updateIconCache(cache, requests, newIcons)).toStrictEqual({
     '/test/packages': 'folder-icon',
     '/test/packages#expanded': 'folder-icon-open',
   })

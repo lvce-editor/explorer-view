@@ -10,7 +10,7 @@ test('confirm - dialog worker', async () => {
   })
 
   expect(await confirm('Continue?')).toBe(true)
-  expect(dialogRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
+  expect(dialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
 })
 
 test('confirm - renderer worker fallback', async () => {
@@ -26,8 +26,8 @@ test('confirm - renderer worker fallback', async () => {
   })
 
   expect(await confirm('Continue?')).toBe(false)
-  expect(dialogRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
-  expect(rendererRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
+  expect(dialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
+  expect(rendererRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
 })
 
 test('confirm - renderer worker in test mode', async () => {
@@ -40,7 +40,7 @@ test('confirm - renderer worker in test mode', async () => {
   setIsTest(true)
   try {
     expect(await confirm('Continue?')).toBe(true)
-    expect(rendererRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
+    expect(rendererRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Continue?', undefined]])
   } finally {
     setIsTest(false)
   }

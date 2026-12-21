@@ -6,7 +6,7 @@ import * as TabIndex from '../src/parts/TabIndex/TabIndex.ts'
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('getExplorerWelcomeVirtualDom - wide', () => {
-  expect(GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(true, [])).toEqual([
+  expect(GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(true, [])).toStrictEqual([
     {
       childCount: 1,
       className: 'Viewlet Explorer',
@@ -48,7 +48,7 @@ test('getExplorerWelcomeVirtualDom - wide', () => {
 })
 
 test('getExplorerWelcomeVirtualDom - narrow', () => {
-  expect(GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(false, [])).toEqual([
+  expect(GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(false, [])).toStrictEqual([
     {
       childCount: 1,
       className: 'Viewlet Explorer',
@@ -90,7 +90,7 @@ test('getExplorerWelcomeVirtualDom - narrow', () => {
 })
 
 test('getExplorerWelcomeVirtualDom - drop target', () => {
-  expect(GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(true, dropTargetFull)).toEqual([
+  expect(GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(true, dropTargetFull)).toStrictEqual([
     {
       childCount: 1,
       className: 'Viewlet Explorer DropTarget',

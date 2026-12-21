@@ -196,12 +196,12 @@ test('handleClickDirectory - restores remembered expanded descendants', async ()
 
   const result = await handleClickDirectory(state, dirent, 0, true)
 
-  expect(result.items).toEqual([
+  expect(result.items).toStrictEqual([
     dirent,
     expect.objectContaining({ type: DirentType.DirectoryExpanded, uri: '/test/nested' }),
     expect.objectContaining({ type: DirentType.File, uri: '/test/nested/file.txt' }),
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/test'],
     ['FileSystem.readDirWithFileTypes', '/test/nested'],
   ])

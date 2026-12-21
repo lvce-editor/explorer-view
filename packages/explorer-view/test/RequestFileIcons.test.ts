@@ -7,8 +7,8 @@ test('requestFileIcons - empty requests', async () => {
   using mockRpc = IconThemeWorker.registerMockRpc({})
 
   const result = await RequestFileIcons.requestFileIcons([])
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('requestFileIcons - file icons', async () => {
@@ -21,8 +21,8 @@ test('requestFileIcons - file icons', async () => {
   })
 
   const result = await RequestFileIcons.requestFileIcons(requests)
-  expect(result).toEqual(['file-icon'])
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file.txt', type: 1 }]]])
+  expect(result).toStrictEqual(['file-icon'])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'file.txt', type: 1 }]]])
 })
 
 test('requestFileIcons - folder icons', async () => {
@@ -35,8 +35,8 @@ test('requestFileIcons - folder icons', async () => {
   })
 
   const result = await RequestFileIcons.requestFileIcons(requests)
-  expect(result).toEqual(['folder-icon'])
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'folder', type: 2 }]]])
+  expect(result).toStrictEqual(['folder-icon'])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'folder', type: 2 }]]])
 })
 
 test('requestFileIcons - folder symlink icon', async () => {
@@ -49,8 +49,8 @@ test('requestFileIcons - folder symlink icon', async () => {
   })
 
   const result = await RequestFileIcons.requestFileIcons(requests)
-  expect(result).toEqual(['folder-icon'])
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'bin', type: 2 }]]])
+  expect(result).toStrictEqual(['folder-icon'])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'bin', type: 2 }]]])
 })
 
 test('requestFileIcons - file symlink icon', async () => {
@@ -63,8 +63,8 @@ test('requestFileIcons - file symlink icon', async () => {
   })
 
   const result = await RequestFileIcons.requestFileIcons(requests)
-  expect(result).toEqual(['file-icon'])
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file-link', type: 1 }]]])
+  expect(result).toStrictEqual(['file-icon'])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ name: 'file-link', type: 1 }]]])
 })
 
 test('requestFileIcons - expanded folder icons', async () => {
@@ -77,8 +77,8 @@ test('requestFileIcons - expanded folder icons', async () => {
   })
 
   const result = await RequestFileIcons.requestFileIcons(requests)
-  expect(result).toEqual(['folder-icon-open'])
-  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ expanded: true, name: 'folder', type: 2 }]]])
+  expect(result).toStrictEqual(['folder-icon-open'])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getIcons', [{ expanded: true, name: 'folder', type: 2 }]]])
 })
 
 test('requestFileIcons - mixed requests', async () => {
@@ -94,8 +94,8 @@ test('requestFileIcons - mixed requests', async () => {
   })
 
   const result = await RequestFileIcons.requestFileIcons(requests)
-  expect(result).toEqual(['file-icon', 'folder-icon'])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(['file-icon', 'folder-icon'])
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [

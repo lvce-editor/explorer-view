@@ -19,11 +19,11 @@ test('handleCut - with focused dirent', async () => {
   }
   const result = await handleCut(state)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['ClipBoard.writeNativeFiles', 'cut', ['/test.txt']],
     ['Focus.setFocus', 13],
   ])
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     cutItems: ['/test.txt'],
     focus: FocusId.List,
@@ -40,6 +40,6 @@ test('handleCut - without focused dirent', async () => {
     items: [],
   }
   const result = await handleCut(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
   expect(result).toBe(state)
 })

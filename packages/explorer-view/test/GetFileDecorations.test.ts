@@ -5,7 +5,7 @@ import type { FileDecoration } from '../src/parts/FileDecoration/FileDecoration.
 test.skip('getFileDecorations - returns empty array when decorationsEnabled is false', async () => {
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt'], false, '', 0)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getFileDecorations - returns empty array when no provider IDs', async () => {
@@ -17,8 +17,8 @@ test('getFileDecorations - returns empty array when no provider IDs', async () =
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt'], true, '', 0)
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0]])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0]])
 })
 
 test.skip('getFileDecorations - returns decorations for single file', async () => {
@@ -34,8 +34,8 @@ test.skip('getFileDecorations - returns decorations for single file', async () =
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt'], true, '', 0)
-  expect(result).toEqual(decorations)
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(decorations)
+  expect(mockRpc.invocations).toStrictEqual([
     ['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0],
     ['SourceControl.getFileDecorations', 'git', ['file:///file1.txt', '', 0]],
   ])
@@ -57,8 +57,8 @@ test.skip('getFileDecorations - converts paths to URIs', async () => {
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt', '/file2.txt'], true, '', 0)
-  expect(result).toEqual(decorations)
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(decorations)
+  expect(mockRpc.invocations).toStrictEqual([
     ['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0],
     ['SourceControl.getFileDecorations', 'git', ['file:///file1.txt', 'file:///file2.txt', '', 0]],
   ])
@@ -77,8 +77,8 @@ test.skip('getFileDecorations - handles URIs that are already URIs', async () =>
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['file:///file1.txt'], true, '', 0)
-  expect(result).toEqual(decorations)
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(decorations)
+  expect(mockRpc.invocations).toStrictEqual([
     ['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0],
     ['SourceControl.getFileDecorations', 'git', ['file:///file1.txt', '', 0]],
   ])
@@ -97,8 +97,8 @@ test.skip('getFileDecorations - uses first provider ID when multiple are availab
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt'], true, '', 0)
-  expect(result).toEqual(decorations)
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(decorations)
+  expect(mockRpc.invocations).toStrictEqual([
     ['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0],
     ['SourceControl.getFileDecorations', 'git', ['file:///file1.txt', '', 0]],
   ])
@@ -115,8 +115,8 @@ test('getFileDecorations - returns empty array when getEnabledProviderIds throws
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt'], true, '', 0)
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0]])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0]])
   expect(consoleErrorSpy).toHaveBeenCalled()
 
   consoleErrorSpy.mockRestore()
@@ -136,8 +136,8 @@ test('getFileDecorations - returns empty array when getFileDecorations throws', 
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', ['/file1.txt'], true, '', 0)
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([
     ['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0],
     ['SourceControl.getFileDecorations', 'git', ['file:///file1.txt'], '', 0],
   ])
@@ -158,8 +158,8 @@ test('getFileDecorations - handles empty URIs array', async () => {
 
   const { getFileDecorations } = await import('../src/parts/GetFileDecorations/GetFileDecorations.ts')
   const result = await getFileDecorations('file', '/root', [], true, '', 0)
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([
     ['SourceControl.getEnabledProviderIds', 'file', '/root', '', 0],
     ['SourceControl.getFileDecorations', 'git', [], '', 0],
   ])

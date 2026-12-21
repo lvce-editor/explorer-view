@@ -16,10 +16,13 @@ test('captures the resource and owner that opened the Explorer menu', () => {
   const data = getContextMenuData(state)
   state.focusedIndex = 0
   expect(data.applicationId).toBe('preview')
-  expect(data.context).toEqual({ isDirectory: false, uri: 'file:///clicked.js' })
+  expect(data.context).toStrictEqual({ isDirectory: false, uri: 'file:///clicked.js' })
   expect(data.entries.some((entry) => entry.id === 'openInIntegratedTerminal')).toBe(true)
 })
 
 test('root menus identify the root as a directory', () => {
-  expect(getContextMenuData({ ...createDefaultState(), root: 'file:///workspace' }).context).toEqual({ isDirectory: true, uri: 'file:///workspace' })
+  expect(getContextMenuData({ ...createDefaultState(), root: 'file:///workspace' }).context).toStrictEqual({
+    isDirectory: true,
+    uri: 'file:///workspace',
+  })
 })

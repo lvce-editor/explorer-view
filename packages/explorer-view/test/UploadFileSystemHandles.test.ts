@@ -68,7 +68,7 @@ test('upload preserves binary bytes and filenames with spaces and parentheses', 
   expect(mockRpc.invocations[0][1]).toBe('html:///workspace/image (2).png')
   const writtenBlob = mockRpc.invocations[0][2] as Blob
   const writtenBytes = new Uint8Array(await writtenBlob.arrayBuffer())
-  expect([...writtenBytes]).toEqual([...bytes])
+  expect([...writtenBytes]).toStrictEqual([...bytes])
 })
 
 test('upload directory with files', async () => {
@@ -85,7 +85,7 @@ test('upload directory with files', async () => {
   const dir = new MockFileHandle('directory', 'dir', undefined, [file1, file2])
   const result = await uploadFileSystemHandles('/', '/', [dir])
   expect(result).toBe(true)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.mkdir', '/dir'],
     ['FileSystem.writeBlob', '/dir/file1.txt', expect.any(Blob)],
     ['FileSystem.writeBlob', '/dir/file2.txt', expect.any(Blob)],
@@ -107,7 +107,7 @@ test('upload multiple files and directories', async () => {
   const dir2 = new MockFileHandle('directory', 'dir2', undefined, [file2])
   const result = await uploadFileSystemHandles('/', '/', [dir1, dir2])
   expect(result).toBe(true)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.mkdir', '/dir1'],
     ['FileSystem.writeBlob', '/dir1/file1.txt', expect.any(Blob)],
     ['FileSystem.mkdir', '/dir2'],

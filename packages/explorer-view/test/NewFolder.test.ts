@@ -35,7 +35,7 @@ test('newFolder', async () => {
   }
 
   const result = await newFolder(mockState)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...mockState,
     editingIcon: 'folder-icon',
     editingIndex: 0,
@@ -56,7 +56,7 @@ test('newFolder', async () => {
       },
     ],
   })
-  expect(mockRpc.invocations).toEqual([['IconTheme.getFolderIcon', { name: '' }]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getFolderIcon', { name: '' }]])
 })
 
 test('newFolder - no workspace', async () => {
@@ -100,5 +100,5 @@ test('newFolder reveals the input after many existing child folders', async () =
   expect(result.editingIndex).toBeLessThan(result.maxLineY)
   expect(result.deltaY).toBeGreaterThan(0)
   expect(result.deltaY).toBeLessThanOrEqual(result.items.length * result.itemHeight - result.height)
-  expect(mockRpc.invocations).toEqual([['IconTheme.getFolderIcon', { name: '' }]])
+  expect(mockRpc.invocations).toStrictEqual([['IconTheme.getFolderIcon', { name: '' }]])
 })

@@ -40,7 +40,7 @@ test('computeExplorerRenamedDirentUpdate - basic rename', () => {
 
   const result = computeExplorerRenamedDirentUpdate(root, parentPath, oldUri, children, tree, newUri)
 
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     parent: children,
     'parent/new': tree['parent/old'],
   })
@@ -56,7 +56,7 @@ test('computeExplorerRenamedDirentUpdate - empty tree', () => {
 
   const result = computeExplorerRenamedDirentUpdate(root, parentPath, oldUri, children, tree, newUri)
 
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     parent: [],
     'parent/new': [],
   })
@@ -107,7 +107,7 @@ test('computeExplorerRenamedDirentUpdate - deep nested rename', () => {
 
   const result = computeExplorerRenamedDirentUpdate(root, parentPath, oldUri, children, tree, newUri)
 
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     '': children,
     new: tree['old'],
     'new/level1': tree['old/level1'],
@@ -143,7 +143,7 @@ test('computeExplorerRenamedDirentUpdate - preserves expanded renamed folder', (
 
   const result = computeExplorerRenamedDirentUpdate(root, parentPath, oldUri, children, tree, newUri)
 
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     parent: [
       {
         ...children[0],
@@ -210,7 +210,7 @@ test('computeExplorerRenamedDirentUpdate - sorts renamed parent children and upd
 
   const result = computeExplorerRenamedDirentUpdate(root, parentPath, oldUri, children, tree, newUri)
 
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     '': [
       {
         ...children[1],

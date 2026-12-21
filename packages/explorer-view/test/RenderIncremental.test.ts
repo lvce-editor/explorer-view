@@ -14,7 +14,7 @@ test('renderIncremental - returns patches for changed items', () => {
   const result = renderIncremental(oldState, newState)
   expect(result[0]).toBe('Viewlet.setTreePatches')
   expect(result[1]).toBe(123)
-  expect(result[2]).toEqual(expect.any(Array))
+  expect(result[2]).toStrictEqual(expect.any(Array))
 })
 
 test('renderIncremental - uses tree patches when a scrollbar is the only added child', () => {
@@ -34,7 +34,7 @@ test('renderIncremental - uses tree patches when a scrollbar is the only added c
   }
   const result = renderIncremental(oldState, { ...oldState, height: 505 })
   expect(result[0]).toBe('Viewlet.setTreePatches')
-  expect(result[2]).toEqual([{ nodes: expect.arrayContaining([expect.objectContaining({ className: 'ScrollBar ScrollBarSmall' })]), type: 6 }])
+  expect(result[2]).toStrictEqual([{ nodes: expect.arrayContaining([expect.objectContaining({ className: 'ScrollBar ScrollBarSmall' })]), type: 6 }])
 })
 
 test('renderIncremental - initializes an empty workspace with a full root render', () => {
@@ -42,7 +42,7 @@ test('renderIncremental - initializes an empty workspace with a full root render
   const newState = { ...oldState, initial: false, root: '/workspace', uid: 123 }
   const result = renderIncremental(oldState, newState)
   expect(result[0]).toBe(ViewletCommand.SetDom2)
-  expect(result[2][0]).toEqual(expect.objectContaining({ className: 'Viewlet Explorer' }))
+  expect(result[2][0]).toStrictEqual(expect.objectContaining({ className: 'Viewlet Explorer' }))
 })
 
 test.each([false, true])('renderIncremental - preserves the root during an active drag (previous capture: %s)', (previousCapture) => {

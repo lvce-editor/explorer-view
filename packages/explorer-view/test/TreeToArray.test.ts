@@ -6,7 +6,7 @@ import { treeToArray } from '../src/parts/TreeToArray/TreeToArray.ts'
 test('treeToArray - empty tree', () => {
   const map: Tree = {}
   const root = '/test'
-  expect(treeToArray(map, root)).toEqual([])
+  expect(treeToArray(map, root)).toStrictEqual([])
 })
 
 test('treeToArray - single file', () => {
@@ -15,7 +15,7 @@ test('treeToArray - single file', () => {
   }
   const root = '/test'
   const result = treeToArray(map, root)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'file.txt',
@@ -38,7 +38,7 @@ test('treeToArray - nested structure', () => {
   }
   const root = '/test'
   const result = treeToArray(map, root)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder',
@@ -77,7 +77,7 @@ test('treeToArray - deep nested structure', () => {
   }
   const root = '/test'
   const result = treeToArray(map, root)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder1',
@@ -123,7 +123,7 @@ test('treeToArray - update tree and children', () => {
   }
   const root = '/test'
   const result = treeToArray(map, root)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder1',

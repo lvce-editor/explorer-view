@@ -8,7 +8,7 @@ test('getFileOperationsCopy - no conflicts', () => {
   const files = ['/source/file.txt']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/file.txt', path: '/test/file.txt', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/file.txt', path: '/test/file.txt', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - single conflict', () => {
@@ -17,7 +17,7 @@ test('getFileOperationsCopy - single conflict', () => {
   const files = ['/source/file.txt']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/file.txt', path: '/test/file copy.txt', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/file.txt', path: '/test/file copy.txt', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - multiple conflicts', () => {
@@ -26,7 +26,7 @@ test('getFileOperationsCopy - multiple conflicts', () => {
   const files = ['/source/file.txt']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/file.txt', path: '/test/file copy 1.txt', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/file.txt', path: '/test/file copy 1.txt', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - multiple numbered conflicts', () => {
@@ -35,7 +35,7 @@ test('getFileOperationsCopy - multiple numbered conflicts', () => {
   const files = ['/source/file.txt']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/file.txt', path: '/test/file copy 3.txt', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/file.txt', path: '/test/file copy 3.txt', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - file without extension', () => {
@@ -44,7 +44,7 @@ test('getFileOperationsCopy - file without extension', () => {
   const files = ['/source/README']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/README', path: '/test/README copy', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/README', path: '/test/README copy', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - file without extension multiple conflicts', () => {
@@ -53,7 +53,7 @@ test('getFileOperationsCopy - file without extension multiple conflicts', () => 
   const files = ['/source/README']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/README', path: '/test/README copy 2', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/README', path: '/test/README copy 2', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - multiple files with conflicts', () => {
@@ -62,7 +62,7 @@ test('getFileOperationsCopy - multiple files with conflicts', () => {
   const files = ['/source/file1.txt', '/source/file2.txt']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { from: '/source/file1.txt', path: '/test/file1 copy.txt', type: FileOperationType.Copy },
     { from: '/source/file2.txt', path: '/test/file2 copy.txt', type: FileOperationType.Copy },
   ])
@@ -74,14 +74,14 @@ test('getFileOperationsCopy - empty existingUris', () => {
   const files = ['/source/file.txt']
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([{ from: '/source/file.txt', path: '/test/file.txt', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/source/file.txt', path: '/test/file.txt', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - copies workspace file into focused folder', () => {
   const files = ['/test/source/file.txt']
 
   const result = getFileOperationsCopy('/test/target', [], files)
-  expect(result).toEqual([{ from: '/test/source/file.txt', path: '/test/target/file.txt', type: FileOperationType.Copy }])
+  expect(result).toStrictEqual([{ from: '/test/source/file.txt', path: '/test/target/file.txt', type: FileOperationType.Copy }])
 })
 
 test('getFileOperationsCopy - empty files', () => {
@@ -90,7 +90,7 @@ test('getFileOperationsCopy - empty files', () => {
   const files: readonly string[] = []
 
   const result = getFileOperationsCopy(root, existingUris, files)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getFileOperationsCopy - reserves names created by earlier operations', () => {
@@ -98,7 +98,7 @@ test('getFileOperationsCopy - reserves names created by earlier operations', () 
 
   const result = getFileOperationsCopy('/test', [], files)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { from: '/source-a/file.txt', path: '/test/file.txt', type: FileOperationType.Copy },
     { from: '/source-b/file.txt', path: '/test/file copy.txt', type: FileOperationType.Copy },
   ])

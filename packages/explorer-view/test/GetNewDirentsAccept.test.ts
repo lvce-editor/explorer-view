@@ -19,7 +19,7 @@ test('getNewDirentsAccept - create file in root', () => {
   const newDirentType = DirentType.File
   const result = getNewDirentsAccept(items, focusedIndex, editingValue, root, pathSeparator, newDirentType)
   expect(result.dirents).toHaveLength(1)
-  expect(result.dirents[0]).toEqual({
+  expect(result.dirents[0]).toStrictEqual({
     depth: 1,
     name: 'test.txt',
     posInSet: 1,
@@ -29,7 +29,7 @@ test('getNewDirentsAccept - create file in root', () => {
     uri: '/root/test.txt',
   })
   expect(result.newFocusedIndex).toBe(0)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getNewDirentsAccept - create file in subfolder', () => {
@@ -60,7 +60,7 @@ test('getNewDirentsAccept - create file in subfolder', () => {
   const result = getNewDirentsAccept(items, focusedIndex, editingValue, root, pathSeparator, newDirentType)
 
   expect(result.dirents).toHaveLength(2)
-  expect(result.dirents[1]).toEqual({
+  expect(result.dirents[1]).toStrictEqual({
     depth: 2,
     name: 'test.txt',
     posInSet: 1,
@@ -70,7 +70,7 @@ test('getNewDirentsAccept - create file in subfolder', () => {
     uri: '/root/folder/test.txt',
   })
   expect(result.newFocusedIndex).toBe(1)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('getNewDirentsAccept - create nested file', () => {
@@ -91,7 +91,7 @@ test('getNewDirentsAccept - create nested file', () => {
   const newDirentType = DirentType.File
   const result = getNewDirentsAccept(items, focusedIndex, editingValue, root, pathSeparator, newDirentType)
   expect(result.dirents).toHaveLength(1)
-  expect(result.dirents[0]).toEqual({
+  expect(result.dirents[0]).toStrictEqual({
     depth: 1,
     name: 'a/b/c/test.txt',
     posInSet: 1,
@@ -101,7 +101,7 @@ test('getNewDirentsAccept - create nested file', () => {
     uri: '/root/a/b/c/test.txt',
   })
   expect(result.newFocusedIndex).toBe(0)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('getNewDirentsAccept - handle error', () => {
@@ -120,6 +120,6 @@ test.skip('getNewDirentsAccept - handle error', () => {
 
   const result = getNewDirentsAccept(items, focusedIndex, editingValue, root, pathSeparator, newDirentType)
 
-  expect(result.dirents).toEqual(items)
+  expect(result.dirents).toStrictEqual(items)
   expect(result.newFocusedIndex).toBe(focusedIndex)
 })

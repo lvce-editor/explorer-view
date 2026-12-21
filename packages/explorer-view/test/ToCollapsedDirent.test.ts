@@ -14,7 +14,7 @@ test('should collapse expanded directory to regular directory', () => {
 
   const result = toCollapsedDirent(expandedDir)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     depth: 1,
     name: 'test-dir',
     selected: false,
@@ -78,7 +78,7 @@ test('should preserve all properties when collapsing expanded directory', () => 
 
   const result = toCollapsedDirent(expandedDir)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     depth: 2,
     name: 'test-dir',
     posInSet: 3,

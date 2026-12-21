@@ -12,5 +12,5 @@ test('renderEditingSelection', () => {
     editingSelectionStart: 1,
   }
   const result = renderEditingSelection(oldState, newState)
-  expect(result).toEqual(['Viewlet.setSelectionByName', newState.uid, InputName.ExplorerInput, 1, 6])
+  expect(result).toStrictEqual(['Viewlet.setSelectionByName', newState.uid, InputName.ExplorerInput, 1, 6])
 })

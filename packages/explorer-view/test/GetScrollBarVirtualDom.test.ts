@@ -5,12 +5,12 @@ import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomE
 
 test('getScrollBarVirtualDom - no scrollbar when height is 0', () => {
   const dom = getScrollBarVirtualDom(0)
-  expect(dom).toEqual([])
+  expect(dom).toStrictEqual([])
 })
 
 test('getScrollBarVirtualDom - renders scrollbar', () => {
   const dom = getScrollBarVirtualDom(100)
-  expect(dom).toEqual([
+  expect(dom).toStrictEqual([
     {
       childCount: 1,
       className: 'ScrollBar ScrollBarSmall',

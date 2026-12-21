@@ -13,7 +13,7 @@ test('selectForCompare - stores focused file uri', () => {
 
   const result = selectForCompare(state)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     compareSourceUri: '/a.txt',
   })

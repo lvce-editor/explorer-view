@@ -10,7 +10,7 @@ test('getProtoMapInternal - empty directory', () => {
   }
   const expandedPaths: string[] = []
   const result = getProtoMapInternal(root, pathToDirents, expandedPaths, 1)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getProtoMapInternal - directory with files', () => {
@@ -23,7 +23,7 @@ test('getProtoMapInternal - directory with files', () => {
   }
   const expandedPaths: string[] = []
   const result = getProtoMapInternal(root, pathToDirents, expandedPaths, 1)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'file1.txt',
@@ -57,7 +57,7 @@ test('getProtoMapInternal - directory with subdirectories', () => {
   }
   const expandedPaths: string[] = ['/root/folder1']
   const result = getProtoMapInternal(root, pathToDirents, expandedPaths, 1)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder1',
@@ -109,7 +109,7 @@ test('getProtoMapInternal - directory with different file types', () => {
   }
   const expandedPaths: string[] = []
   const result = getProtoMapInternal(root, pathToDirents, expandedPaths, 1)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'file.txt',
@@ -154,7 +154,7 @@ test('getProtoMapInternal - non-existent directory', () => {
   const pathToDirents = {}
   const expandedPaths: string[] = []
   const result = getProtoMapInternal(root, pathToDirents, expandedPaths, 1)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getProtoMapInternal - nested directory structure', () => {
@@ -166,7 +166,7 @@ test('getProtoMapInternal - nested directory structure', () => {
   }
   const expandedPaths: string[] = ['/root/folder1', '/root/folder1/folder2']
   const result = getProtoMapInternal(root, pathToDirents, expandedPaths, 1)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 1,
       name: 'folder1',

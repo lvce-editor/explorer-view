@@ -26,39 +26,39 @@ const getSelectedIndices = (state: ExplorerState): readonly number[] => {
 test('selects forward from the focused item when no multi-selection exists', async () => {
   const newState = await handleClickAtRangeSelection(createState(1), 4)
 
-  expect(getSelectedIndices(newState)).toEqual([1, 2, 3, 4])
+  expect(getSelectedIndices(newState)).toStrictEqual([1, 2, 3, 4])
   expect(newState.focusedIndex).toBe(4)
 })
 
 test('selects backward from the focused item when no multi-selection exists', async () => {
   const newState = await handleClickAtRangeSelection(createState(3), 0)
 
-  expect(getSelectedIndices(newState)).toEqual([0, 1, 2, 3])
+  expect(getSelectedIndices(newState)).toStrictEqual([0, 1, 2, 3])
   expect(newState.focusedIndex).toBe(0)
 })
 
 test('uses the first selected item as the range anchor', async () => {
   const newState = await handleClickAtRangeSelection(createState(4, [1]), 3)
 
-  expect(getSelectedIndices(newState)).toEqual([1, 2, 3])
+  expect(getSelectedIndices(newState)).toStrictEqual([1, 2, 3])
 })
 
 test('keeps selections outside the new range', async () => {
   const newState = await handleClickAtRangeSelection(createState(4, [1, 4]), 2)
 
-  expect(getSelectedIndices(newState)).toEqual([1, 2, 4])
+  expect(getSelectedIndices(newState)).toStrictEqual([1, 2, 4])
 })
 
 test('selects only the clicked item when it is the anchor', async () => {
   const newState = await handleClickAtRangeSelection(createState(2), 2)
 
-  expect(getSelectedIndices(newState)).toEqual([2])
+  expect(getSelectedIndices(newState)).toStrictEqual([2])
   expect(newState.focusedIndex).toBe(2)
 })
 
 test('selects only the clicked item when there is no anchor', async () => {
   const newState = await handleClickAtRangeSelection(createState(-1), 3)
 
-  expect(getSelectedIndices(newState)).toEqual([3])
+  expect(getSelectedIndices(newState)).toStrictEqual([3])
   expect(newState.focusedIndex).toBe(3)
 })

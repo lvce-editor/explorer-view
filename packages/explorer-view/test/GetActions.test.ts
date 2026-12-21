@@ -5,7 +5,7 @@ import * as GetActions from '../src/parts/GetActions/GetActions.ts'
 import * as MaskIcon from '../src/parts/MaskIcon/MaskIcon.ts'
 
 test('getActions - with root', () => {
-  expect(GetActions.getActions('/test-root', false)).toEqual([
+  expect(GetActions.getActions('/test-root', false)).toStrictEqual([
     {
       command: 'newFile',
       icon: MaskIcon.NewFile,
@@ -38,11 +38,11 @@ test('getActions - with root', () => {
 })
 
 test('getActions - no root', () => {
-  expect(GetActions.getActions('', false)).toEqual([])
+  expect(GetActions.getActions('', false)).toStrictEqual([])
 })
 
 test('getActions - readonly root hides create actions', () => {
-  expect(GetActions.getActions('/test-root', true)).toEqual([
+  expect(GetActions.getActions('/test-root', true)).toStrictEqual([
     {
       command: 'refresh',
       icon: MaskIcon.Refresh,

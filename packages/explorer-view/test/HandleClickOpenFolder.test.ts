@@ -13,5 +13,5 @@ test('handleClickOpenFolder', async () => {
   const state = createDefaultState()
   const newState = await handleClickOpenFolder(state)
   expect(newState).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Dialog.openFolder']])
+  expect(mockRpc.invocations).toStrictEqual([['Dialog.openFolder']])
 })

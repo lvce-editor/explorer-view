@@ -20,7 +20,7 @@ test('handleDragOver - returns new state when drop targets change', () => {
   const result = handleDragOver(state, 200, 200)
   const { dropTargets } = state
   expect(result).not.toBe(state)
-  expect(result.dropTargets).not.toEqual(dropTargets)
+  expect(result.dropTargets).not.toStrictEqual(dropTargets)
 })
 
 test('handleDragOver - allows dropping into an empty readonly workspace', () => {
@@ -31,7 +31,7 @@ test('handleDragOver - allows dropping into an empty readonly workspace', () => 
   }
   const result = handleDragOver(state, 200, 200)
   expect(result).not.toBe(state)
-  expect(result.dropTargets).toEqual([-1])
+  expect(result.dropTargets).toStrictEqual([-1])
 })
 
 test.skip('handleDragOver - throws error for invalid coordinates', () => {

@@ -44,7 +44,7 @@ test('newFile', async () => {
   }
 
   const result = await newFile(state)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: 1,
     editingSessionId: 1,
@@ -73,7 +73,7 @@ test('newFile', async () => {
     ],
     visibleExplorerItems: expect.anything(),
   })
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/testfolder'],
   ])
 })

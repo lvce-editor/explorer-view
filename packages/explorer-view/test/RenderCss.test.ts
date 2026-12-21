@@ -12,7 +12,7 @@ test('renderCss - basic with empty visibleExplorerItems', () => {
     visibleExplorerItems: [],
   }
   const result = renderCss(oldState, newState)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     'Viewlet.setCss',
     123,
     `.Explorer {
@@ -58,7 +58,7 @@ test('renderCss - with single visibleExplorerItem', () => {
     ],
   }
   const result = renderCss(oldState, newState)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     'Viewlet.setCss',
     456,
     `.Explorer {
@@ -143,7 +143,7 @@ test('renderCss - with multiple visibleExplorerItems with different indents', ()
     ],
   }
   const result = renderCss(oldState, newState)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     'Viewlet.setCss',
     789,
     `.Explorer {
@@ -231,7 +231,7 @@ test('renderCss - with duplicate indents should only generate unique indent clas
     ],
   }
   const result = renderCss(oldState, newState)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     'Viewlet.setCss',
     999,
     `.Explorer {
@@ -283,7 +283,7 @@ test('renderCss - with zero scrollBarHeight', () => {
     ],
   }
   const result = renderCss(oldState, newState)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     'Viewlet.setCss',
     111,
     `.Explorer {

@@ -16,7 +16,7 @@ test('renameDirent updates state with editing properties', async () => {
   }
 
   const result = await renameDirent(mockState)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...mockState,
     editingIcon: '',
     editingIndex: 0,
@@ -40,7 +40,7 @@ test('renameDirent updates state with editing properties for folder', async () =
   }
 
   const result = await renameDirent(mockState)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...mockState,
     editingIcon: '',
     editingIndex: 0,
@@ -76,7 +76,7 @@ test('renameDirent preserves icon when entering edit mode', async () => {
   }
 
   const result = await renameDirent(mockState)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...mockState,
     editingIcon: 'file-icon',
     editingIndex: 0,

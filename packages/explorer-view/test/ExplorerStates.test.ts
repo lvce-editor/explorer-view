@@ -324,11 +324,11 @@ test('wrapListItemCommand renders items before gitignore decoration reads finish
   ExplorerStates.set(uid, state, state)
   await wrapped(uid)
 
-  expect(ExplorerStates.get(uid).newState.items).toEqual([item])
-  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual([])
+  expect(ExplorerStates.get(uid).newState.items).toStrictEqual([item])
+  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toStrictEqual([])
   gitIgnoreRead.resolve('*.log')
   await jest.advanceTimersByTimeAsync(150)
-  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/debug.log'])
+  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toStrictEqual(['/workspace/debug.log'])
 })
 
 test('wrapListItemCommand restores cached ignored styling immediately after reopening a folder', async () => {
@@ -419,8 +419,8 @@ test('wrapListItemCommand keeps fresh ignored results when the workspace root ch
   await loadWorkspace(uid)
 
   const { newState } = ExplorerStates.get(uid)
-  expect(newState.gitIgnoreCache).toEqual({ [item.uri]: true })
-  expect(newState.sourceControlIgnoredUris).toEqual([item.uri])
+  expect(newState.gitIgnoreCache).toStrictEqual({ [item.uri]: true })
+  expect(newState.sourceControlIgnoredUris).toStrictEqual([item.uri])
   expect(newState.visibleExplorerItems[0].isIgnored).toBe(true)
 })
 
@@ -462,9 +462,9 @@ test('wrapListItemCommand waits for interaction idle before applying gitignore d
   await interact(uid)
   await jest.advanceTimersByTimeAsync(50)
 
-  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual([])
+  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toStrictEqual([])
   await jest.advanceTimersByTimeAsync(75)
-  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/debug.log'])
+  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toStrictEqual(['/workspace/debug.log'])
 })
 
 test('wrapListItemCommand does not schedule decoration rendering when gitignore decorations are disabled', async () => {
@@ -537,8 +537,8 @@ test('wrapListItemCommand discards stale gitignore decoration results', async ()
   firstRead.resolve('*.log')
   await jest.advanceTimersByTimeAsync(150)
 
-  expect(ExplorerStates.get(uid).newState.items).toEqual([secondItem])
-  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toEqual(['/workspace/second.tmp'])
+  expect(ExplorerStates.get(uid).newState.items).toStrictEqual([secondItem])
+  expect(ExplorerStates.get(uid).newState.sourceControlIgnoredUris).toStrictEqual(['/workspace/second.tmp'])
 })
 
 test('clear cancels pending gitignore decoration updates', async () => {
@@ -620,7 +620,7 @@ test('gitignore changes recompute unchanged items and reject a late read from ol
   reads[0].resolve('')
   await jest.advanceTimersByTimeAsync(150)
   const next = ExplorerStates.get(uid).newState
-  expect(next.sourceControlIgnoredUris).toEqual([item.uri])
+  expect(next.sourceControlIgnoredUris).toStrictEqual([item.uri])
   expect(next.items).toBe(items)
   expect(next.editingIndex).toBe(0)
   expect(next.editingValue).toBe('draft.log')

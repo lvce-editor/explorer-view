@@ -42,8 +42,8 @@ test('newDirent sets focus and updates state when no item is focused', async () 
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
-  expect(result).toEqual({
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
+  expect(result).toStrictEqual({
     ...mockState,
     editingIndex: 0,
     editingSessionId: 1,
@@ -92,10 +92,10 @@ test('newDirent handles directory click when focused item is a directory', async
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/test'],
   ])
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...mockState,
     editingIndex: 1,
     editingSessionId: 1,
@@ -150,8 +150,8 @@ test('newDirent updates state when focused item is not a directory', async () =>
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
-  expect(result).toEqual({
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
+  expect(result).toStrictEqual({
     ...mockState,
     editingIndex: 1,
     editingSessionId: 1,
@@ -208,7 +208,7 @@ test('newDirent expands a closed folder when creating a file inside it', async (
   const mockEditingType = 1
 
   const result = await newDirent(mockState, mockEditingType)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/folder'],
   ])
   // The folder should be expanded (type changed to DirectoryExpanded)

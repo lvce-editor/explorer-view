@@ -5,7 +5,7 @@ import * as ValidateOperations from '../src/parts/ValidateOperations/ValidateOpe
 
 test('should return empty array when no operations provided', () => {
   const result = ValidateOperations.validateOperations([])
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return empty array when operations contain only non-copy operations', () => {
@@ -30,7 +30,7 @@ test('should return empty array when operations contain only non-copy operations
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return empty array when copy operations are valid', () => {
@@ -47,7 +47,7 @@ test('should return empty array when copy operations are valid', () => {
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test.each([
@@ -63,7 +63,7 @@ test.each([
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder folder1 into a subfolder of itself'])
 })
 
 test.each([
@@ -80,7 +80,7 @@ test.each([
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return errors for all invalid operations when multiple operations', () => {
@@ -102,7 +102,7 @@ test('should return errors for all invalid operations when multiple operations',
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder3 into a subfolder of itself', 'Cannot copy folder folder4 into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder folder3 into a subfolder of itself', 'Cannot copy folder folder4 into a subfolder of itself'])
 })
 
 test('should handle mixed operation types with invalid copy', () => {
@@ -124,7 +124,7 @@ test('should handle mixed operation types with invalid copy', () => {
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder folder1 into a subfolder of itself'])
 })
 
 test.each([
@@ -141,7 +141,7 @@ test.each([
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder1 into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder folder1 into a subfolder of itself'])
 })
 
 test('should handle single character folder names', () => {
@@ -153,7 +153,7 @@ test('should handle single character folder names', () => {
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder a into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder a into a subfolder of itself'])
 })
 
 test('should handle folder names with special characters', () => {
@@ -165,7 +165,7 @@ test('should handle folder names with special characters', () => {
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder folder-name_123 into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder folder-name_123 into a subfolder of itself'])
 })
 
 test('should handle empty folder names', () => {
@@ -177,5 +177,5 @@ test('should handle empty folder names', () => {
     },
   ]
   const result = ValidateOperations.validateOperations(operations)
-  expect(result).toEqual(['Cannot copy folder test: into a subfolder of itself'])
+  expect(result).toStrictEqual(['Cannot copy folder test: into a subfolder of itself'])
 })
