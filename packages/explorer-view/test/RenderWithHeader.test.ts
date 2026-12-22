@@ -99,7 +99,7 @@ test('renderWithHeader - takes title, actions and commands from the scheduled st
 })
 
 test('renderWithHeader - queues renderer commands and keeps focus context with the renderer worker', async () => {
-  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 31)
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 31)
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
   const uid = 7
   const base = { ...createDefaultState(), root: '/workspace', uid }
@@ -110,12 +110,26 @@ test('renderWithHeader - queues renderer commands and keeps focus context with t
 
   const result = await RenderWithHeader.renderWithHeader(uid)
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.focusSelector', uid, '.ListItems']])
+  expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.focusSelector', uid, '.ListItems']], false)
   expect(result.commands).toStrictEqual([
     ['Viewlet.commitPending', uid, 31],
     ['Viewlet.setFocusContext', uid, WhenExpression.FocusExplorer],
   ])
   expect(result.changed).toBe(true)
+})
+
+test('renderWithHeader - reports a change without commands when the update was applied directly', async () => {
+  const uid = 10
+  const base = { ...createDefaultState(), root: '/workspace', uid }
+  ExplorerStates.set(uid, base, base)
+  await RenderWithHeader.renderWithHeader(uid)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': () => 0 } }))
+  const newState = { ...base, items: [...base.items] }
+  ExplorerStates.set(uid, base, newState, newState)
+
+  const result = await RenderWithHeader.renderWithHeader(uid)
+
+  expect(result).toStrictEqual({ actionsDom: undefined, changed: true, commands: [], title: undefined })
 })
 
 test('renderWithHeader - falls back to Explorer when the title cannot be computed', async () => {

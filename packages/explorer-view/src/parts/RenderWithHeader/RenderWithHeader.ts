@@ -11,7 +11,8 @@ import * as QueueRenderCommands from '../QueueRenderCommands/QueueRenderCommands
 export interface RenderWithHeaderResult {
   // Present only when the title differs from the last one sent for this explorer.
   readonly actionsDom?: readonly VirtualDomNode[] | undefined
-  // False when there are no render commands and the title and actions are unchanged.
+  // False when nothing was rendered and the title and actions are unchanged.
+  // Can be true without commands, because updates of a mounted explorer are applied directly by the renderer process.
   readonly changed: boolean
   readonly commands: readonly any[]
   // Present only when the actions differ from the last ones sent for this explorer.
@@ -44,7 +45,7 @@ export const renderWithHeader = async (uid: number): Promise<RenderWithHeaderRes
   ExplorerStates.setRenderedHeader(uid, { actionsKey, title })
   let queuedCommands: readonly any[]
   try {
-    queuedCommands = await QueueRenderCommands.queueRenderCommands(uid, commands)
+    queuedCommands = await QueueRenderCommands.queueRenderCommands(uid, commands, oldState.initial)
   } catch (error) {
     // The renderer did not receive the header, so the next call must send it again.
     ExplorerStates.clearRenderedHeader(uid)
@@ -52,7 +53,7 @@ export const renderWithHeader = async (uid: number): Promise<RenderWithHeaderRes
   }
   return {
     actionsDom: isActionsChanged ? actionsDom : undefined,
-    changed: queuedCommands.length > 0 || isTitleChanged || isActionsChanged,
+    changed: commands.length > 0 || isTitleChanged || isActionsChanged,
     commands: queuedCommands,
     title: isTitleChanged ? title : undefined,
   }
