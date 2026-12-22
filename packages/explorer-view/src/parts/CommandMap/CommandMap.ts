@@ -82,6 +82,7 @@ import * as RenameDirent from '../RenameDirent/RenameDirent.ts'
 import * as Render2 from '../Render2/Render2.ts'
 import * as RenderActions2 from '../RenderActions2/RenderActions2.ts'
 import * as RenderEventListeners from '../RenderEventListeners/RenderEventListeners.ts'
+import * as RenderWithHeader from '../RenderWithHeader/RenderWithHeader.ts'
 import * as RestoreState from '../RestoreState/RestoreState.ts'
 import * as RevealItem from '../RevealItem/RevealItem.ts'
 import * as SaveState from '../SaveState/SaveState.ts'
@@ -186,6 +187,7 @@ export const commandMap = {
   'Explorer.render2': Render2.render2,
   'Explorer.renderActions2': RenderActions2.renderActions,
   'Explorer.renderEventListeners': RenderEventListeners.renderEventListeners,
+  'Explorer.renderWithHeader': RenderWithHeader.renderWithHeader,
   'Explorer.restoreState': RestoreState.restoreState,
   'Explorer.reveal': WrapCommand.wrapListItemCommand(RevealItem.revealItem),
   'Explorer.revealItem': WrapCommand.wrapListItemCommand(RevealItem.revealItem),
