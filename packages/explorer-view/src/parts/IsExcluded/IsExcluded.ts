@@ -1,26 +1,13 @@
-import { matchesGlob } from '../MatchesGlob/MatchesGlob.ts'
-
-const leadingSlashRegex = /^\//
-const trailingSlashRegex = /\/$/
-
-const getRelativePath = (root: string, path: string): string => {
-  const normalizedRoot = root.replaceAll('\\', '/').replace(trailingSlashRegex, '')
-  const normalizedPath = path.replaceAll('\\', '/')
-  if (normalizedPath === normalizedRoot) {
-    return ''
-  }
-  if (normalizedPath.startsWith(`${normalizedRoot}/`)) {
-    return normalizedPath.slice(normalizedRoot.length + 1)
-  }
-  return normalizedPath.replace(leadingSlashRegex, '')
-}
+import { getCompiledExcluded } from '../GetCompiledExcluded/GetCompiledExcluded.ts'
+import { getRelativePath } from '../GetRelativePath/GetRelativePath.ts'
 
 export const isExcluded = (root: string, path: string, excluded: readonly string[]): boolean => {
-  const relativePath = getRelativePath(root, path)
-  const pathParts = relativePath.split('/')
-  for (let i = 1; i <= pathParts.length; i++) {
-    const candidate = pathParts.slice(0, i).join('/')
-    if (excluded.some((pattern) => matchesGlob(pattern, candidate))) {
+  const matcher = getCompiledExcluded(excluded)
+  const pathParts = getRelativePath(root, path).split('/')
+  let candidate = ''
+  for (let i = 0; i < pathParts.length; i++) {
+    candidate = i === 0 ? pathParts[0] : `${candidate}/${pathParts[i]}`
+    if (matcher.matches(candidate)) {
       return true
     }
   }

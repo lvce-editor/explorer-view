@@ -1,6 +1,6 @@
 import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
 import type { RawDirent } from '../RawDirent/RawDirent.ts'
-import { isExcluded } from '../IsExcluded/IsExcluded.ts'
+import { createChildExcludedCheck } from '../CreateChildExcludedCheck/CreateChildExcludedCheck.ts'
 import { join2 } from '../Path/Path.ts'
 import { restoreDirentType } from '../RestoreDirentType/RestoreDirentType.ts'
 
@@ -15,7 +15,8 @@ export const getProtoMapInternal = (
   if (!(root in pathToDirents)) {
     return []
   }
-  const items = (pathToDirents[root] || []).filter((item) => !isExcluded(workspaceRoot, join2(root, item.name), excluded))
+  const isChildExcluded = createChildExcludedCheck(workspaceRoot, root, excluded)
+  const items = (pathToDirents[root] || []).filter((item) => !isChildExcluded(join2(root, item.name)))
   const protoMap: ExplorerItem[] = []
   for (let i = 0; i < items.length; i++) {
     const item = items[i]
