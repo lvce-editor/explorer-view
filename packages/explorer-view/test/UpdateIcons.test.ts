@@ -33,10 +33,10 @@ test('updateIcons - should update icons for visible items', async () => {
 
   expect(result.icons).toHaveLength(2)
   expect(result.fileIconCache).toBeDefined()
-  expect(result.items).toEqual(items)
+  expect(result.items).toStrictEqual(items)
   expect(result.minLineY).toBe(minLineY)
   expect(result.maxLineY).toBe(maxLineY)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -72,6 +72,6 @@ test('updateIcons - should handle empty visible items', async () => {
 
   expect(result.icons).toHaveLength(0)
   expect(result.fileIconCache).toBeDefined()
-  expect(result.items).toEqual(items)
-  expect(mockRpc.invocations).toEqual([])
+  expect(result.items).toStrictEqual(items)
+  expect(mockRpc.invocations).toStrictEqual([])
 })

@@ -11,7 +11,7 @@ test('confirmDelete - single file', async () => {
   })
   const result = await confirmDelete([{ depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri: '/test/file.txt' }])
   expect(result).toBe(true)
-  expect(mockRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "/test/file.txt"?', undefined]])
+  expect(mockRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "/test/file.txt"?', undefined]])
 })
 
 test('confirmDelete - remote file displays its path without the server authority', async () => {
@@ -24,7 +24,7 @@ test('confirmDelete - remote file displays its path without the server authority
     { depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri: 'remote-server://server-hash/home/test/file.txt' },
   ])
   expect(result).toBe(true)
-  expect(mockRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "/home/test/file.txt"?', undefined]])
+  expect(mockRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "/home/test/file.txt"?', undefined]])
 })
 
 test('confirmDelete - malformed remote uri falls back to the original uri', async () => {
@@ -35,7 +35,7 @@ test('confirmDelete - malformed remote uri falls back to the original uri', asyn
   })
   const uri = 'remote-server://[invalid/home/test/file.txt'
   await confirmDelete([{ depth: 0, name: 'file.txt', selected: false, type: DirentType.File, uri }])
-  expect(mockRpc.invocations).toEqual([['ConfirmPrompt.prompt', `Are you sure you want to delete "${uri}"?`, undefined]])
+  expect(mockRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', `Are you sure you want to delete "${uri}"?`, undefined]])
 })
 
 test('confirmDelete - multiple folders', async () => {
@@ -50,5 +50,5 @@ test('confirmDelete - multiple folders', async () => {
     { depth: 0, name: 'folder-2', selected: true, type: DirentType.Directory, uri: '/test/folder-2' },
   ])
   expect(result).toBe(false)
-  expect(mockRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "folder-1", "folder-2"?', undefined]])
+  expect(mockRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "folder-1", "folder-2"?', undefined]])
 })

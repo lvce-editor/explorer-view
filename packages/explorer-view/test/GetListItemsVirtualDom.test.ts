@@ -37,7 +37,10 @@ test('marks only the first visible row after scrolling without changing item sta
     getListItemsVirtualDom(items, -1, false, []).filter((node) => node.role === 'treeitem')
 
   const rows = getRows([item, nextItem])
-  expect(rows.map((row) => row.className)).toEqual(['TreeItem Indent-34 TreeItemActive ExplorerFirstTreeItem', 'TreeItem Indent-34 TreeItemActive'])
+  expect(rows.map((row) => row.className)).toStrictEqual([
+    'TreeItem Indent-34 TreeItemActive ExplorerFirstTreeItem',
+    'TreeItem Indent-34 TreeItemActive',
+  ])
   expect(getRows([nextItem])[0].className).toBe('TreeItem Indent-34 TreeItemActive ExplorerFirstTreeItem')
   expect(item.className).toBe('TreeItem Indent-34 TreeItemActive')
   expect(nextItem.className).toBe('TreeItem Indent-34 TreeItemActive')

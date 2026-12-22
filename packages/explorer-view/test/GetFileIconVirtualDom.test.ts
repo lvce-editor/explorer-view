@@ -5,7 +5,7 @@ import * as GetFileIconVirtualDom from '../src/parts/GetFileIconVirtualDom/GetFi
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('getFileIconVirtualDom - with icon path', () => {
-  expect(GetFileIconVirtualDom.getFileIconVirtualDom('/icons/file.svg')).toEqual({
+  expect(GetFileIconVirtualDom.getFileIconVirtualDom('/icons/file.svg')).toStrictEqual({
     childCount: 0,
     className: ClassNames.FileIcon,
     role: AriaRoles.None,
@@ -15,7 +15,7 @@ test('getFileIconVirtualDom - with icon path', () => {
 })
 
 test('getFileIconVirtualDom - empty icon path', () => {
-  expect(GetFileIconVirtualDom.getFileIconVirtualDom('')).toEqual({
+  expect(GetFileIconVirtualDom.getFileIconVirtualDom('')).toStrictEqual({
     childCount: 0,
     className: ClassNames.FileIcon,
     role: AriaRoles.None,

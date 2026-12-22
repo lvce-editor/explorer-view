@@ -10,7 +10,7 @@ test('updateTree - empty tree', () => {
     { depth: 0, name: 'file.txt', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/test/file.txt' },
   ]
   const result = updateTree(tree, path, newDirents)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     '/test': newDirents,
   })
 })
@@ -24,7 +24,7 @@ test('updateTree - existing tree', () => {
     { depth: 0, name: 'new.txt', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/test/new.txt' },
   ]
   const result = updateTree(tree, path, newDirents)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     '/test': newDirents,
   })
 })
@@ -38,7 +38,7 @@ test('updateTree - nested path', () => {
     { depth: 0, name: 'nested.txt', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/test/folder/nested.txt' },
   ]
   const result = updateTree(tree, path, newDirents)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     '/test': tree['/test'],
     '/test/folder': newDirents,
   })

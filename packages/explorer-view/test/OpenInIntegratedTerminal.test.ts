@@ -15,7 +15,7 @@ test('opens a terminal in the focused directory', async () => {
   }
 
   await expect(openInIntegratedTerminal(state)).resolves.toBe(state)
-  expect(mockRpc.invocations).toEqual([['Layout.openIntegratedTerminal', 'file:///workspace/folder']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.openIntegratedTerminal', 'file:///workspace/folder']])
 })
 
 test('opens a terminal in the parent of the focused file', async () => {
@@ -30,7 +30,7 @@ test('opens a terminal in the parent of the focused file', async () => {
 
   await openInIntegratedTerminal(state)
 
-  expect(mockRpc.invocations).toEqual([['Layout.openIntegratedTerminal', 'file:///workspace/folder']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.openIntegratedTerminal', 'file:///workspace/folder']])
 })
 
 test('opens a terminal in the workspace root when no item is focused', async () => {
@@ -45,5 +45,5 @@ test('opens a terminal in the workspace root when no item is focused', async () 
 
   await openInIntegratedTerminal(state)
 
-  expect(mockRpc.invocations).toEqual([['Layout.openIntegratedTerminal', 'file:///workspace']])
+  expect(mockRpc.invocations).toStrictEqual([['Layout.openIntegratedTerminal', 'file:///workspace']])
 })

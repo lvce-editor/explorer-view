@@ -14,6 +14,6 @@ test('openContainingFolder', async () => {
     items: [{ depth: 0, name: 'test.txt', selected: false, type: 1, uri: '/test.txt' }],
   }
   const result = await openContainingFolder(mockState)
-  expect(mockRpc.invocations).toEqual(expect.arrayContaining([['OpenNativeFolder.openNativeFolder', '']]))
+  expect(mockRpc.invocations).toStrictEqual(expect.arrayContaining([['OpenNativeFolder.openNativeFolder', '']]))
   expect(result).toBe(mockState)
 })

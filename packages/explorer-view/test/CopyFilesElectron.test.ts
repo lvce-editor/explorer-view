@@ -17,7 +17,7 @@ test('copyFilesElectron', async () => {
   const paths = ['/source/file1.txt', '/source/file2.txt']
 
   await copyFilesElectron(root, fileHandles, paths)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.copy', '/source/file1.txt', '/test/file1.txt'],
     ['FileSystem.copy', '/source/file2.txt', '/test/file2.txt'],
   ])

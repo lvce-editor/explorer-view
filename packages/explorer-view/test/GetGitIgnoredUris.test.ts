@@ -27,8 +27,8 @@ test('getGitIgnoredUris reads root gitignore and matches items', async () => {
     '/',
     true,
   )
-  expect(result).toEqual(['/workspace/debug.log'])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(['/workspace/debug.log'])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getDirectoryVersion', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readFile', '/workspace/.gitignore'],
@@ -64,8 +64,8 @@ test('getGitIgnoredUris reads nested gitignore files and skips missing ones', as
     '/',
     true,
   )
-  expect(result).toEqual(['/workspace/packages/app/file.tmp'])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(['/workspace/packages/app/file.tmp'])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getDirectoryVersion', '/workspace'],
     ['FileSystem.getDirectoryVersion', '/workspace/packages'],
     ['FileSystem.getDirectoryVersion', '/workspace/packages/app'],
@@ -101,8 +101,8 @@ test('getGitIgnoredUris does not read gitignore files from collapsed folders', a
     '/',
     true,
   )
-  expect(result).toEqual(['/workspace/build'])
-  expect(mockRpc.invocations).toEqual([
+  expect(result).toStrictEqual(['/workspace/build'])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getDirectoryVersion', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readFile', '/workspace/.gitignore'],
@@ -121,6 +121,6 @@ test('getGitIgnoredUris returns empty when disabled', async () => {
     '/',
     false,
   )
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

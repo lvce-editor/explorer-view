@@ -21,9 +21,9 @@ test('handleContextMenuAtIndex - clears selection when target is not selected', 
 
   const result = await handleContextMenuAtIndex(state, 2, 100, 200)
 
-  expect(result.items.map((item) => item.selected)).toEqual([false, false, false])
+  expect(result.items.map((item) => item.selected)).toStrictEqual([false, false, false])
   expect(result.focusedIndex).toBe(2)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
 })
 
 test('handleContextMenuAtIndex - keeps selection when target is selected', async () => {
@@ -42,9 +42,9 @@ test('handleContextMenuAtIndex - keeps selection when target is selected', async
 
   const result = await handleContextMenuAtIndex(state, 1, 100, 200)
 
-  expect(result.items.map((item) => item.selected)).toEqual([true, true, false])
+  expect(result.items.map((item) => item.selected)).toStrictEqual([true, true, false])
   expect(result.focusedIndex).toBe(1)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
 })
 
 test('handleContextMenuAtIndex - keeps selection when target is focused', async () => {
@@ -64,7 +64,7 @@ test('handleContextMenuAtIndex - keeps selection when target is focused', async 
 
   const result = await handleContextMenuAtIndex(state, 0, 100, 200)
 
-  expect(result.items.map((item) => item.selected)).toEqual([false, true, false])
+  expect(result.items.map((item) => item.selected)).toStrictEqual([false, true, false])
   expect(result.focusedIndex).toBe(0)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
 })

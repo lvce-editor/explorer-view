@@ -40,7 +40,7 @@ test.each([
   const editedState: EditableState = JSON.parse(stateJson)
   const [removed] = editedState.visibleExplorerItems.splice(index, 1)
   await setComponentState(uid, editedState)
-  expect(ExplorerStates.get(uid).scheduledState.visibleExplorerItems).toEqual(editedState.visibleExplorerItems)
+  expect(ExplorerStates.get(uid).scheduledState.visibleExplorerItems).toStrictEqual(editedState.visibleExplorerItems)
   const commands = await render2(uid, [])
   const domCommand = commands.find((command) => command[0] === ViewletCommand.SetDom2)
   expect(domCommand).toBeDefined()
@@ -58,11 +58,11 @@ test('setComponentState preserves clearing and restoring visible items from JSON
   const editedState: EditableState = JSON.parse(stateJson)
   editedState.visibleExplorerItems = []
   await setComponentState(uid, editedState)
-  expect(ExplorerStates.get(uid).scheduledState.visibleExplorerItems).toEqual([])
+  expect(ExplorerStates.get(uid).scheduledState.visibleExplorerItems).toStrictEqual([])
   await render2(uid, [])
   await setComponentState(uid, JSON.parse(stateJson))
-  const { visibleExplorerItems } = state
-  expect(ExplorerStates.get(uid).scheduledState.visibleExplorerItems).toEqual(visibleExplorerItems)
+  const { visibleExplorerItems } = JSON.parse(stateJson)
+  expect(ExplorerStates.get(uid).scheduledState.visibleExplorerItems).toStrictEqual(visibleExplorerItems)
   const commands = await render2(uid, [])
   expect(commands[0][0]).toBe(ViewletCommand.SetDom2)
 })

@@ -36,7 +36,7 @@ test('removeDirent - removes focused item', async () => {
   const result = await removeDirent(state)
   expect(result.items).toHaveLength(0)
   expect(result.focusedIndex).toBe(-1)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.remove', '/file1.txt'],
     ['FileSystem.readDirWithFileTypes', '/'],
   ])
@@ -75,8 +75,8 @@ test('removeDirent - confirmation displays remote path and removes original uri'
   }
 
   await removeDirent(state)
-  expect(dialogRpc.invocations).toEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "/home/test/file1.txt"?', undefined]])
-  expect(rendererRpc.invocations).toEqual([
+  expect(dialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'Are you sure you want to delete "/home/test/file1.txt"?', undefined]])
+  expect(rendererRpc.invocations).toStrictEqual([
     ['FileSystem.remove', uri],
     ['FileSystem.getDirectoryVersion', '/'],
     ['FileSystem.readDirWithFileTypes', '/'],
@@ -100,7 +100,7 @@ test('removeDirent - cancelling confirmation does not remove the original uri', 
   const result = await removeDirent(state)
   expect(result).toBe(state)
   expect(dialogRpc.invocations).toHaveLength(1)
-  expect(rendererRpc.invocations).toEqual([])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('removeDirent - removes multiple selected items', async () => {
@@ -135,7 +135,7 @@ test('removeDirent - removes multiple selected items', async () => {
   const result = await removeDirent(state)
   expect(result.items).toHaveLength(0)
   expect(result.focusedIndex).toBe(-1)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.remove', '/file1.txt'],
     ['FileSystem.remove', '/file2.txt'],
     ['FileSystem.readDirWithFileTypes', '/'],
@@ -175,7 +175,7 @@ test('removeDirent - removes focused item and selected items', async () => {
   const result = await removeDirent(state)
   expect(result.items).toHaveLength(0)
   expect(result.focusedIndex).toBe(-1)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.remove', '/file1.txt'],
     ['FileSystem.remove', '/file2.txt'],
     ['FileSystem.remove', '/file3.txt'],
@@ -216,7 +216,7 @@ test('remove file', async () => {
   expect(result.items).toHaveLength(1)
   expect(result.items[0].name).toBe('folder1')
   expect(result.focusedIndex).toBe(0)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.remove', '/file1.txt'],
     ['FileSystem.readDirWithFileTypes', '/'],
   ])

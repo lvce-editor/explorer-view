@@ -12,7 +12,7 @@ test('empty array when input source is user', () => {
     inputSource: InputSource.User,
   }
   const result = renderFocus(oldState, newState)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('focus input when focus is input', () => {
@@ -22,7 +22,7 @@ test('focus input when focus is input', () => {
     focus: FocusId.Input,
   }
   const result = renderFocus(oldState, newState)
-  expect(result).toEqual(['Viewlet.focusElementByName', newState.uid, InputName.ExplorerInput])
+  expect(result).toStrictEqual(['Viewlet.focusElementByName', newState.uid, InputName.ExplorerInput])
 })
 
 test('focus list when focus is list', () => {
@@ -32,7 +32,7 @@ test('focus list when focus is list', () => {
     focus: FocusId.List,
   }
   const result = renderFocus(oldState, newState)
-  expect(result).toEqual(['Viewlet.focusSelector', newState.uid, '.ListItems'])
+  expect(result).toStrictEqual(['Viewlet.focusSelector', newState.uid, '.ListItems'])
 })
 
 test('do not focus list when explorer is not focused', () => {
@@ -43,12 +43,12 @@ test('do not focus list when explorer is not focused', () => {
     focused: false,
   }
   const result = renderFocus(oldState, newState)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('empty array when no focus state', () => {
   const oldState = createDefaultState()
   const newState = createDefaultState()
   const result = renderFocus(oldState, newState)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

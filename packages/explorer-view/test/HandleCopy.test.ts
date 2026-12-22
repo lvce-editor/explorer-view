@@ -18,8 +18,8 @@ test('handleCopy - with focused dirent', async () => {
   }
   const result = await handleCopy(state)
 
-  expect(mockRpc.invocations).toEqual(expect.arrayContaining([['ClipBoard.writeNativeFiles', 'copy', ['/test.txt']]]))
-  expect(result).toEqual({
+  expect(mockRpc.invocations).toStrictEqual(expect.arrayContaining([['ClipBoard.writeNativeFiles', 'copy', ['/test.txt']]]))
+  expect(result).toStrictEqual({
     ...state,
     cutItems: [],
     pasteShouldMove: false,
@@ -42,7 +42,7 @@ test('handleCopy - with multiple selected dirents', async () => {
 
   await handleCopy(state)
 
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeNativeFiles', 'copy', ['/first file ü.txt', '/second.txt']]])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeNativeFiles', 'copy', ['/first file ü.txt', '/second.txt']]])
 })
 
 test('handleCopy - without focused dirent', async () => {
@@ -56,7 +56,7 @@ test('handleCopy - without focused dirent', async () => {
     items: [],
   }
   const result = await handleCopy(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
   expect(result).toBe(state)
   expect(spy).toHaveBeenCalledTimes(1)
   expect(spy).toHaveBeenCalledWith('[ViewletExplorer/handleCopy] no dirent selected')

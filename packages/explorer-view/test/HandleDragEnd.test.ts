@@ -10,7 +10,7 @@ test('resets drag and pointer state', () => {
     pointerDownIndex: 2,
   }
 
-  expect(handleDragEnd(state)).toEqual({
+  expect(handleDragEnd(state)).toStrictEqual({
     ...state,
     dropTargets: [],
     isPointerDown: false,

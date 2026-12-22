@@ -47,11 +47,11 @@ test('acceptCreateFile', async () => {
   const newState = await acceptCreateFile(state)
   expect(newState.editingIndex).toBe(-1)
   expect(newState.editingType).toBe(0)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.writeFile', 'test/test.txt', ''],
     ['Layout.handleWorkspaceRefresh'],
     ['Main.openUri', { focus: true, uri: 'test/test.txt' }],
   ])
   await focusRequested.promise
-  expect(mockRpc.invocations.at(-1)).toEqual(['Main.focus'])
+  expect(mockRpc.invocations.at(-1)).toStrictEqual(['Main.focus'])
 })

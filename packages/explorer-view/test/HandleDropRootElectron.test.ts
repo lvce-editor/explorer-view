@@ -40,9 +40,9 @@ test('handleDropRootElectron opens dropped folder as workspace when workspace is
   const result = await handleDrop(state, fileHandles, ['/home/simon/dotfiles'])
 
   expect(result.root).toBe('file:///home/simon/dotfiles')
-  expect(result.dropTargets).toEqual([])
+  expect(result.dropTargets).toStrictEqual([])
   expect(result.items).toHaveLength(1)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['Workspace.setPath', '/home/simon/dotfiles'],
     ['Preferences.get', 'explorer.useChevrons'],
     ['Preferences.get', 'explorer.confirmDelete'],
@@ -55,7 +55,7 @@ test('handleDropRootElectron opens dropped folder as workspace when workspace is
     ['FileSystem.isReadonly', 'file:///home/simon/dotfiles'],
     ['FileSystem.readDirWithFileTypes', 'file:///home/simon/dotfiles'],
   ])
-  expect(mockSourceControlRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockSourceControlRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('handleDropRootElectron ignores dropped file when workspace is empty', async () => {
@@ -70,7 +70,7 @@ test('handleDropRootElectron ignores dropped file when workspace is empty', asyn
   const result = await handleDrop(state, fileHandles, ['/home/simon/dropped-file.txt'])
 
   expect(result.root).toBe('')
-  expect(result.dropTargets).toEqual([])
-  expect(result.items).toEqual([])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(result.dropTargets).toStrictEqual([])
+  expect(result.items).toStrictEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })

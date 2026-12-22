@@ -28,7 +28,7 @@ test('handleWheel calls SetDeltaY with correct delta', async () => {
   }
   const result = await handleWheel(state, 0, 5)
   expect(result.deltaY).toBe(15)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleWheel with negative delta', async () => {
@@ -55,5 +55,5 @@ test('handleWheel with negative delta', async () => {
   }
   const result = await handleWheel(state, 0, -3)
   expect(result.deltaY).toBe(7)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

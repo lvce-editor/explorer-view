@@ -46,10 +46,10 @@ test('identical workspace URIs load independent directory contents and decoratio
   const preview = await loadContent({ ...createDefaultState(), applicationId: 'preview', uid: 2 }, undefined)
   gate.resolve()
   const loadedSource = await source
-  expect(loadedSource.items.map((item) => item.name)).toEqual(['source.ts'])
-  expect(preview.items.map((item) => item.name)).toEqual(['preview.ts'])
-  expect(loadedSource.decorations).toEqual([{ decoration: 'source', uri: 'memfs:///workspace/source.ts' }])
-  expect(preview.decorations).toEqual([{ decoration: 'preview', uri: 'memfs:///workspace/preview.ts' }])
+  expect(loadedSource.items.map((item) => item.name)).toStrictEqual(['source.ts'])
+  expect(preview.items.map((item) => item.name)).toStrictEqual(['preview.ts'])
+  expect(loadedSource.decorations).toStrictEqual([{ decoration: 'source', uri: 'memfs:///workspace/source.ts' }])
+  expect(preview.decorations).toStrictEqual([{ decoration: 'preview', uri: 'memfs:///workspace/preview.ts' }])
   expect(rpc.invocations.some(([method]) => method === 'FileSystem.readDirWithFileTypes')).toBe(false)
 })
 
@@ -84,7 +84,7 @@ test('file operations preserve the application through every mutation in a batch
       'source',
     ),
   ).toBe('')
-  expect(rpc.invocations.map((call: readonly unknown[]) => call.slice(0, 3))).toEqual([
+  expect(rpc.invocations.map((call: readonly unknown[]) => call.slice(0, 3))).toStrictEqual([
     ['Application.execute', 'source', 'FileSystem.mkdir'],
     ['Application.execute', 'source', 'FileSystem.writeFile'],
     ['Application.execute', 'source', 'FileSystem.copy'],
@@ -99,7 +99,7 @@ test('type-ahead timeouts are independent for both explorer components', async (
   handleKeyDown({ ...createDefaultState(), applicationId: 'source', focusWordTimeout: 100, uid: 1 }, false, 'a')
   handleKeyDown({ ...createDefaultState(), applicationId: 'preview', focusWordTimeout: 200, uid: 2 }, false, 'b')
   await jest.advanceTimersByTimeAsync(100)
-  expect(rpc.invocations).toEqual([['Application.executeForView', 1, 'Explorer.cancelTypeAhead']])
+  expect(rpc.invocations).toStrictEqual([['Application.executeForView', 1, 'Explorer.cancelTypeAhead']])
   await jest.advanceTimersByTimeAsync(100)
   expect(rpc.invocations).toContainEqual(['Application.executeForView', 2, 'Explorer.cancelTypeAhead'])
 })

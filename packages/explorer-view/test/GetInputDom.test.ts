@@ -7,7 +7,7 @@ import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomE
 
 test('getInputDom - without error', () => {
   const result = getInputDom(true, false, 7)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       ariaLabel: 'Type file name. Press Enter to confirm or Escape to cancel.',
       autocapitalize: 'off',
@@ -29,7 +29,7 @@ test('getInputDom - without error', () => {
 
 test('getInputDom - with error', () => {
   const result = getInputDom(true, true, 8)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       ariaLabel: 'Type file name. Press Enter to confirm or Escape to cancel.',
       autocapitalize: 'off',

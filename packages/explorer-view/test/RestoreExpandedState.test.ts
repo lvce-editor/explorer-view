@@ -32,7 +32,7 @@ test.each([false, true])('restoreExpandedState loads a large directory (nested: 
 
   expect(items).toHaveLength(fileCount + (nested ? 2 : 0))
   const firstFileIndex = nested ? 1 : 0
-  expect(items[firstFileIndex]).toEqual({
+  expect(items[firstFileIndex]).toStrictEqual({
     depth: nested ? 2 : 1,
     name: 'file-000000.txt',
     posInSet: 1,
@@ -40,7 +40,7 @@ test.each([false, true])('restoreExpandedState loads a large directory (nested: 
     type: File,
     uri: `${directory}/file-000000.txt`,
   })
-  expect(items[firstFileIndex + fileCount - 1]).toEqual({
+  expect(items[firstFileIndex + fileCount - 1]).toStrictEqual({
     depth: nested ? 2 : 1,
     name: 'file-199999.txt',
     posInSet: fileCount,
@@ -49,7 +49,7 @@ test.each([false, true])('restoreExpandedState loads a large directory (nested: 
     uri: `${directory}/file-199999.txt`,
   })
   const rootSiblings = nested ? [items[0], items.at(-1)] : []
-  expect(rootSiblings).toEqual(
+  expect(rootSiblings).toStrictEqual(
     nested
       ? [
           { depth: 1, name: 'folder', posInSet: 1, setSize: 2, type: DirectoryExpanded, uri: directory },
@@ -57,7 +57,7 @@ test.each([false, true])('restoreExpandedState loads a large directory (nested: 
         ]
       : [],
   )
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', root],
     ...(nested ? [['FileSystem.readDirWithFileTypes', directory]] : []),
   ])

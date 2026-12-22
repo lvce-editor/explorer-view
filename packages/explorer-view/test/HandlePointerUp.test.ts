@@ -9,7 +9,7 @@ test('resets pointer drag state', () => {
     pointerDownIndex: 3,
   }
 
-  expect(handlePointerUp(state)).toEqual({
+  expect(handlePointerUp(state)).toStrictEqual({
     ...state,
     isPointerDown: false,
     pointerDownIndex: -1,

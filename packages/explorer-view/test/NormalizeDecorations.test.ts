@@ -4,22 +4,22 @@ import { normalizeDecorations } from '../src/parts/NormalizeDecorations/Normaliz
 
 test('normalizeDecorations - returns empty array when input is null', () => {
   const result = normalizeDecorations(null as any)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('normalizeDecorations - returns empty array when input is undefined', () => {
   const result = normalizeDecorations(undefined as any)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('normalizeDecorations - returns empty array when input is not an array', () => {
   const result = normalizeDecorations('not an array' as any)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('normalizeDecorations - returns empty array when input is an empty array', () => {
   const result = normalizeDecorations([])
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('normalizeDecorations - filters out invalid decorations (null)', () => {
@@ -29,7 +29,7 @@ test('normalizeDecorations - filters out invalid decorations (null)', () => {
     { decoration: 'added', uri: 'file:///test2.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'added', uri: 'file:///test2.txt' },
   ])
@@ -42,7 +42,7 @@ test('normalizeDecorations - filters out invalid decorations (undefined)', () =>
     { decoration: 'added', uri: 'file:///test2.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'added', uri: 'file:///test2.txt' },
   ])
@@ -55,7 +55,7 @@ test('normalizeDecorations - filters out decorations with missing decoration pro
     { decoration: 'added', uri: 'file:///test3.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'added', uri: 'file:///test3.txt' },
   ])
@@ -68,7 +68,7 @@ test('normalizeDecorations - filters out decorations with missing uri property',
     { decoration: 'deleted', uri: 'file:///test3.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'deleted', uri: 'file:///test3.txt' },
   ])
@@ -81,7 +81,7 @@ test('normalizeDecorations - filters out decorations with non-string decoration 
     { decoration: 'added', uri: 'file:///test3.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'added', uri: 'file:///test3.txt' },
   ])
@@ -94,7 +94,7 @@ test('normalizeDecorations - filters out decorations with non-string uri propert
     { decoration: 'deleted', uri: 'file:///test3.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'deleted', uri: 'file:///test3.txt' },
   ])
@@ -107,7 +107,7 @@ test('normalizeDecorations - returns all valid decorations', () => {
     { decoration: 'deleted', uri: 'file:///test3.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'added', uri: 'file:///test2.txt' },
     { decoration: 'deleted', uri: 'file:///test3.txt' },
@@ -117,7 +117,7 @@ test('normalizeDecorations - returns all valid decorations', () => {
 test('normalizeDecorations - converts filesystem paths to file URIs', () => {
   const decorations: FileDecoration[] = [{ decoration: 'ignore', uri: '/workspace/node_modules' }]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([{ decoration: 'ignore', uri: 'file:///workspace/node_modules' }])
+  expect(result).toStrictEqual([{ decoration: 'ignore', uri: 'file:///workspace/node_modules' }])
 })
 
 test('normalizeDecorations - preserves qualified and non-file URIs', () => {
@@ -126,7 +126,7 @@ test('normalizeDecorations - preserves qualified and non-file URIs', () => {
     { decoration: 'modified', uri: 'memfs:///workspace/file.txt' },
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual(decorations)
+  expect(result).toStrictEqual(decorations)
 })
 
 test('normalizeDecorations - handles mixed valid and invalid decorations', () => {
@@ -140,7 +140,7 @@ test('normalizeDecorations - handles mixed valid and invalid decorations', () =>
     { uri: 'file:///test4.txt' } as any,
   ]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { decoration: 'modified', uri: 'file:///test.txt' },
     { decoration: 'added', uri: 'file:///test2.txt' },
     { decoration: 'renamed', uri: 'file:///test3.txt' },
@@ -150,5 +150,5 @@ test('normalizeDecorations - handles mixed valid and invalid decorations', () =>
 test('normalizeDecorations - returns empty array when all decorations are invalid', () => {
   const decorations: FileDecoration[] = [null as any, undefined as any, { decoration: 'added' } as any, { uri: 'file:///test.txt' } as any]
   const result = normalizeDecorations(decorations)
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

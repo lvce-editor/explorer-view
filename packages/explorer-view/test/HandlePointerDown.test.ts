@@ -12,8 +12,9 @@ import * as MouseEventType from '../src/parts/MouseEventType/MouseEventType.ts'
 test('left click outside items', () => {
   const state = createDefaultState()
   const result = handlePointerDown(state, MouseEventType.LeftClick, 100, 100)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
+    directoryPreload: undefined,
     focus: FocusId.List,
     focused: true,
     focusedIndex: -1,
@@ -23,7 +24,7 @@ test('left click outside items', () => {
 test.skip('right click outside items', () => {
   const state = createDefaultState()
   const result = handlePointerDown(state, 2, 100, 100)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     focusedIndex: -1,
   })
@@ -35,8 +36,9 @@ test('left click on item', () => {
     items: [{ depth: 0, name: 'test.txt', selected: false, type: DirentType.File, uri: '/test.txt' }],
   }
   const result = handlePointerDown(state, MouseEventType.LeftClick, 0, 0)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
+    directoryPreload: undefined,
     isPointerDown: true,
     pointerDownIndex: 0,
   })
@@ -78,7 +80,7 @@ test('preloads a collapsed folder on pointer down and reuses the pending listing
   resolveListing([{ isDirectory: false, isSymbolicLink: false, name: 'child.txt', uri: '/test/child.txt' }])
   const expandedState = await expansion
 
-  expect(expandedState.items.map((item) => item.uri)).toEqual(['/test', '/test/child.txt'])
+  expect(expandedState.items.map((item) => item.uri)).toStrictEqual(['/test', '/test/child.txt'])
   expect(readCount).toBe(1)
   expect(expandedState.directoryPreload).toBeUndefined()
 })
@@ -103,7 +105,7 @@ test('falls back to a normal listing when a preloaded request rejects', async ()
   const pointerDownState = handlePointerDown(state, MouseEventType.LeftClick, 0, 0)
   const expandedState = await handleClickDirectory(handlePointerUp(pointerDownState), dirent, 0, true)
 
-  expect(expandedState.items.map((item) => item.uri)).toEqual(['/test', '/test/child.txt'])
+  expect(expandedState.items.map((item) => item.uri)).toStrictEqual(['/test', '/test/child.txt'])
   expect(readCount).toBe(2)
   expect(expandedState.directoryPreload).toBeUndefined()
 })
@@ -130,8 +132,8 @@ test('reuses a preloaded parent while restoring expanded descendants', async () 
   const pointerDownState = handlePointerDown(state, MouseEventType.LeftClick, 0, 0)
   const expandedState = await handleClickDirectory(handlePointerUp(pointerDownState), dirent, 0, true)
 
-  expect(expandedState.items.map((item) => item.uri)).toEqual(['/test', '/test/nested', '/test/nested/child.txt'])
-  expect(mockRpc.invocations).toEqual([
+  expect(expandedState.items.map((item) => item.uri)).toStrictEqual(['/test', '/test/nested', '/test/nested/child.txt'])
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getDirectoryVersion', '/test'],
     ['FileSystem.readDirWithFileTypes', '/test'],
     ['FileSystem.getDirectoryVersion', '/test/nested'],

@@ -28,7 +28,7 @@ test('saveState - returns correct saved state', () => {
 
   const result = saveState(newState)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     deltaY: 0,
     expandedPaths: ['/test'],
     maxLineY: 100,
@@ -52,7 +52,7 @@ test('saveState - handles empty items', () => {
 
   const result = saveState(newState)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     deltaY: 0,
     expandedPaths: [],
     maxLineY: 0,

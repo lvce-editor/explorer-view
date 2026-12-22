@@ -15,7 +15,7 @@ test('syncExpandedPaths adds expanded visible folders and removes explicitly col
 
   const result = syncExpandedPaths(state)
 
-  expect(result.expandedPaths).toEqual(['/workspace/hidden', '/workspace/expanded'])
+  expect(result.expandedPaths).toStrictEqual(['/workspace/hidden', '/workspace/expanded'])
 })
 
 test('syncExpandedPaths preserves hidden descendant expansion', () => {
@@ -27,7 +27,7 @@ test('syncExpandedPaths preserves hidden descendant expansion', () => {
 
   const result = syncExpandedPaths(state)
 
-  expect(result.expandedPaths).toEqual(['/workspace/parent/child'])
+  expect(result.expandedPaths).toStrictEqual(['/workspace/parent/child'])
 })
 
 test('syncExpandedPaths does nothing when preservation is disabled', () => {

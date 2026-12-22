@@ -37,7 +37,7 @@ test.skip('handleArrowRight - directory', async () => {
   }
   const result = await handleArrowRight(state)
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleArrowRight - symlink file', async () => {
@@ -63,7 +63,7 @@ test.skip('handleArrowRight - symlink folder', async () => {
   }
   const result = await handleArrowRight(state)
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('handleArrowRight - directory expanded', async () => {
@@ -79,7 +79,7 @@ test.skip('handleArrowRight - directory expanded', async () => {
   }
   const result = await handleArrowRight(state)
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('handleArrowRight - symlink', async () => {
@@ -98,7 +98,7 @@ test.skip('handleArrowRight - symlink', async () => {
   }
   const result = await handleArrowRight(state)
   expect(result).not.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleArrowRight - invalid type', async () => {

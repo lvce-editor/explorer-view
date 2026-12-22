@@ -22,7 +22,7 @@ test('pasteShouldMove should be true after cut operation', async () => {
   const result = await handleCut(state)
 
   expect(result.pasteShouldMove).toBe(true)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['ClipBoard.writeNativeFiles', 'cut', ['/test.txt']],
     ['Focus.setFocus', 13],
   ])
@@ -42,7 +42,7 @@ test('pasteShouldMove should be false after copy operation', async () => {
   const result = await handleCopy(state)
 
   expect(result.pasteShouldMove).toBe(false)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeNativeFiles', 'copy', ['/test.txt']]])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeNativeFiles', 'copy', ['/test.txt']]])
 })
 
 test('pasteShouldMove should be reset to false after paste operation', async () => {

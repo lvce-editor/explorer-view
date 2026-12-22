@@ -21,7 +21,7 @@ test('copyPath - writes absolute path of focused dirent to clipboard', async () 
   const result = await copyPath(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', '/test/file.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', '/test/file.txt']])
 })
 
 test('copyPath - writes absolute path of focused dirent when scrolled', async () => {
@@ -45,7 +45,7 @@ test('copyPath - writes absolute path of focused dirent when scrolled', async ()
   const result = await copyPath(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', '/test/focused.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', '/test/focused.txt']])
 })
 
 test('copyPath - writes workspace path when no focused dirent', async () => {
@@ -65,7 +65,7 @@ test('copyPath - writes workspace path when no focused dirent', async () => {
   const result = await copyPath(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'memfs:///workspace']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'memfs:///workspace']])
 })
 
 test('copyPath - writes workspace path when focused index is out of bounds', async () => {
@@ -85,5 +85,5 @@ test('copyPath - writes workspace path when focused index is out of bounds', asy
   const result = await copyPath(state)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'memfs:///workspace']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'memfs:///workspace']])
 })

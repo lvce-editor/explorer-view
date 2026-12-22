@@ -12,6 +12,6 @@ test('handleEscape - clears cutItems and focus', async () => {
 
   const result = await handleEscape(initialState)
 
-  expect(result.cutItems).toEqual([])
+  expect(result.cutItems).toStrictEqual([])
   expect(result.focusedIndex).toBe(-1)
 })

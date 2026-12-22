@@ -14,7 +14,7 @@ test('handleDragLeave clears drop targets', () => {
     dropTargets: [1],
   }
   const result = handleDragLeave(state)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     dropTargets: [],
   })

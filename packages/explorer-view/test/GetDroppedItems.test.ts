@@ -13,8 +13,8 @@ test('normalizes worker files for browser explorer handling', async () => {
     },
   })
 
-  expect(await getClipboardItems([1, 2], false)).toEqual({ fileHandles: [handle], paths: [''], uris: [] })
-  expect(rendererRpc.invocations).toEqual([['FileHandles.get', [1, 2]]])
+  expect(await getClipboardItems([1, 2], false)).toStrictEqual({ fileHandles: [handle], paths: [''], uris: [] })
+  expect(rendererRpc.invocations).toStrictEqual([['FileHandles.get', [1, 2]]])
 })
 
 test('keeps path-only electron files', async () => {
@@ -24,7 +24,7 @@ test('keeps path-only electron files', async () => {
     },
   })
 
-  expect(await getClipboardItems([1], true)).toEqual({
+  expect(await getClipboardItems([1], true)).toStrictEqual({
     fileHandles: [{ kind: 'file', name: 'legacy.txt' }],
     paths: ['/tmp/legacy.txt'],
     uris: [],
@@ -43,10 +43,10 @@ test('resolves opt-in drop data by drop id', async () => {
     },
   })
 
-  await expect(getDroppedItemsByDropId(17, false)).resolves.toEqual({
+  await expect(getDroppedItemsByDropId(17, false)).resolves.toStrictEqual({
     fileHandles: [handle],
     paths: [''],
     uris: ['html:///notes.txt'],
   })
-  expect(dragRpc.invocations).toEqual([['DragAndDrop.getDroppedItemsByDropId', 17, false]])
+  expect(dragRpc.invocations).toStrictEqual([['DragAndDrop.getDroppedItemsByDropId', 17, false]])
 })

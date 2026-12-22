@@ -50,7 +50,14 @@ test('sorts files alphabetically ignoring case', () => {
   const names = ['README.md', 'package.json', 'LICENSE', 'eslint.config.js', 'package-lock.json', '.gitignore']
   const items = names.map((name) => createItem(name, DirentType.File))
   const sorted = sortExplorerItems(items)
-  expect(sorted.map((item) => item.name)).toEqual(['.gitignore', 'eslint.config.js', 'LICENSE', 'package-lock.json', 'package.json', 'README.md'])
+  expect(sorted.map((item) => item.name)).toStrictEqual([
+    '.gitignore',
+    'eslint.config.js',
+    'LICENSE',
+    'package-lock.json',
+    'package.json',
+    'README.md',
+  ])
 })
 
 test('sorts folders ignoring case and keeps them before files', () => {
@@ -62,20 +69,20 @@ test('sorts folders ignoring case and keeps them before files', () => {
     createItem('extensions', DirentType.SymLinkFolder),
   ]
   const sorted = sortExplorerItems(items)
-  expect(sorted.map((item) => item.name)).toEqual(['Build', 'extensions', 'packages', 'Zebra', 'a.txt'])
+  expect(sorted.map((item) => item.name)).toStrictEqual(['Build', 'extensions', 'packages', 'Zebra', 'a.txt'])
 })
 
 test('sorts numeric and special-character names ignoring case', () => {
   const names = ['File10.txt', 'file2.txt', 'File1.txt', 'b_config.txt', 'A_config.txt']
   const sorted = sortExplorerItems(names.map((name) => createItem(name, DirentType.File)))
-  expect(sorted.map((item) => item.name)).toEqual(['A_config.txt', 'b_config.txt', 'File1.txt', 'file2.txt', 'File10.txt'])
+  expect(sorted.map((item) => item.name)).toStrictEqual(['A_config.txt', 'b_config.txt', 'File1.txt', 'file2.txt', 'File10.txt'])
 })
 
 test('keeps case-only ties deterministic', () => {
   const names = ['a.txt', 'A.txt']
   const items = names.map((name) => createItem(name, DirentType.File))
-  expect(sortExplorerItems(items).map((item) => item.name)).toEqual(['A.txt', 'a.txt'])
-  expect(sortExplorerItems(items.toReversed()).map((item) => item.name)).toEqual(['A.txt', 'a.txt'])
+  expect(sortExplorerItems(items).map((item) => item.name)).toStrictEqual(['A.txt', 'a.txt'])
+  expect(sortExplorerItems(items.toReversed()).map((item) => item.name)).toStrictEqual(['A.txt', 'a.txt'])
 })
 
 test('sorts names with leading numbers and text consistently', () => {

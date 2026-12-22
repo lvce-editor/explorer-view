@@ -31,7 +31,7 @@ test('handleClickSymLink - file symlink', async () => {
   })
 
   await handleClickSymLink(state, dirent, index)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getRealPath', '/test/symlink'],
     ['FileSystem.stat', '/test/real-file'],
     [
@@ -70,7 +70,7 @@ test('handleClickSymLink - unsupported type', async () => {
   })
 
   await expect(handleClickSymLink(state, dirent, index)).rejects.toThrow('unsupported file type')
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.getRealPath', '/test/symlink'],
     ['FileSystem.stat', '/test/real-file'],
   ])

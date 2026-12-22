@@ -12,7 +12,7 @@ test('getActionButtonVirtualDom', () => {
     name: 'NewFile',
     type: ActionType.Button,
   }
-  expect(GetActionButtonVirtualDom.getActionButtonVirtualDom(action)).toEqual([
+  expect(GetActionButtonVirtualDom.getActionButtonVirtualDom(action)).toStrictEqual([
     {
       childCount: 1,
       className: 'IconButton',

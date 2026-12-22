@@ -24,7 +24,7 @@ test.skip('getNewChildDirentsForNewDirent - empty directory', async () => {
 
   const result = await getNewChildDirentsForNewDirent(items, 2, '/root/folder', DirentType.File)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 2,
       name: '',
@@ -35,7 +35,7 @@ test.skip('getNewChildDirentsForNewDirent - empty directory', async () => {
       uri: '',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('getNewChildDirentsForNewDirent - directory with existing children', async () => {
@@ -77,7 +77,7 @@ test.skip('getNewChildDirentsForNewDirent - directory with existing children', a
 
   const result = await getNewChildDirentsForNewDirent(items, 2, '/root/folder', DirentType.File)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 2,
       name: 'file1.txt',
@@ -106,7 +106,7 @@ test.skip('getNewChildDirentsForNewDirent - directory with existing children', a
       uri: '',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('getNewChildDirentsForNewDirent - directory with no children', async () => {
@@ -130,7 +130,7 @@ test.skip('getNewChildDirentsForNewDirent - directory with no children', async (
 
   const result = await getNewChildDirentsForNewDirent(items, 2, '/root/folder', DirentType.DirectoryExpanded)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 2,
       name: '',
@@ -141,7 +141,7 @@ test.skip('getNewChildDirentsForNewDirent - directory with no children', async (
       uri: '',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('getNewChildDirentsForNewDirent - different dirent types', async () => {
@@ -183,7 +183,7 @@ test.skip('getNewChildDirentsForNewDirent - different dirent types', async () =>
 
   const result = await getNewChildDirentsForNewDirent(items, 2, '/root/folder', DirentType.SymLinkFolder)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       depth: 2,
       name: 'file1.txt',
@@ -212,7 +212,7 @@ test.skip('getNewChildDirentsForNewDirent - different dirent types', async () =>
       uri: '',
     },
   ])
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test.skip('getNewChildDirentsForNewDirent - error case', async () => {
@@ -235,5 +235,5 @@ test.skip('getNewChildDirentsForNewDirent - error case', async () => {
   ]
 
   await expect(getNewChildDirentsForNewDirent(items, 2, '/root/folder', DirentType.File)).rejects.toThrow('Failed to read directory')
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

@@ -19,7 +19,7 @@ test('cancelEdit', async () => {
   }
 
   const result = await cancelEdit(state)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
@@ -29,7 +29,7 @@ test('cancelEdit', async () => {
     focusedIndex: -1,
     inputSource: InputSource.Script,
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('cancelEdit - removes editing items', async () => {
@@ -78,7 +78,7 @@ test('cancelEdit - removes editing items', async () => {
   const result = await cancelEdit(state)
   expect(result.items).toHaveLength(1)
   expect(result.items[0].type).toBe(DirentType.File)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
@@ -88,7 +88,7 @@ test('cancelEdit - removes editing items', async () => {
     focusedIndex: 0,
     items: [items[0]],
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('cancelEdit - rename file', async () => {
@@ -114,7 +114,7 @@ test('cancelEdit - rename file', async () => {
   }
 
   const result = await cancelEdit(state)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
@@ -132,7 +132,7 @@ test('cancelEdit - rename file', async () => {
       },
     ],
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('cancelEdit - rename folder', async () => {
@@ -158,7 +158,7 @@ test('cancelEdit - rename folder', async () => {
   }
 
   const result = await cancelEdit(state)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
@@ -176,7 +176,7 @@ test('cancelEdit - rename folder', async () => {
       },
     ],
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('cancelEdit - create file', async () => {
@@ -212,7 +212,7 @@ test('cancelEdit - create file', async () => {
   const result = await cancelEdit(state)
   expect(result.items).toHaveLength(1)
   expect(result.items[0].type).toBe(DirentType.File)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
@@ -222,5 +222,5 @@ test('cancelEdit - create file', async () => {
     focusedIndex: 0,
     items: [items[0]],
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

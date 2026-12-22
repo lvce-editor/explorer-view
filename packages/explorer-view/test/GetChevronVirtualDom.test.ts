@@ -4,13 +4,13 @@ import * as ChevronRightVirtualDom from '../src/parts/ChevronRightVirtualDom/Che
 import * as GetChevronVirtualDom from '../src/parts/GetChevronVirtualDom/GetChevronVirtualDom.ts'
 
 test('getChevronVirtualDom - no chevron', () => {
-  expect(GetChevronVirtualDom.getChevronVirtualDom(0)).toEqual([])
+  expect(GetChevronVirtualDom.getChevronVirtualDom(0)).toStrictEqual([])
 })
 
 test('getChevronVirtualDom - right chevron', () => {
-  expect(GetChevronVirtualDom.getChevronVirtualDom(1)).toEqual([ChevronRightVirtualDom.chevronRightVirtualDom])
+  expect(GetChevronVirtualDom.getChevronVirtualDom(1)).toStrictEqual([ChevronRightVirtualDom.chevronRightVirtualDom])
 })
 
 test('getChevronVirtualDom - down chevron', () => {
-  expect(GetChevronVirtualDom.getChevronVirtualDom(2)).toEqual([ChevronDownVirtualDom.chevronDownVirtualDom])
+  expect(GetChevronVirtualDom.getChevronVirtualDom(2)).toStrictEqual([ChevronDownVirtualDom.chevronDownVirtualDom])
 })

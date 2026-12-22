@@ -20,7 +20,7 @@ test('handleFocus switches to list focus when not editing', async () => {
 
   const result = await handleFocus(state)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     focus: FocusId.List,
   })

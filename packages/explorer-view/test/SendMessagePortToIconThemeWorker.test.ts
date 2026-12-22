@@ -15,7 +15,7 @@ test('sendMessagePortToIconThemeWorker calls RendererWorker.sendMessagePortToIco
 
   await sendMessagePortToIconThemeWorker(port1)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToIconThemeWorker', port1, 'IconTheme.handleMessagePort', 0],
   ])
 })
@@ -36,7 +36,7 @@ test('sendMessagePortToIconThemeWorker handles different port types', async () =
   await sendMessagePortToIconThemeWorker(port1a)
   await sendMessagePortToIconThemeWorker(port2a)
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToIconThemeWorker', port1a, 'IconTheme.handleMessagePort', 0],
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToIconThemeWorker', port2a, 'IconTheme.handleMessagePort', 0],
   ])
@@ -55,7 +55,7 @@ test('sendMessagePortToIconThemeWorker propagates errors from RendererWorker', a
   })
 
   await expect(sendMessagePortToIconThemeWorker(port1)).rejects.toThrow('RPC call failed')
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['SendMessagePortToExtensionHostWorker.sendMessagePortToIconThemeWorker', port1, 'IconTheme.handleMessagePort', 0],
   ])
 })

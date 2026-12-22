@@ -9,7 +9,7 @@ const items: readonly ExplorerItem[] = [
 ]
 
 test('returns Explorer paths matching retained drag uris', () => {
-  expect(getInternalDragPaths(items, ['file:///workspace/Main.elm'])).toEqual(['/workspace/Main.elm'])
+  expect(getInternalDragPaths(items, ['file:///workspace/Main.elm'])).toStrictEqual(['/workspace/Main.elm'])
 })
 
 test('preserves non-file workspace uris', () => {
@@ -17,7 +17,7 @@ test('preserves non-file workspace uris', () => {
     { depth: 1, name: 'Main.elm', selected: false, type: DirentType.File, uri: 'memfs:///workspace/Main.elm' },
   ]
 
-  expect(getInternalDragPaths(memoryItems, ['memfs:///workspace/Main.elm'])).toEqual(['memfs:///workspace/Main.elm'])
+  expect(getInternalDragPaths(memoryItems, ['memfs:///workspace/Main.elm'])).toStrictEqual(['memfs:///workspace/Main.elm'])
 })
 
 test('matches a remote folder uri with a trailing slash', () => {
@@ -25,9 +25,9 @@ test('matches a remote folder uri with a trailing slash', () => {
     { depth: 1, name: 'src', selected: false, type: DirentType.Directory, uri: 'remote-ssh://test-host/workspace/src' },
   ]
 
-  expect(getInternalDragPaths(remoteItems, ['remote-ssh://test-host/workspace/src/'])).toEqual(['remote-ssh://test-host/workspace/src'])
+  expect(getInternalDragPaths(remoteItems, ['remote-ssh://test-host/workspace/src/'])).toStrictEqual(['remote-ssh://test-host/workspace/src'])
 })
 
 test('rejects a partially external uri list', () => {
-  expect(getInternalDragPaths(items, ['file:///workspace/Main.elm', 'file:///tmp/external.txt'])).toEqual([])
+  expect(getInternalDragPaths(items, ['file:///workspace/Main.elm', 'file:///tmp/external.txt'])).toStrictEqual([])
 })

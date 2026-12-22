@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { parseGitIgnore } from '../src/parts/ParseGitIgnore/ParseGitIgnore.ts'
 
 test('parseGitIgnore ignores comments and blank lines', () => {
-  expect(parseGitIgnore('', '# comment\n\n*.log')).toEqual([
+  expect(parseGitIgnore('', '# comment\n\n*.log')).toStrictEqual([
     {
       anchored: false,
       basePath: '',
@@ -15,7 +15,7 @@ test('parseGitIgnore ignores comments and blank lines', () => {
 })
 
 test('parseGitIgnore parses negation and directory patterns', () => {
-  expect(parseGitIgnore('packages/app', 'dist/\n!important.log')).toEqual([
+  expect(parseGitIgnore('packages/app', 'dist/\n!important.log')).toStrictEqual([
     {
       anchored: false,
       basePath: 'packages/app',
@@ -36,7 +36,7 @@ test('parseGitIgnore parses negation and directory patterns', () => {
 })
 
 test('parseGitIgnore parses escaped comment and negation prefixes', () => {
-  expect(parseGitIgnore('', '\\#file\n\\!file')).toEqual([
+  expect(parseGitIgnore('', '\\#file\n\\!file')).toStrictEqual([
     {
       anchored: false,
       basePath: '',
@@ -57,7 +57,7 @@ test('parseGitIgnore parses escaped comment and negation prefixes', () => {
 })
 
 test('parseGitIgnore trims unescaped trailing spaces', () => {
-  expect(parseGitIgnore('', 'name   \nspace\\  ')).toEqual([
+  expect(parseGitIgnore('', 'name   \nspace\\  ')).toStrictEqual([
     {
       anchored: false,
       basePath: '',

@@ -14,7 +14,7 @@ test('getNewDirentsForCancelRename - file', () => {
   ]
   const result = getNewDirentsForCancelRename(items, 0)
   expect(result).toHaveLength(1)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     depth: 0,
     name: 'test.txt',
     selected: false,
@@ -35,7 +35,7 @@ test('getNewDirentsForCancelRename - folder', () => {
   ]
   const result = getNewDirentsForCancelRename(items, 0)
   expect(result).toHaveLength(1)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     depth: 0,
     name: 'test',
     selected: false,

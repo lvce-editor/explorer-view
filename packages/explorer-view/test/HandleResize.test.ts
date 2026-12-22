@@ -21,7 +21,7 @@ test('handleResize updates dimensions, viewport lines and scrollbarHeight', () =
 
   const result = handleResize(state, { height: 100, width: 300 })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     height: 100,
     maxLineY: 6,

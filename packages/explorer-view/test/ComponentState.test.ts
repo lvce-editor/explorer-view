@@ -61,8 +61,8 @@ test('inspects the current virtual DOM without advancing rendered state', () => 
 
   expect(Array.isArray(dom)).toBe(true)
   expect(dom.length).toBeGreaterThan(0)
-  expect(dom[0]).toEqual(expect.objectContaining({ childCount: expect.any(Number), type: expect.any(Number) }))
-  expect(ExplorerStates.get(uid)).toEqual(before)
+  expect(dom[0]).toStrictEqual(expect.objectContaining({ childCount: expect.any(Number), type: expect.any(Number) }))
+  expect(ExplorerStates.get(uid)).toStrictEqual(before)
   expect(ExplorerStates.get(uid).oldState).toBe(oldState)
   expect(ExplorerStates.get(uid).newState).toBe(newState)
 })

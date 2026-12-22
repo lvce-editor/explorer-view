@@ -66,14 +66,14 @@ test('renderItems - load error message', () => {
   }
   const result = renderItems(oldState, newState)
   const dom = result[2]
-  expect(dom).not.toEqual(
+  expect(dom).not.toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         className: 'ListItems',
       }),
     ]),
   )
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         text: 'Could not open folder. Permission was denied. Error code: EACCES.',
@@ -93,7 +93,7 @@ test('renderItems - remote load error shows diagnostic details and code', () => 
   }
   const result = renderItems(oldState, newState)
   const dom = result[2]
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         text: 'Could not open folder. Remote workspace backend WebSocket failed: Received unexpected server response: 503. Error code: E_REMOTE_BACKEND_WEBSOCKET_ERROR.',
@@ -114,14 +114,14 @@ test('renderItems - editing and load error messages are both passed and load err
   }
   const result = renderItems(oldState, newState)
   const dom = result[2]
-  expect(dom).not.toEqual(
+  expect(dom).not.toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         className: 'ListItems',
       }),
     ]),
   )
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         text: 'Could not open folder. Permission was denied. Error code: EACCES.',
@@ -142,7 +142,7 @@ test('renderItems - missing folder load error shows friendly message and button'
   }
   const result = renderItems(oldState, newState)
   const dom = result[2]
-  expect(dom).toEqual(
+  expect(dom).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         text: 'Could not open "/workspace/missing-folder" because the folder does not exist. It may have been moved or deleted. Error code: ENOENT.',
@@ -162,7 +162,7 @@ test('renderItems - missing folder load error shows friendly message and button'
 test('renderItems - displays a fallback code for load errors without a code', () => {
   const oldState = createDefaultState()
   const newState = { ...oldState, errorMessage: 'connection failed', hasError: true }
-  expect(renderItems(oldState, newState)[2]).toEqual(
+  expect(renderItems(oldState, newState)[2]).toStrictEqual(
     expect.arrayContaining([expect.objectContaining({ text: 'Could not open folder. Connection failed. Error code: E_EXPLORER_LOAD_FAILED.' })]),
   )
 })
@@ -188,7 +188,7 @@ test('renderItems - displays workspace progress instead of stale explorer conten
     workspaceProgressMessage: 'Opening Remote Workspace…',
   }
 
-  expect(renderItems(oldState, newState)[2]).toEqual(
+  expect(renderItems(oldState, newState)[2]).toStrictEqual(
     expect.arrayContaining([
       expect.objectContaining({
         role: 'status',

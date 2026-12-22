@@ -30,8 +30,8 @@ test('revealItem - item not found', async () => {
 
   const state = createDefaultState()
   const newState = await revealItem(state, 'test')
-  expect(newState.items).toEqual([])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(newState.items).toStrictEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('revealItem - uri outside root', async () => {
@@ -46,8 +46,8 @@ test('revealItem - uri outside root', async () => {
     root: '/root',
   }
   const newState = await revealItem(state, 'non-existent:///some-file.txt')
-  expect(newState).toEqual(state)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(newState).toStrictEqual(state)
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('revealItem - item found', async () => {
@@ -75,7 +75,7 @@ test('revealItem - item found', async () => {
   expect(newState.items[0].uri).toBe('/root/test')
   expect(newState.focus).toBe(FocusId.List)
   expect(newState.inputSource).toBe(InputSource.Script)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([])
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([])
 })
 
 test('revealItem - reveals hidden item inside root', async () => {
@@ -98,11 +98,11 @@ test('revealItem - reveals hidden item inside root', async () => {
   }
   const newState = await revealItem(state, '/workspace/src/index.ts')
   expect(newState.focusedIndex).toBe(1)
-  expect(newState.items).toEqual([
+  expect(newState.items).toStrictEqual([
     { depth: 1, name: 'src', posInSet: 1, selected: false, setSize: 1, type: DirentType.DirectoryExpanded, uri: '/workspace/src' },
     { depth: 2, name: 'index.ts', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/src/index.ts' },
   ])
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/workspace'],
     ['FileSystem.readDirWithFileTypes', '/workspace/src'],
   ])
@@ -136,7 +136,7 @@ test('revealItem - reveals file inside collapsed scoped package folder', async (
     root,
   }
   const newState = await revealItem(state, `${root}/node_modules/@types/node/path.d.ts`)
-  expect(newState.items.map((item) => item.uri)).toEqual([
+  expect(newState.items.map((item) => item.uri)).toStrictEqual([
     `${root}/node_modules`,
     `${root}/node_modules/@types`,
     `${root}/node_modules/@types/node`,
@@ -145,7 +145,7 @@ test('revealItem - reveals file inside collapsed scoped package folder', async (
   ])
   expect(newState.focusedIndex).toBe(3)
   expect(newState.items[newState.focusedIndex].uri).toBe(`${root}/node_modules/@types/node/path.d.ts`)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', `${root}/node_modules`],
     ['FileSystem.readDirWithFileTypes', `${root}/node_modules/@types`],
     ['FileSystem.readDirWithFileTypes', `${root}/node_modules/@types/node`],

@@ -22,8 +22,8 @@ test('compareWithSelected - opens diff for selected and focused file', async () 
 
   const result = await compareWithSelected(state)
 
-  expect(mockRpc.invocations).toEqual([['Main.openUri', { focus: true, uri: 'diff:///a.txt<->/b.txt' }]])
-  expect(result).toEqual({
+  expect(mockRpc.invocations).toStrictEqual([['Main.openUri', { focus: true, uri: 'diff:///a.txt<->/b.txt' }]])
+  expect(result).toStrictEqual({
     ...state,
     compareSourceUri: '',
   })
@@ -41,6 +41,6 @@ test('compareWithSelected - ignores same focused file', async () => {
 
   const result = await compareWithSelected(state)
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
   expect(result).toBe(state)
 })

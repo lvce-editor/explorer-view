@@ -19,6 +19,6 @@ test('handleContextMenuMouseAt', async () => {
     y: 0,
   }
   const result = await HandleContextMenuMouseAt.handleContextMenuMouseAt(state, 100, 200)
-  expect(mockRpc.invocations).toEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
-  expect(result).toEqual({ ...state, focused: false, focusedIndex: -1 })
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
+  expect(result).toStrictEqual({ ...state, focused: false, focusedIndex: -1 })
 })

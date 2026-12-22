@@ -12,7 +12,7 @@ test('makeExpanded - directory', () => {
     uri: '/test',
   }
   const result = makeExpanded(dirent)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     depth: 0,
     name: 'test',
     selected: false,
@@ -30,5 +30,5 @@ test('makeExpanded - file', () => {
     uri: '/test.txt',
   }
   const result = makeExpanded(dirent)
-  expect(result).toEqual(dirent)
+  expect(result).toStrictEqual(dirent)
 })

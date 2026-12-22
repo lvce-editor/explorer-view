@@ -11,7 +11,7 @@ test('updateDirentsAtPath - replaces root children', () => {
     { name: 'b.txt', type: DirentType.File },
     { name: 'src', type: DirentType.Directory },
   ])
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { depth: 1, name: 'src', posInSet: 1, selected: false, setSize: 2, type: DirentType.Directory, uri: '/workspace/src' },
     { depth: 1, name: 'b.txt', posInSet: 2, selected: false, setSize: 2, type: DirentType.File, uri: '/workspace/b.txt' },
   ])
@@ -23,7 +23,7 @@ test('updateDirentsAtPath - replaces nested children', () => {
     { depth: 2, name: 'old.ts', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/src/old.ts' },
   ]
   const result = updateDirentsAtPath(items, '/workspace/src', '/workspace', [{ name: 'index.ts', type: DirentType.File }])
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { depth: 1, name: 'src', posInSet: 1, selected: false, setSize: 1, type: DirentType.DirectoryExpanded, uri: '/workspace/src' },
     { depth: 2, name: 'index.ts', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/src/index.ts' },
   ])

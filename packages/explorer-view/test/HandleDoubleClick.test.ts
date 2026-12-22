@@ -48,7 +48,7 @@ test('handleDoubleClick - double click on empty area creates new file', async ()
 
   // Double click on empty area (position that doesn't match any item)
   const result = await handleDoubleClick(state, 0, 100)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: 1,
     editingSessionId: 1,
@@ -77,7 +77,7 @@ test('handleDoubleClick - double click on empty area creates new file', async ()
     ],
     visibleExplorerItems: expect.anything(),
   })
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/testfolder'],
   ])
 })
@@ -119,7 +119,7 @@ test.each([
   const result = await handleDoubleClick(state, 0, 10)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['Main.openUri', { focus: true, uri: '/test.txt' }],
   ])
 })
@@ -189,7 +189,7 @@ test('handleDoubleClick - double click on empty area with scrolled state creates
 
   // Double click on empty area with scrolled position
   const result = await handleDoubleClick(state, 0, 100)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     editingIndex: 1,
     editingSessionId: 1,
@@ -218,7 +218,7 @@ test('handleDoubleClick - double click on empty area with scrolled state creates
     ],
     visibleExplorerItems: expect.anything(),
   })
-  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toEqual([
+  expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['FileSystem.readDirWithFileTypes', '/testfolder'],
   ])
 })

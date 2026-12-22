@@ -32,8 +32,8 @@ test('moves a workspace file into a folder and expands the target', async () => 
 
   const result = await handleInternalDrop(state, ['/workspace/Main.elm'], 0)
 
-  expect(result.dropTargets).toEqual([])
-  expect(result.items).toEqual([
+  expect(result.dropTargets).toStrictEqual([])
+  expect(result.items).toStrictEqual([
     expect.objectContaining({ name: 'src', type: DirentType.DirectoryExpanded, uri: '/workspace/src' }),
     expect.objectContaining({ name: 'Main.elm', type: DirentType.File, uri: '/workspace/src/Main.elm' }),
   ])
@@ -53,7 +53,7 @@ test('does not move a file when it is already in the target folder', async () =>
 
   const result = await handleInternalDrop(state, ['/workspace/src/Main.elm'], 0)
 
-  expect(result).toEqual({ ...state, dropTargets: [] })
+  expect(result).toStrictEqual({ ...state, dropTargets: [] })
 })
 
 test('rejects moving a folder into its descendant before changing the file system', async () => {

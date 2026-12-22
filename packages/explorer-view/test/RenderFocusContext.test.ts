@@ -10,7 +10,7 @@ test('should return FocusExplorerEditBox when focus is Input', () => {
 
   const result = renderFocusContext(oldState, newState)
 
-  expect(result).toEqual(['Viewlet.setFocusContext', newState.uid, WhenExpression.FocusExplorerEditBox])
+  expect(result).toStrictEqual(['Viewlet.setFocusContext', newState.uid, WhenExpression.FocusExplorerEditBox])
 })
 
 test('should return FocusExplorer when focus is List', () => {
@@ -19,7 +19,7 @@ test('should return FocusExplorer when focus is List', () => {
 
   const result = renderFocusContext(oldState, newState)
 
-  expect(result).toEqual(['Viewlet.setFocusContext', newState.uid, WhenExpression.FocusExplorer])
+  expect(result).toStrictEqual(['Viewlet.setFocusContext', newState.uid, WhenExpression.FocusExplorer])
 })
 
 test('should return empty array when focus is None', () => {
@@ -28,7 +28,7 @@ test('should return empty array when focus is None', () => {
 
   const result = renderFocusContext(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('should return empty array for unknown focus value', () => {
@@ -37,5 +37,5 @@ test('should return empty array for unknown focus value', () => {
 
   const result = renderFocusContext(oldState, newState)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

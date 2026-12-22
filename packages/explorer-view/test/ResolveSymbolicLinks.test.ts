@@ -26,12 +26,12 @@ test('should resolve symbolic links to files', async () => {
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { name: 'symlink-file', type: DirentType.SymLinkFile },
     { name: 'regular-file', type: DirentType.File },
     { name: 'symlink-dir', type: DirentType.SymLinkFolder },
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.stat', '/test/path/symlink-file'],
     ['FileSystem.stat', '/test/path/symlink-dir'],
   ])
@@ -51,8 +51,8 @@ test('should handle ENOENT errors by returning SymLinkFile type', async () => {
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual([{ name: 'broken-symlink', type: DirentType.SymLinkFile }])
-  expect(mockRpc.invocations).toEqual([['FileSystem.stat', '/test/path/broken-symlink']])
+  expect(result).toStrictEqual([{ name: 'broken-symlink', type: DirentType.SymLinkFile }])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.stat', '/test/path/broken-symlink']])
 })
 
 test('should handle other errors by returning original dirent', async () => {
@@ -73,8 +73,8 @@ test('should handle other errors by returning original dirent', async () => {
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual([{ name: 'error-symlink', type: DirentType.Symlink }])
-  expect(mockRpc.invocations).toEqual([['FileSystem.stat', '/test/path/error-symlink']])
+  expect(result).toStrictEqual([{ name: 'error-symlink', type: DirentType.Symlink }])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.stat', '/test/path/error-symlink']])
 
   // Verify console.error was called with the expected message
   expect(console.error).toHaveBeenCalledWith('Failed to resolve symbolic link for error-symlink: Error: Permission denied')
@@ -95,8 +95,8 @@ test('should handle non-symbolic link dirents without processing', async () => {
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual(rawDirents)
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual(rawDirents)
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('should handle empty dirents array', async () => {
@@ -107,8 +107,8 @@ test('should handle empty dirents array', async () => {
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('should handle mixed dirents with some symlinks and some regular files', async () => {
@@ -135,14 +135,14 @@ test('should handle mixed dirents with some symlinks and some regular files', as
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { name: 'file1.txt', type: DirentType.File },
     { name: 'symlink1', type: DirentType.SymLinkFile },
     { name: 'folder', type: DirentType.Directory },
     { name: 'symlink2', type: DirentType.SymLinkFolder },
     { name: 'file2.txt', type: DirentType.File },
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.stat', '/test/path/symlink1'],
     ['FileSystem.stat', '/test/path/symlink2'],
   ])
@@ -173,12 +173,12 @@ test('should handle symlinks that resolve to different types', async () => {
 
   const result = await ResolveSymbolicLinks.resolveSymbolicLinks(uri, rawDirents)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     { name: 'symlink-file', type: DirentType.SymLinkFile },
     { name: 'symlink-dir', type: DirentType.SymLinkFolder },
     { name: 'symlink-socket', type: DirentType.Symlink },
   ])
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.stat', '/test/path/symlink-file'],
     ['FileSystem.stat', '/test/path/symlink-dir'],
     ['FileSystem.stat', '/test/path/symlink-socket'],

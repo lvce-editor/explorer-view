@@ -4,7 +4,7 @@ import * as GetIconVirtualDom from '../src/parts/GetIconVirtualDom/GetIconVirtua
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
 test('getIconVirtualDom - with icon', () => {
-  expect(GetIconVirtualDom.getIconVirtualDom('File')).toEqual({
+  expect(GetIconVirtualDom.getIconVirtualDom('File')).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconFile',
     role: AriaRoles.None,
@@ -13,7 +13,7 @@ test('getIconVirtualDom - with icon', () => {
 })
 
 test('getIconVirtualDom - with custom element type', () => {
-  expect(GetIconVirtualDom.getIconVirtualDom('Folder', VirtualDomElements.Div)).toEqual({
+  expect(GetIconVirtualDom.getIconVirtualDom('Folder', VirtualDomElements.Div)).toStrictEqual({
     childCount: 0,
     className: 'MaskIcon MaskIconFolder',
     role: AriaRoles.None,

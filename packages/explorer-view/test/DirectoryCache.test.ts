@@ -94,8 +94,8 @@ test('an unchanged listing uses a metadata check without a second listing transf
   using fixture = createFixture()
   const first = await readDirectory(uri)
   fixture.calls.length = 0
-  expect(await readDirectory(uri)).toEqual(first)
-  expect(fixture.calls).toEqual(['FileSystem.getDirectoryVersion'])
+  expect(await readDirectory(uri)).toStrictEqual(first)
+  expect(fixture.calls).toStrictEqual(['FileSystem.getDirectoryVersion'])
   const { value } = fixture.stored.values().next()
   expect(value.expires - Date.now()).toBeGreaterThan(89 * 24 * 60 * 60 * 1000)
   expect(value.expires - Date.now()).toBeLessThanOrEqual(90 * 24 * 60 * 60 * 1000)
@@ -116,7 +116,7 @@ test.each(['connection-a:version-2', 'replacement-connection:version-1'])('a cha
   await readDirectory(uri)
   fixture.version = version
   fixture.entries = [{ name: 'new.txt', type: 1 }]
-  expect(await readDirectory(uri)).toEqual([{ name: 'new.txt', type: 1 }])
+  expect(await readDirectory(uri)).toStrictEqual([{ name: 'new.txt', type: 1 }])
   expect(fixture.listingCount).toBe(2)
 })
 
@@ -139,7 +139,7 @@ test('unavailable metadata falls back to the filesystem', async () => {
 test('cache failures preserve successful reads', async () => {
   using fixture = createFixture()
   fixture.unavailable = true
-  await expect(readDirectory(uri)).resolves.toEqual([{ name: 'first.txt', type: 1 }])
+  await expect(readDirectory(uri)).resolves.toStrictEqual([{ name: 'first.txt', type: 1 }])
 })
 
 test('filesystem errors remain visible even with a cached entry', async () => {
@@ -189,8 +189,8 @@ test('refresh replaces a listing even if the validator has not changed', async (
   using fixture = createFixture()
   await readDirectory(uri)
   fixture.entries = [{ name: 'fresh.txt', type: 1 }]
-  expect(await readDirectory(uri, undefined, true)).toEqual([{ name: 'fresh.txt', type: 1 }])
-  expect(await readDirectory(uri)).toEqual([{ name: 'fresh.txt', type: 1 }])
+  expect(await readDirectory(uri, undefined, true)).toStrictEqual([{ name: 'fresh.txt', type: 1 }])
+  expect(await readDirectory(uri)).toStrictEqual([{ name: 'fresh.txt', type: 1 }])
   expect(fixture.listingCount).toBe(2)
 })
 

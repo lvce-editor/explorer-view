@@ -23,7 +23,7 @@ test('acceptEdit - create file validates empty name', async () => {
     editingType: ExplorerEditingType.CreateFile,
     editingValue: '',
   }
-  expect(await ViewletExplorerAcceptEdit.acceptEdit(state)).toEqual({
+  expect(await ViewletExplorerAcceptEdit.acceptEdit(state)).toStrictEqual({
     ...state,
     editingErrorMessage: ExplorerStrings.fileOrFolderNameMustBeProvided(),
   })
@@ -35,7 +35,7 @@ test('acceptEdit - create folder validates empty name', async () => {
     editingType: ExplorerEditingType.CreateFolder,
     editingValue: '',
   }
-  expect(await ViewletExplorerAcceptEdit.acceptEdit(state)).toEqual({
+  expect(await ViewletExplorerAcceptEdit.acceptEdit(state)).toStrictEqual({
     ...state,
     editingErrorMessage: ExplorerStrings.fileOrFolderNameMustBeProvided(),
   })
@@ -47,7 +47,7 @@ test('acceptEdit - rename validates empty name', async () => {
     editingType: ExplorerEditingType.Rename,
     editingValue: '',
   }
-  expect(await ViewletExplorerAcceptEdit.acceptEdit(state)).toEqual({
+  expect(await ViewletExplorerAcceptEdit.acceptEdit(state)).toStrictEqual({
     ...state,
     editingErrorMessage: ExplorerStrings.fileOrFolderNameMustBeProvided(),
   })

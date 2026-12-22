@@ -16,7 +16,7 @@ test('copyRelativePath - copies relative path of focused dirent', async (): Prom
   })
   const result = await copyRelativePath(state)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'test/file.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'test/file.txt']])
 })
 
 test('copyRelativePath - returns state when no focused dirent', async (): Promise<void> => {
@@ -26,7 +26,7 @@ test('copyRelativePath - returns state when no focused dirent', async (): Promis
   })
   const result = await copyRelativePath(state)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('copyRelativePath - slices first character from path', async (): Promise<void> => {
@@ -39,7 +39,7 @@ test('copyRelativePath - slices first character from path', async (): Promise<vo
     'ClipBoard.writeText'() {},
   })
   await copyRelativePath(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'single']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'single']])
 })
 
 test('copyRelativePath - handles nested paths correctly', async (): Promise<void> => {
@@ -52,7 +52,7 @@ test('copyRelativePath - handles nested paths correctly', async (): Promise<void
     'ClipBoard.writeText'() {},
   })
   await copyRelativePath(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'a/b/c/file.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'a/b/c/file.txt']])
 })
 
 test('copyRelativePath - strips workspace root prefix from runtime paths', async (): Promise<void> => {
@@ -67,7 +67,7 @@ test('copyRelativePath - strips workspace root prefix from runtime paths', async
     'ClipBoard.writeText'() {},
   })
   await copyRelativePath(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'a/b.txt']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'a/b.txt']])
 })
 
 test('copyRelativePath - returns state after writing to clipboard', async (): Promise<void> => {

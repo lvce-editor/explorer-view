@@ -1,6 +1,8 @@
 import { test, expect, jest } from '@jest/globals'
 import { createUploadTree } from '../src/parts/CreateUploadTree/CreateUploadTree.ts'
 
+const createTree = (entries: Readonly<Record<string, unknown>>): Record<string, unknown> => Object.assign(Object.create(null), entries)
+
 test('createUploadTree with files', async (): Promise<void> => {
   const blob = new Blob(['file content'])
   const fileHandle = {
@@ -11,7 +13,7 @@ test('createUploadTree with files', async (): Promise<void> => {
   } as FileSystemHandle
 
   const result = await createUploadTree('root', [fileHandle])
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'test.txt': { blob },
   })
 })
@@ -39,10 +41,10 @@ test('createUploadTree with directories', async (): Promise<void> => {
   } as FileSystemHandle
 
   const result = await createUploadTree('root', [directoryHandle])
-  expect(result).toEqual({
-    dir: {
+  expect({ ...result }).toStrictEqual({
+    dir: createTree({
       'test.txt': { blob },
-    },
+    }),
   })
 })
 
@@ -77,10 +79,10 @@ test('createUploadTree with mixed content', async (): Promise<void> => {
   } as FileSystemHandle
 
   const result = await createUploadTree('root', [fileHandle1, directoryHandle])
-  expect(result).toEqual({
-    dir: {
+  expect({ ...result }).toStrictEqual({
+    dir: createTree({
       'test2.txt': { blob: blob2 },
-    },
+    }),
     'test1.txt': { blob: blob1 },
   })
 })

@@ -18,7 +18,7 @@ test('revealItemVisible - clamps the scroll position when revealing the last ite
     maxLineY: 6,
   }
   const result = revealItemVisible(state, 9)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     deltaY: 100,
     focused: true,
@@ -38,7 +38,7 @@ test('revealItemVisible - preserves the scroll position when the item is already
     minLineY: 2,
   }
   const result = revealItemVisible(state, 4)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     focused: true,
     focusedIndex: 4,

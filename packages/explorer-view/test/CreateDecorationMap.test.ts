@@ -4,7 +4,7 @@ import { createDecorationMap } from '../src/parts/CreateDecorationMap/CreateDeco
 test('createDecorationMap - creates map from single decoration', () => {
   const decorations = [{ decoration: 'modified', uri: '/home/user/file.txt' }]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///home/user/file.txt': 'modified',
   })
 })
@@ -16,7 +16,7 @@ test('createDecorationMap - creates map from multiple decorations', () => {
     { decoration: 'deleted', uri: '/home/user/file3.txt' },
   ]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///home/user/file1.txt': 'modified',
     'file:///home/user/file2.txt': 'added',
     'file:///home/user/file3.txt': 'deleted',
@@ -29,7 +29,7 @@ test('createDecorationMap - handles URIs that are already URIs', () => {
     { decoration: 'added', uri: 'https://example.com/file.txt' },
   ]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///home/user/file1.txt': 'modified',
     'https://example.com/file.txt': 'added',
   })
@@ -56,7 +56,7 @@ test('createDecorationMap - handles mixed paths and URIs', () => {
     { decoration: 'deleted', uri: 'https://example.com/file.txt' },
   ]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///absolute/path.txt': 'modified',
     'file:///already/uri.txt': 'added',
     'https://example.com/file.txt': 'deleted',
@@ -69,7 +69,7 @@ test('createDecorationMap - handles duplicate URIs (last one wins)', () => {
     { decoration: 'added', uri: '/home/user/file.txt' },
   ]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///home/user/file.txt': 'added',
   })
 })
@@ -80,7 +80,7 @@ test('createDecorationMap - handles empty decoration strings', () => {
     { decoration: 'modified', uri: '/home/user/file2.txt' },
   ]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///home/user/file1.txt': '',
     'file:///home/user/file2.txt': 'modified',
   })
@@ -89,7 +89,7 @@ test('createDecorationMap - handles empty decoration strings', () => {
 test('createDecorationMap - handles root path', () => {
   const decorations = [{ decoration: 'modified', uri: '/' }]
   const result = createDecorationMap(decorations)
-  expect(result).toEqual({
+  expect({ ...result }).toStrictEqual({
     'file:///': 'modified',
   })
 })

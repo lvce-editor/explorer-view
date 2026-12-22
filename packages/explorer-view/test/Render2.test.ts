@@ -21,7 +21,7 @@ test('render2 - returns renderer commands when no direct renderer is connected',
   }
   ExplorerStates.set(uid, oldState, newState)
 
-  await expect(Render2.render2(uid, [])).resolves.toEqual([['Viewlet.setTreePatches', uid, []]])
+  await expect(Render2.render2(uid, [])).resolves.toStrictEqual([['Viewlet.setTreePatches', uid, []]])
 })
 
 test('render2 - preserves state changes that were not scheduled for rendering', async () => {
@@ -32,7 +32,7 @@ test('render2 - preserves state changes that were not scheduled for rendering', 
 
   await Render2.render2(uid, [])
 
-  expect(ExplorerStates.get(uid)).toEqual({
+  expect(ExplorerStates.get(uid)).toStrictEqual({
     newState: currentState,
     oldState: renderedState,
     scheduledState: renderedState,
@@ -59,7 +59,7 @@ test('render2 - queues renderer commands and returns a lightweight commit marker
   const result = await Render2.render2(uid, staleDiffResult)
 
   expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.setTreePatches', 1, []]])
-  expect(result).toEqual([['Viewlet.commitPending', uid, 17]])
+  expect(result).toStrictEqual([['Viewlet.commitPending', uid, 17]])
 })
 
 test('render2 - leaves focus context management with the renderer worker', async () => {
@@ -73,7 +73,7 @@ test('render2 - leaves focus context management with the renderer worker', async
   const result = await Render2.render2(uid, [])
 
   expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.focusSelector', uid, '.ListItems']])
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     ['Viewlet.commitPending', uid, 23],
     ['Viewlet.setFocusContext', uid, WhenExpression.FocusExplorer],
   ])
@@ -89,5 +89,5 @@ test('render2 - skips queueCommands when there are no renderer commands', async 
   const result = await Render2.render2(uid, [])
 
   expect(queueCommands).not.toHaveBeenCalled()
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })

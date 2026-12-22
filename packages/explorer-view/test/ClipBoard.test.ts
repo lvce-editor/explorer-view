@@ -7,7 +7,7 @@ test('writeText', async () => {
     'ClipBoard.writeText'() {},
   })
   await ClipBoard.writeText('test text')
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'test text']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'test text']])
 })
 
 test('readNativeFiles', async () => {
@@ -21,8 +21,8 @@ test('readNativeFiles', async () => {
     },
   })
   const result = await ClipBoard.readNativeFiles()
-  expect(result).toEqual(expectedResult)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.readNativeFiles']])
+  expect(result).toStrictEqual(expectedResult)
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.readNativeFiles']])
 })
 
 test('writeNativeFiles', async () => {
@@ -30,5 +30,5 @@ test('writeNativeFiles', async () => {
     'ClipBoard.writeNativeFiles'() {},
   })
   await ClipBoard.writeNativeFiles('copy', ['/test/file.txt'])
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeNativeFiles', 'copy', ['/test/file.txt']]])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeNativeFiles', 'copy', ['/test/file.txt']]])
 })

@@ -62,7 +62,7 @@ test('selects items in range', () => {
 
   const newState = handleRangeSelection(state, 1, 2)
 
-  expect(newState.items).toEqual([createItem('a', false), createItem('b', true), createItem('c', true), createItem('d', false)])
+  expect(newState.items).toStrictEqual([createItem('a', false), createItem('b', true), createItem('c', true), createItem('d', false)])
 })
 
 test('throws error when startIndex > endIndex', () => {

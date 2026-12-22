@@ -15,7 +15,7 @@ test('renderDragData - no items', () => {
     uid: 123,
   }
   const result = renderDragData(oldState, newState)
-  expect(result).toEqual(['Viewlet.setDragData', 123, expect.anything()])
+  expect(result).toStrictEqual(['Viewlet.setDragData', 123, expect.anything()])
 })
 
 test('renderDragData - focused and selected items when pointing at the focused item', () => {
@@ -32,7 +32,7 @@ test('renderDragData - focused and selected items when pointing at the focused i
     pointerDownIndex: 1,
     uid: 123,
   }
-  expect(renderDragData(oldState, newState)).toEqual([
+  expect(renderDragData(oldState, newState)).toStrictEqual([
     'Viewlet.setDragData',
     123,
     {
@@ -66,7 +66,7 @@ test('renderDragData - focused and selected items when pointing at a selected it
     uid: 123,
   }
 
-  expect(renderDragData(oldState, newState)).toEqual([
+  expect(renderDragData(oldState, newState)).toStrictEqual([
     'Viewlet.setDragData',
     123,
     {
@@ -100,7 +100,7 @@ test('renderDragData - only pointed item when pointing outside the selection', (
     uid: 123,
   }
 
-  expect(renderDragData(oldState, newState)).toEqual([
+  expect(renderDragData(oldState, newState)).toStrictEqual([
     'Viewlet.setDragData',
     123,
     {
@@ -140,7 +140,7 @@ test('renderDragData - remote folder has a trailing slash', () => {
     uid: 123,
   }
 
-  expect(renderDragData(oldState, newState)).toEqual([
+  expect(renderDragData(oldState, newState)).toStrictEqual([
     'Viewlet.setDragData',
     123,
     {
@@ -164,7 +164,7 @@ test('renderDragData - no item for an out-of-range pointer index', () => {
     uid: 123,
   }
 
-  expect(renderDragData(oldState, newState)).toEqual([
+  expect(renderDragData(oldState, newState)).toStrictEqual([
     'Viewlet.setDragData',
     123,
     {

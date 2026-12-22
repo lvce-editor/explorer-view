@@ -45,7 +45,7 @@ test.skip('handleBlur - when editing, keeps state unchanged', async () => {
     ],
   }
   const newState = await handleBlur(state)
-  expect(newState).toEqual({
+  expect(newState).toStrictEqual({
     ...state,
     editingIndex: -1,
     editingType: 0,
@@ -58,7 +58,7 @@ test.skip('handleBlur - when editing, keeps state unchanged', async () => {
     icons: ['', ''],
     maxLineY: 2,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['FileSystem.writeFile', '1/created.txt', ''],
     ['IconTheme.getFileIcon', { depth: 0, name: '1', selected: false, type: DirentType.File, uri: '1' }],
     [
