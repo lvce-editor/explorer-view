@@ -41,6 +41,26 @@ interface PendingGitIgnoreUpdate {
 
 const pendingGitIgnoreUpdates = new Map<number, PendingGitIgnoreUpdate>()
 
+interface RenderedHeader {
+  readonly actionsKey: string
+  readonly title: string
+}
+
+// The title and actions last sent to the renderer for each explorer, so unchanged values can be left out.
+const renderedHeaders = new Map<number, RenderedHeader>()
+
+export const getRenderedHeader = (uid: number): RenderedHeader | undefined => {
+  return renderedHeaders.get(uid)
+}
+
+export const setRenderedHeader = (uid: number, header: RenderedHeader): void => {
+  renderedHeaders.set(uid, header)
+}
+
+export const clearRenderedHeader = (uid: number): void => {
+  renderedHeaders.delete(uid)
+}
+
 const hasExplorerState = (uid: number): boolean => {
   return Boolean(get(uid))
 }
@@ -50,6 +70,7 @@ export const clear = (): void => {
     clearTimeout(timer)
   }
   pendingGitIgnoreUpdates.clear()
+  renderedHeaders.clear()
   clearStates()
 }
 
