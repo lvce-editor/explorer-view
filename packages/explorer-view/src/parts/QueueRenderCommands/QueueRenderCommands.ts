@@ -1,17 +1,8 @@
 import { ViewletCommand } from '@lvce-editor/constants'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 
-// These depend on what renderer worker does with other views, so they are applied when renderer worker commits them.
-const focusCommands: ReadonlySet<string> = new Set([
-  ViewletCommand.FocusElementByName,
-  ViewletCommand.FocusSelector,
-  ViewletCommand.SetFocusContext,
-  'Viewlet.focusSelectorAfterRender',
-])
-
-const isFocusCommand = (command: readonly any[]): boolean => {
-  return focusCommands.has(command[0])
-}
+// Focus depends on what renderer worker does with other views, so it is applied when renderer worker commits it.
+const isFocusCommand = (command: readonly any[]): boolean => String(command[0]).toLowerCase().includes('focus')
 
 export const queueRenderCommands = async (uid: number, commands: readonly any[], isFirstRender: boolean): Promise<readonly any[]> => {
   if (!RendererProcess.isConnected()) {
