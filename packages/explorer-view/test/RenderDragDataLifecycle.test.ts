@@ -11,7 +11,7 @@ import * as MouseEventType from '../src/parts/MouseEventType/MouseEventType.ts'
 import * as Render2 from '../src/parts/Render2/Render2.ts'
 import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
 
-const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]) => 1)
+const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
 
 beforeEach(() => {
   ExplorerStates.clear()
@@ -34,19 +34,23 @@ test('pointer down renders drag data for the pointed explorer item', async () =>
   const diffResult = Diff2.diff2(uid)
   await Render2.render2(uid, diffResult)
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [
+  expect(queueCommands).toHaveBeenCalledWith(
+    uid,
     [
-      'Viewlet.setDragData',
-      uid,
-      {
-        items: [
-          { data: 'file:///workspace/file.txt', type: 'text/uri-list' },
-          { data: 'file:///workspace/file.txt', type: 'text/plain' },
-        ],
-        label: 'file.txt',
-      },
+      [
+        'Viewlet.setDragData',
+        uid,
+        {
+          items: [
+            { data: 'file:///workspace/file.txt', type: 'text/uri-list' },
+            { data: 'file:///workspace/file.txt', type: 'text/plain' },
+          ],
+          label: 'file.txt',
+        },
+      ],
     ],
-  ])
+    true,
+  )
 })
 
 test('pointer up rearms drag data rendering for repeated drags', async () => {
@@ -87,8 +91,8 @@ test('pointer up rearms drag data rendering for repeated drags', async () => {
   ]
   // The pointer up render has no renderer-process commands, so nothing is queued.
   expect(queueCommands).toHaveBeenCalledTimes(2)
-  expect(queueCommands).toHaveBeenNthCalledWith(1, uid, [expectedCommand])
-  expect(queueCommands).toHaveBeenNthCalledWith(2, uid, [expectedCommand])
+  expect(queueCommands).toHaveBeenNthCalledWith(1, uid, [expectedCommand], true)
+  expect(queueCommands).toHaveBeenNthCalledWith(2, uid, [expectedCommand], true)
 })
 
 test('pointer down on a selected item renders drag data for the full effective selection', async () => {
@@ -109,17 +113,21 @@ test('pointer down on a selected item renders drag data for the full effective s
 
   await Render2.render2(uid, Diff2.diff2(uid))
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [
+  expect(queueCommands).toHaveBeenCalledWith(
+    uid,
     [
-      'Viewlet.setDragData',
-      uid,
-      {
-        items: [
-          { data: 'file:///workspace/focused.txt\nfile:///workspace/selected.txt', type: 'text/uri-list' },
-          { data: 'file:///workspace/focused.txt\nfile:///workspace/selected.txt', type: 'text/plain' },
-        ],
-        label: '2',
-      },
+      [
+        'Viewlet.setDragData',
+        uid,
+        {
+          items: [
+            { data: 'file:///workspace/focused.txt\nfile:///workspace/selected.txt', type: 'text/uri-list' },
+            { data: 'file:///workspace/focused.txt\nfile:///workspace/selected.txt', type: 'text/plain' },
+          ],
+          label: '2',
+        },
+      ],
     ],
-  ])
+    true,
+  )
 })

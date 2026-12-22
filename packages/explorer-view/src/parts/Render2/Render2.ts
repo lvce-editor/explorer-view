@@ -8,5 +8,5 @@ export const render2 = async (uid: number, _diffResult: readonly number[]): Prom
   const diffResult = Diff.diff(oldState, scheduledState)
   ExplorerStates.set(uid, scheduledState, newState, scheduledState)
   const commands = ApplyRender.applyRender(oldState, scheduledState, diffResult)
-  return QueueRenderCommands.queueRenderCommands(uid, commands)
+  return QueueRenderCommands.queueRenderCommands(uid, commands, oldState.initial)
 }
