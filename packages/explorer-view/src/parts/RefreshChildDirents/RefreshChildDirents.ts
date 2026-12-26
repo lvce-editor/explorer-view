@@ -1,7 +1,7 @@
 import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
+import { createChildExcludedCheck } from '../CreateChildExcludedCheck/CreateChildExcludedCheck.ts'
 import * as DirentType from '../DirentType/DirentType.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
-import { isExcluded } from '../IsExcluded/IsExcluded.ts'
 
 const refreshChildDirent = async (
   folder: ExplorerItem,
@@ -44,9 +44,10 @@ export const refreshChildDirents = async (
   applicationId?: string,
 ): Promise<readonly ExplorerItem[]> => {
   const rawChildDirents = await FileSystem.readDirectoryCached(folder.uri, applicationId, true)
+  const isChildExcluded = createChildExcludedCheck(root, folder.uri, excluded)
   const childDirents = rawChildDirents.filter((dirent) => {
     const path = folder.uri.endsWith(pathSeparator) ? `${folder.uri}${dirent.name}` : `${folder.uri}${pathSeparator}${dirent.name}`
-    return !isExcluded(root, path, excluded)
+    return !isChildExcluded(path)
   })
   const childItems = await Promise.all(
     childDirents.map(async (dirent) => {

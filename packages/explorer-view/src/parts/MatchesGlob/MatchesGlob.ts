@@ -36,7 +36,7 @@ const globToRegexSource = (glob: string): string => {
 
 const regexCache = new Map<string, RegExp>()
 
-const getRegex = (glob: string): RegExp => {
+export const getRegex = (glob: string): RegExp => {
   const cached = regexCache.get(glob)
   if (cached) {
     return cached
@@ -46,12 +46,20 @@ const getRegex = (glob: string): RegExp => {
   return regex
 }
 
+export const normalizeGlob = (glob: string): string => {
+  return glob.replaceAll('\\', '/').replace(dotSlashRegex, '').replace(leadingSlashRegex, '').replace(trailingSlashRegex, '')
+}
+
+export const normalizePath = (relativePath: string): string => {
+  return relativePath.replaceAll('\\', '/').replace(dotSlashRegex, '').replace(leadingSlashRegex, '').replace(trailingSlashRegex, '')
+}
+
 export const matchesGlob = (glob: string, relativePath: string): boolean => {
-  const normalizedGlob = glob.replaceAll('\\', '/').replace(dotSlashRegex, '').replace(leadingSlashRegex, '').replace(trailingSlashRegex, '')
+  const normalizedGlob = normalizeGlob(glob)
   if (!normalizedGlob) {
     return false
   }
-  const normalizedPath = relativePath.replaceAll('\\', '/').replace(dotSlashRegex, '').replace(leadingSlashRegex, '').replace(trailingSlashRegex, '')
+  const normalizedPath = normalizePath(relativePath)
   const candidate = normalizedGlob.includes('/') ? normalizedPath : normalizedPath.slice(normalizedPath.lastIndexOf('/') + 1)
   const regex = getRegex(normalizedGlob)
   return regex.test(candidate)
