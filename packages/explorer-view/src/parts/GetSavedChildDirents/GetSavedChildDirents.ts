@@ -1,5 +1,5 @@
+import { createChildExcludedCheck } from '../CreateChildExcludedCheck/CreateChildExcludedCheck.ts'
 import * as DirentType from '../DirentType/DirentType.ts'
-import { isExcluded } from '../IsExcluded/IsExcluded.ts'
 import * as SortExplorerItems from '../SortExplorerItems/SortExplorerItems.ts'
 
 export const getSavedChildDirents = (
@@ -18,9 +18,10 @@ export const getSavedChildDirents = (
   children = SortExplorerItems.sortExplorerItems(children)
   const visible = []
   const displayRoot = path.endsWith(pathSeparator) ? path : path + pathSeparator
+  const isChildExcluded = createChildExcludedCheck(root, path, excluded)
   for (const child of children) {
     const childPath = displayRoot + child.name
-    if (isExcluded(root, childPath, excluded)) {
+    if (isChildExcluded(childPath)) {
       continue
     }
     visible.push(child)

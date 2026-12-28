@@ -1,6 +1,6 @@
 import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
+import { createChildExcludedCheck } from '../CreateChildExcludedCheck/CreateChildExcludedCheck.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
-import { isExcluded } from '../IsExcluded/IsExcluded.ts'
 import { join2 } from '../Path/Path.ts'
 
 export const getNewChildDirentsForNewDirent = async (
@@ -16,7 +16,8 @@ export const getNewChildDirentsForNewDirent = async (
   let existingChildren = items.filter((item) => item.depth === depth && item.uri.startsWith(parentPath))
   if (existingChildren.length === 0) {
     const childDirents = await FileSystem.readDirectoryCached(parentPath, applicationId)
-    const visibleChildDirents = childDirents.filter((dirent: { name: string }) => !isExcluded(root, join2(parentPath, dirent.name), excluded))
+    const isChildExcluded = createChildExcludedCheck(root, parentPath, excluded)
+    const visibleChildDirents = childDirents.filter((dirent: { name: string }) => !isChildExcluded(join2(parentPath, dirent.name)))
     existingChildren = visibleChildDirents.map((dirent: { name: string; type: number }, index: number) => ({
       depth,
       name: dirent.name,
