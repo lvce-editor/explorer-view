@@ -16,11 +16,11 @@ const welcomeMessageNode: VirtualDomNode = {
 
 const explorerClassName = MergeClassNames.mergeClassNames(ClassNames.Viewlet, ClassNames.Explorer)
 
-const getParentNode = (childCount: number): VirtualDomNode => {
+const getParentNode = (childCount: number, accessibilityEnabled: boolean): VirtualDomNode => {
   return {
     childCount,
     className: explorerClassName,
-    role: AriaRoles.None,
+    role: accessibilityEnabled ? AriaRoles.None : undefined,
     type: VirtualDomElements.Div,
   }
 }
@@ -29,6 +29,7 @@ export const getLoadErrorVirtualDom = (
   loadErrorMessage: string,
   isWide: boolean,
   showOpenAnotherFolderButton: boolean,
+  accessibilityEnabled = true,
 ): readonly VirtualDomNode[] => {
   const childCount = showOpenAnotherFolderButton ? 2 : 1
   const errorDom: readonly VirtualDomNode[] = [
@@ -56,6 +57,6 @@ export const getLoadErrorVirtualDom = (
         text(ExplorerStrings.openAnotherFolder()),
       ]
     : []
-  const parentNode = getParentNode(1)
+  const parentNode = getParentNode(1, accessibilityEnabled)
   return [parentNode, ...errorDom, ...buttonDom]
 }

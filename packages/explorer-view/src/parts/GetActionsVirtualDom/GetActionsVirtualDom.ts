@@ -6,15 +6,15 @@ import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEven
 import * as GetActionVirtualDom from '../GetActionVirtualDom/GetActionVirtualDom.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 
-export const getActionsVirtualDom = (actions: readonly ViewletAction[]): readonly VirtualDomNode[] => {
+export const getActionsVirtualDom = (actions: readonly ViewletAction[], accessibilityEnabled = true): readonly VirtualDomNode[] => {
   return [
     {
       childCount: actions.length,
       className: ClassNames.Actions,
       onClick: DomEventListenerFunctions.HandleButtonClick,
-      role: AriaRoles.ToolBar,
+      role: accessibilityEnabled ? AriaRoles.ToolBar : undefined,
       type: VirtualDomElements.Div,
     },
-    ...actions.flatMap(GetActionVirtualDom.getActionVirtualDom),
+    ...actions.flatMap((action) => GetActionVirtualDom.getActionVirtualDom(action, accessibilityEnabled)),
   ]
 }

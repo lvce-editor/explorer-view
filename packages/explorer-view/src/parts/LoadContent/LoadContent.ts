@@ -34,7 +34,7 @@ const getExpandedPaths = (
 
 export const loadContent = async (state: ExplorerState, savedState: any): Promise<ExplorerState> => {
   const { applicationId, assetDir, expandedPaths: currentExpandedPaths, height, itemHeight, platform, root: currentRoot } = state
-  const { confirmDelete, excluded, gitIgnoreDecorations, preserveExpandState, sourceControlDecorations, useChevrons } =
+  const { accessibilityEnabled, confirmDelete, excluded, gitIgnoreDecorations, preserveExpandState, sourceControlDecorations, useChevrons } =
     await GetSettings.getSettings()
   const workspaceUri = await GetWorkspaceUri.getWorkspaceUri(applicationId)
   const root = GetSavedRoot.getSavedRoot(savedState, workspaceUri)
@@ -67,6 +67,7 @@ export const loadContent = async (state: ExplorerState, savedState: any): Promis
     )
     return {
       ...state,
+      accessibilityEnabled,
       confirmDelete,
       decorations,
       deltaY,
@@ -92,6 +93,7 @@ export const loadContent = async (state: ExplorerState, savedState: any): Promis
     const errorMessage = GetFriendlyErrorMessage.getFriendlyErrorMessage(GetErrorMessage.getErrorMessage(error), errorCode)
     return {
       ...state,
+      accessibilityEnabled,
       confirmDelete,
       errorCode,
       errorMessage,

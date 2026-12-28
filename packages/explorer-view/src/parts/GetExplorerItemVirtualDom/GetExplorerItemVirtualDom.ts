@@ -15,7 +15,11 @@ const getTitle = (path: string): string => {
   return path
 }
 
-export const getExplorerItemVirtualDom = (item: VisibleExplorerItem, editingSessionId = 0): readonly VirtualDomNode[] => {
+export const getExplorerItemVirtualDom = (
+  item: VisibleExplorerItem,
+  editingSessionId = 0,
+  accessibilityEnabled = true,
+): readonly VirtualDomNode[] => {
   const {
     ariaExpanded,
     chevron,
@@ -35,21 +39,22 @@ export const getExplorerItemVirtualDom = (item: VisibleExplorerItem, editingSess
     uri,
   } = item
   const chevronDom = GetChevronVirtualDom.getChevronVirtualDom(chevron)
-  const fileIconDom = icon ? [GetFileIconVirtualDom.getFileIconVirtualDom(icon)] : []
+  const fileIconDom = icon ? [GetFileIconVirtualDom.getFileIconVirtualDom(icon, accessibilityEnabled)] : []
+  // Aria values are set to undefined when accessibility is disabled, so the renderer removes any attribute it already rendered.
   return [
     {
-      ariaExpanded,
-      ariaLabel: name,
-      ariaLevel: depth,
-      ariaPosInSet: posInSet,
-      ariaSelected: selected ? 'true' : undefined,
-      ariaSetSize: setSize,
+      ariaExpanded: accessibilityEnabled ? ariaExpanded : undefined,
+      ariaLabel: accessibilityEnabled ? name : undefined,
+      ariaLevel: accessibilityEnabled ? depth : undefined,
+      ariaPosInSet: accessibilityEnabled ? posInSet : undefined,
+      ariaSelected: accessibilityEnabled && selected ? 'true' : undefined,
+      ariaSetSize: accessibilityEnabled ? setSize : undefined,
       childCount: 2 + chevronDom.length,
       className,
       'data-index': index,
       draggable: true,
       id,
-      role: AriaRoles.TreeItem,
+      role: accessibilityEnabled ? AriaRoles.TreeItem : undefined,
       title: getTitle(uri),
       type: VirtualDomElements.Div,
     },
@@ -60,7 +65,7 @@ export const getExplorerItemVirtualDom = (item: VisibleExplorerItem, editingSess
       type: VirtualDomElements.Div,
     },
     ...fileIconDom,
-    ...GetInputDom.getInputDom(isEditing, hasEditingError, editingSessionId),
+    ...GetInputDom.getInputDom(isEditing, hasEditingError, editingSessionId, accessibilityEnabled),
     ...GetLabelDom.getLabelDom(isEditing, name, isCut || isIgnored),
   ]
 }

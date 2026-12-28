@@ -36,7 +36,10 @@ export const renderWithHeader = async (uid: number): Promise<RenderWithHeaderRes
   ExplorerStates.set(uid, scheduledState, newState, scheduledState)
   const commands = ApplyRender.applyRender(oldState, scheduledState, diffResult)
   const title = getSafeTitle(scheduledState)
-  const actionsDom = GetActionsVirtualDom.getActionsVirtualDom(GetActions.getActions(scheduledState.root, scheduledState.isReadonly))
+  const actionsDom = GetActionsVirtualDom.getActionsVirtualDom(
+    GetActions.getActions(scheduledState.root, scheduledState.isReadonly),
+    scheduledState.accessibilityEnabled,
+  )
   const actionsKey = JSON.stringify(actionsDom)
   const previous = ExplorerStates.getRenderedHeader(uid)
   const isTitleChanged = previous?.title !== title

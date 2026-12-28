@@ -51,6 +51,7 @@ test('handleDropRootElectron opens dropped folder as workspace when workspace is
     ['Preferences.get', 'explorer.gitIgnoreDecorations'],
     ['Preferences.get', 'explorer.preserveExpandState'],
     ['Preferences.get', 'explorer.sourceControlDecorations'],
+    ['Preferences.get', 'accessibility.enabled'],
     ['Workspace.getUri'],
     ['FileSystem.isReadonly', 'file:///home/simon/dotfiles'],
     ['FileSystem.readDirWithFileTypes', 'file:///home/simon/dotfiles'],

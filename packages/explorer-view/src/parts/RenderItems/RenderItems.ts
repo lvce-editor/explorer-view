@@ -42,6 +42,7 @@ export const renderItems = (oldState: ExplorerState, newState: ExplorerState): a
     editingSessionId,
     workspaceProgressMessage,
     isNativeDragEnabled(newState),
+    newState.accessibilityEnabled,
   )
   return [ViewletCommand.SetDom2, newState.uid, dom]
 }

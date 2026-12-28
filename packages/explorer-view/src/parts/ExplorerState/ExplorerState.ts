@@ -5,6 +5,7 @@ import type { RawDirent } from '../RawDirent/RawDirent.ts'
 import type { VisibleExplorerItem } from '../VisibleExplorerItem/VisibleExplorerItem.ts'
 
 export interface ExplorerState {
+  readonly accessibilityEnabled: boolean
   readonly applicationId?: string
   readonly assetDir: string
   readonly chevronSpace: number
