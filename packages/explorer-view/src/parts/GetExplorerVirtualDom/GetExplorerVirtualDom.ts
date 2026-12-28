@@ -14,11 +14,11 @@ import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts
 
 const explorerClassName = MergeClassNames.mergeClassNames(ClassNames.Viewlet, ClassNames.Explorer)
 
-const getParentNode = (childCount: number): VirtualDomNode => {
+const getParentNode = (childCount: number, accessibilityEnabled: boolean): VirtualDomNode => {
   return {
     childCount,
     className: explorerClassName,
-    role: AriaRoles.None,
+    role: accessibilityEnabled ? AriaRoles.None : undefined,
     type: VirtualDomElements.Div,
   }
 }
@@ -49,24 +49,33 @@ export const getExplorerVirtualDom = (
   editingSessionId = 0,
   workspaceProgressMessage = '',
   nativeDrag = false,
+  accessibilityEnabled = true,
 ): readonly VirtualDomNode[] => {
   if (workspaceProgressMessage) {
-    return GetWorkspaceProgressVirtualDom.getWorkspaceProgressVirtualDom(workspaceProgressMessage)
+    return GetWorkspaceProgressVirtualDom.getWorkspaceProgressVirtualDom(workspaceProgressMessage, accessibilityEnabled)
   }
   if (!root) {
     return GetExplorerWelcomeVirtualDom.getExplorerWelcomeVirtualDom(isWide, dropTargets)
   }
   if (loadErrorMessage) {
-    return GetLoadErrorVirtualDom.getLoadErrorVirtualDom(loadErrorMessage, isWide, showOpenAnotherFolderButton)
+    return GetLoadErrorVirtualDom.getLoadErrorVirtualDom(loadErrorMessage, isWide, showOpenAnotherFolderButton, accessibilityEnabled)
   }
   const scrollBarHeight = GetScrollBarSize.getScrollBarSize(height, contentHeight, 20)
   const scrollBarDom = GetScrollBarVirtualDom.getScrollBarVirtualDom(scrollBarHeight)
   const errorDom = GetErrorMessageDom.getErrorMessageDom(editingErrorMessage)
   const childCount = getChildCount(scrollBarDom.length, errorDom.length)
-  const parentNode = getParentNode(childCount)
+  const parentNode = getParentNode(childCount, accessibilityEnabled)
   const dom: readonly VirtualDomNode[] = [
     parentNode,
-    ...GetListItemsVirtualDom.getListItemsVirtualDom(visibleItems, focusedIndex, focused, dropTargets, editingSessionId, nativeDrag),
+    ...GetListItemsVirtualDom.getListItemsVirtualDom(
+      visibleItems,
+      focusedIndex,
+      focused,
+      dropTargets,
+      editingSessionId,
+      nativeDrag,
+      accessibilityEnabled,
+    ),
     ...scrollBarDom,
     ...errorDom,
   ]

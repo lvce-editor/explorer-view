@@ -23,6 +23,7 @@ export const create = (
   ConfirmPrompt.setIsTest(isTest)
   const state: ExplorerState = {
     ...(applicationId !== undefined && { applicationId }),
+    accessibilityEnabled: true,
     assetDir,
     chevronSpace: 22,
     compareSourceUri: '',

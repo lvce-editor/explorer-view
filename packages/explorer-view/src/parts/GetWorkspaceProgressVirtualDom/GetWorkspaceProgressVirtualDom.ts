@@ -5,20 +5,26 @@ import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 
-const parentNode: VirtualDomNode = {
-  childCount: 1,
-  className: MergeClassNames.mergeClassNames(ClassNames.Viewlet, ClassNames.Explorer),
-  role: AriaRoles.None,
-  type: VirtualDomElements.Div,
+const explorerClassName = MergeClassNames.mergeClassNames(ClassNames.Viewlet, ClassNames.Explorer)
+
+const getParentNode = (accessibilityEnabled: boolean): VirtualDomNode => {
+  return {
+    childCount: 1,
+    className: explorerClassName,
+    role: accessibilityEnabled ? AriaRoles.None : undefined,
+    type: VirtualDomElements.Div,
+  }
 }
 
-const messageNode: VirtualDomNode = {
-  childCount: 1,
-  className: ClassNames.WelcomeMessage,
-  role: AriaRoles.Status,
-  type: VirtualDomElements.P,
+const getMessageNode = (accessibilityEnabled: boolean): VirtualDomNode => {
+  return {
+    childCount: 1,
+    className: ClassNames.WelcomeMessage,
+    role: accessibilityEnabled ? AriaRoles.Status : undefined,
+    type: VirtualDomElements.P,
+  }
 }
 
-export const getWorkspaceProgressVirtualDom = (message: string): readonly VirtualDomNode[] => {
-  return [parentNode, messageNode, text(message)]
+export const getWorkspaceProgressVirtualDom = (message: string, accessibilityEnabled = true): readonly VirtualDomNode[] => {
+  return [getParentNode(accessibilityEnabled), getMessageNode(accessibilityEnabled), text(message)]
 }

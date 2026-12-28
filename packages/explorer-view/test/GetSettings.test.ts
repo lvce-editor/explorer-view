@@ -10,6 +10,7 @@ test('getSettings - useChevrons true', async () => {
   })
   const settings = await getSettings()
   expect(settings).toStrictEqual({
+    accessibilityEnabled: true,
     confirmDelete: true,
     confirmPaste: false,
     excluded: [],
@@ -26,6 +27,7 @@ test('getSettings - useChevrons true', async () => {
     ['Preferences.get', 'explorer.gitIgnoreDecorations'],
     ['Preferences.get', 'explorer.preserveExpandState'],
     ['Preferences.get', 'explorer.sourceControlDecorations'],
+    ['Preferences.get', 'accessibility.enabled'],
   ])
 })
 
@@ -49,6 +51,7 @@ test('getSettings - useChevrons false', async () => {
   })
   const settings = await getSettings()
   expect(settings).toStrictEqual({
+    accessibilityEnabled: true,
     confirmDelete: true,
     confirmPaste: false,
     excluded: ['**/.git'],
@@ -65,6 +68,7 @@ test('getSettings - useChevrons false', async () => {
     ['Preferences.get', 'explorer.gitIgnoreDecorations'],
     ['Preferences.get', 'explorer.preserveExpandState'],
     ['Preferences.get', 'explorer.sourceControlDecorations'],
+    ['Preferences.get', 'accessibility.enabled'],
   ])
 })
 
@@ -76,6 +80,7 @@ test('getSettings - useChevrons undefined', async () => {
   })
   const settings = await getSettings()
   expect(settings).toStrictEqual({
+    accessibilityEnabled: true,
     confirmDelete: true,
     confirmPaste: false,
     excluded: [],
@@ -92,6 +97,7 @@ test('getSettings - useChevrons undefined', async () => {
     ['Preferences.get', 'explorer.gitIgnoreDecorations'],
     ['Preferences.get', 'explorer.preserveExpandState'],
     ['Preferences.get', 'explorer.sourceControlDecorations'],
+    ['Preferences.get', 'accessibility.enabled'],
   ])
 })
 
@@ -114,5 +120,6 @@ test('getSettings - confirmDelete false', async () => {
     ['Preferences.get', 'explorer.gitIgnoreDecorations'],
     ['Preferences.get', 'explorer.preserveExpandState'],
     ['Preferences.get', 'explorer.sourceControlDecorations'],
+    ['Preferences.get', 'accessibility.enabled'],
   ])
 })

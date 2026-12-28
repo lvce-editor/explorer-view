@@ -1,6 +1,7 @@
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 
 export const createDefaultState = (): ExplorerState => ({
+  accessibilityEnabled: true,
   assetDir: '',
   chevronSpace: 22,
   compareSourceUri: '',

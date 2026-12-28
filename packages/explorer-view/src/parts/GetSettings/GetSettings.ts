@@ -19,7 +19,10 @@ export const getSettings = async (): Promise<Settings> => {
   const preserveExpandState = preserveExpandStateRaw === false ? false : true
   const sourceControlDecorationsRaw = await RendererWorker.getPreference('explorer.sourceControlDecorations')
   const sourceControlDecorations = sourceControlDecorationsRaw === false ? false : true
+  const accessibilityEnabledRaw = await RendererWorker.getPreference('accessibility.enabled')
+  const accessibilityEnabled = accessibilityEnabledRaw === false ? false : true
   return {
+    accessibilityEnabled,
     confirmDelete,
     confirmPaste,
     excluded,

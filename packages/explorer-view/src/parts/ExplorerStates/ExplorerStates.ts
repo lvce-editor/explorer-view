@@ -108,6 +108,7 @@ const enqueueCommand = async (id: number, command: () => Promise<CommandRunResul
 
 const hasSameVisibleExplorerItemInputs = (oldState: ExplorerState, newState: ExplorerState): boolean => {
   return (
+    oldState.accessibilityEnabled === newState.accessibilityEnabled &&
     oldState.items === newState.items &&
     oldState.minLineY === newState.minLineY &&
     oldState.height === newState.height &&

@@ -31,11 +31,12 @@ export const getListItemsVirtualDom = (
   dropTargets: readonly number[],
   editingSessionId = 0,
   nativeDrag = false,
+  accessibilityEnabled = true,
 ): readonly VirtualDomNode[] => {
   const dom: readonly VirtualDomNode[] = [
     {
-      ariaActiveDescendant: getActiveDescendant(focusedIndex),
-      ariaLabel: ExplorerStrings.filesExplorer(),
+      ariaActiveDescendant: accessibilityEnabled ? getActiveDescendant(focusedIndex) : undefined,
+      ariaLabel: accessibilityEnabled ? ExplorerStrings.filesExplorer() : undefined,
       childCount: visibleItems.length,
       className: getClassName(focused, focusedIndex, dropTargets),
       onBlur: DomEventListenerFunctions.HandleListBlur,
@@ -52,7 +53,7 @@ export const getListItemsVirtualDom = (
       onPointerDown: DomEventListenerFunctions.HandlePointerDown,
       onPointerUp: DomEventListenerFunctions.HandlePointerUp,
       onWheel: DomEventListenerFunctions.HandleWheel,
-      role: AriaRoles.Tree,
+      role: accessibilityEnabled ? AriaRoles.Tree : undefined,
       tabIndex: TabIndex.Focusable,
       type: VirtualDomElements.Div,
       // onKeyDown: DomEventListenerFunctions.HandleListKeyDown,
@@ -60,7 +61,7 @@ export const getListItemsVirtualDom = (
     ...visibleItems.flatMap((item, index) => {
       const visibleItem =
         index === 0 ? { ...item, className: MergeClassNames.mergeClassNames(item.className, ClassNames.ExplorerFirstTreeItem) } : item
-      return GetExplorerItemVirtualDom.getExplorerItemVirtualDom(visibleItem, editingSessionId)
+      return GetExplorerItemVirtualDom.getExplorerItemVirtualDom(visibleItem, editingSessionId, accessibilityEnabled)
     }),
   ]
   return dom

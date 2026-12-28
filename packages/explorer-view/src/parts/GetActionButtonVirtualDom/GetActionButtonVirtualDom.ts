@@ -4,7 +4,7 @@ import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as GetIconVirtualDom from '../GetIconVirtualDom/GetIconVirtualDom.ts'
 import * as VirtualDomElements from '../VirtualDomElements/VirtualDomElements.ts'
 
-export const getActionButtonVirtualDom = (action: ViewletAction): readonly VirtualDomNode[] => {
+export const getActionButtonVirtualDom = (action: ViewletAction, accessibilityEnabled = true): readonly VirtualDomNode[] => {
   const { icon = '', id, name } = action
   return [
     {
@@ -14,6 +14,6 @@ export const getActionButtonVirtualDom = (action: ViewletAction): readonly Virtu
       title: id,
       type: VirtualDomElements.Button,
     },
-    GetIconVirtualDom.getIconVirtualDom(icon),
+    GetIconVirtualDom.getIconVirtualDom(icon, VirtualDomElements.Div, accessibilityEnabled),
   ]
 }
