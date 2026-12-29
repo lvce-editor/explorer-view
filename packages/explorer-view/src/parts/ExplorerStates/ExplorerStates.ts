@@ -260,13 +260,19 @@ const syncGitIgnoreWatcher = async (uid: number, state: ExplorerState): Promise<
   }
 }
 
+// For example a refresh that read the previous workspace folder and finishes after another folder was opened.
+const isForPreviousRoot = (startState: ExplorerState, commandState: ExplorerState, currentState: ExplorerState): boolean => {
+  const { root } = startState
+  return commandState.root === root && currentState.root !== root
+}
+
 const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean): ((id: number, ...args: T) => Promise<void>) => {
   const runCommand = async (id: number, ...args: T): Promise<CommandRunResult> => {
     const { newState } = get(id)
     const commandState = await fn(newState, ...args)
     const completion = CommandCompletion.take(commandState)
     const rawUpdatedState = syncExpandedPaths(commandState)
-    if (newState === rawUpdatedState) {
+    if (newState === rawUpdatedState || isForPreviousRoot(newState, rawUpdatedState, get(id).newState)) {
       return {
         completion,
       }
@@ -347,6 +353,11 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
       visibleExplorerItems,
     }
     const intermediate2 = get(id)
+    if (intermediate2.newState.root !== updatedState.root) {
+      return {
+        completion,
+      }
+    }
     set(id, intermediate2.oldState, finalState)
     return {
       completion,

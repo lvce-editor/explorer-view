@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import * as ExplorerStates from '../src/parts/ExplorerStates/ExplorerStates.ts'
@@ -290,6 +290,72 @@ test('wrapListItemCommandImmediate allows a callback while a queued command is r
 
   const { newState } = ExplorerStates.get(uid)
   expect(newState.editingValue).toBe('queued')
+})
+
+test('wrapListItemCommandImmediate keeps the opened folder when a refresh of the previous folder finishes later', async () => {
+  const uid = 9101
+  const newItems = [{ depth: 1, name: 'new.txt', selected: false, type: DirentType.File, uri: '/new/new.txt' }]
+  const oldItems = [{ depth: 1, name: 'old.txt', selected: false, type: DirentType.File, uri: '/old/old.txt' }]
+  const refreshRead = Promise.withResolvers<void>()
+  const state = {
+    ...createDefaultState(),
+    fileIconCache: { '/new/new.txt': 'icon', '/old/old.txt': 'icon' },
+    height: 100,
+    itemHeight: 20,
+    root: '/old',
+  }
+  const refresh = ExplorerStates.wrapListItemCommandImmediate(async (currentState) => {
+    await refreshRead.promise
+    return { ...currentState, items: oldItems }
+  })
+  const changeWorkspace = ExplorerStates.wrapListItemCommandImmediate((currentState) => ({ ...currentState, items: newItems, root: '/new' }))
+
+  ExplorerStates.set(uid, state, state)
+  const refreshing = refresh(uid)
+  await changeWorkspace(uid)
+  refreshRead.resolve()
+  await refreshing
+
+  const { newState } = ExplorerStates.get(uid)
+  expect(newState.root).toBe('/new')
+  expect(newState.items).toBe(newItems)
+  expect(newState.visibleExplorerItems).toHaveLength(1)
+  expect(newState.visibleExplorerItems[0].name).toBe('new.txt')
+})
+
+test('wrapListItemCommandImmediate keeps the opened folder when icons of the previous folder arrive later', async () => {
+  const uid = 9102
+  const newItems = [{ depth: 1, name: 'new.txt', selected: false, type: DirentType.File, uri: '/new/new.txt' }]
+  const oldItems = [{ depth: 1, name: 'old.txt', selected: false, type: DirentType.File, uri: '/old/old.txt' }]
+  const iconsRequested = Promise.withResolvers<void>()
+  const icons = Promise.withResolvers<readonly string[]>()
+  using _mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons'() {
+      iconsRequested.resolve()
+      return icons.promise
+    },
+  })
+  const state = {
+    ...createDefaultState(),
+    fileIconCache: { '/new/new.txt': 'icon' },
+    height: 100,
+    itemHeight: 20,
+    root: '/old',
+  }
+  const refresh = ExplorerStates.wrapListItemCommandImmediate((currentState) => ({ ...currentState, items: oldItems }))
+  const changeWorkspace = ExplorerStates.wrapListItemCommandImmediate((currentState) => ({ ...currentState, items: newItems, root: '/new' }))
+
+  ExplorerStates.set(uid, state, state)
+  const refreshing = refresh(uid)
+  await iconsRequested.promise
+  await changeWorkspace(uid)
+  icons.resolve(['old-icon'])
+  await refreshing
+
+  const { newState } = ExplorerStates.get(uid)
+  expect(newState.root).toBe('/new')
+  expect(newState.items).toBe(newItems)
+  expect(newState.visibleExplorerItems[0].name).toBe('new.txt')
 })
 
 test('wrapListItemCommand renders items before gitignore decoration reads finish', async () => {
