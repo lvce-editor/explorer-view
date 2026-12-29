@@ -5,17 +5,35 @@ import type { NativeFilesResult } from '../NativeFilesResult/NativeFilesResult.t
 import * as AdjustScrollAfterPaste from '../AdjustScrollAfterPaste/AdjustScrollAfterPaste.ts'
 import * as ApplyFileOperations from '../ApplyFileOperations/ApplyFileOperations.ts'
 import * as FileOperationType from '../FileOperationType/FileOperationType.ts'
+import * as FileSystem from '../FileSystem/FileSystem.ts'
 import { getIndex } from '../GetIndex/GetIndex.ts'
+import { isFolder } from '../IsFolder/IsFolder.ts'
 import { getBaseName, join2 } from '../Path/Path.ts'
 import { refresh } from '../Refresh/Refresh.ts'
 
-const getOperations = (toUri: string, files: readonly string[]): readonly FileOperation[] => {
+// Cut items can be hidden inside of a collapsed folder by now.
+const getIsFolder = async (items: readonly ExplorerItem[], uri: string, applicationId?: string): Promise<boolean> => {
+  try {
+    const item = items.find((item) => item.uri === uri)
+    return isFolder(item ? item.type : await FileSystem.stat(uri, applicationId))
+  } catch {
+    return false
+  }
+}
+
+const getOperations = async (
+  toUri: string,
+  files: readonly string[],
+  items: readonly ExplorerItem[],
+  applicationId?: string,
+): Promise<readonly FileOperation[]> => {
   const operations: FileOperation[] = []
   for (const file of files) {
     const baseName = getBaseName('/', file)
     const newUri = join2(toUri, baseName)
     operations.push({
       from: file,
+      isFolder: await getIsFolder(items, file, applicationId),
       path: newUri,
       type: FileOperationType.Rename,
     })
@@ -35,7 +53,7 @@ export const handlePasteCut = async (state: ExplorerState, nativeFiles: NativeFi
   const { focusedIndex, items, pathSeparator, root } = state
   // TODO root is not necessrily target uri
   const targetUri = getTargetUri(root, items, focusedIndex)
-  const operations = getOperations(targetUri, nativeFiles.files)
+  const operations = await getOperations(targetUri, nativeFiles.files, items, applicationId)
   await ApplyFileOperations.applyFileOperations(operations, applicationId)
 
   // Refresh the state after cut operations

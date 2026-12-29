@@ -9,6 +9,7 @@ import { getChildDirents } from '../GetChildDirents/GetChildDirents.ts'
 import * as GetFileOperationsRename from '../GetFileOperationsRename/GetFileOperationsRename.ts'
 import { getIndex } from '../GetIndex/GetIndex.ts'
 import { getRenameSiblingFileNames } from '../GetRenameSiblingFileNames/GetRenameSiblingFileNames.ts'
+import { isFolder } from '../IsFolder/IsFolder.ts'
 import { dirname2, join2 } from '../Path/Path.ts'
 import { treeToArray } from '../TreeToArray/TreeToArray.ts'
 import { updateTree2 } from '../UpdateTree2/UpdateTree2.ts'
@@ -31,7 +32,7 @@ export const acceptRename = async (state: ExplorerState): Promise<ExplorerState>
   if (oldUri === newUri) {
     return cancelEditRename(state, true)
   }
-  const operations = GetFileOperationsRename.getFileOperationsRename(renamedDirent.uri, editingValue)
+  const operations = GetFileOperationsRename.getFileOperationsRename(renamedDirent.uri, editingValue, isFolder(renamedDirent.type))
   const renameErrorMessage = await ApplyFileOperations.applyFileOperations(operations, applicationId)
   if (renameErrorMessage) {
     return {

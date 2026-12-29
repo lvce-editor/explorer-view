@@ -11,6 +11,7 @@ export const listen = async (): Promise<void> => {
   await Promise.all([
     RendererWorker.initializeRendererWorkerForWorker(CommandMap.commandMap),
     RendererWorker.initializeFileSystemWorker(),
+    RendererWorker.initializeExtensionManagementWorker(),
     initializeIconThemeWorker(),
     initializeSourceControlWorker(),
     initializeDragAndDropWorker(),
