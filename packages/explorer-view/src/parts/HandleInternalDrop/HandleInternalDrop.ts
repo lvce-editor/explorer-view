@@ -1,20 +1,16 @@
 import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
+import type { FileRename } from '../FileRename/FileRename.ts'
 import * as DirentType from '../DirentType/DirentType.ts'
 import * as ExplorerStrings from '../ExplorerStrings/ExplorerStrings.ts'
+import { renameWithEdits } from '../FileRenameEdits/FileRenameEdits.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
+import { isFolder } from '../IsFolder/IsFolder.ts'
 import * as Path from '../Path/Path.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
 
-interface MoveOperation {
-  readonly from: string
-  readonly path: string
-}
-
-const directoryTypes: readonly number[] = [DirentType.Directory, DirentType.DirectoryExpanded, DirentType.DirectoryExpanding]
-
 const isDirectory = (item: ExplorerItem): boolean => {
-  return directoryTypes.includes(item.type)
+  return isFolder(item.type)
 }
 
 const isDescendant = (path: string, parentPath: string, pathSeparator: string): boolean => {
@@ -52,12 +48,12 @@ const getTopLevelSourcePaths = (sourcePaths: readonly string[], pathSeparator: s
   return uniquePaths.filter((path) => uniquePaths.every((otherPath) => otherPath === path || !isDescendant(path, otherPath, pathSeparator)))
 }
 
-const getMoveOperations = (state: ExplorerState, sourcePaths: readonly string[], targetFolder: string): readonly MoveOperation[] => {
+const getMoveOperations = (state: ExplorerState, sourcePaths: readonly string[], targetFolder: string): readonly FileRename[] => {
   const { items, pathSeparator } = state
   const itemByPath = new Map(items.map((item) => [item.uri, item]))
   const existingPaths = new Set(itemByPath.keys())
   const destinationPaths = new Set<string>()
-  const operations: MoveOperation[] = []
+  const operations: FileRename[] = []
   for (const sourcePath of getTopLevelSourcePaths(sourcePaths, pathSeparator)) {
     const sourceItem = itemByPath.get(sourcePath)
     if (!sourceItem) {
@@ -77,7 +73,7 @@ const getMoveOperations = (state: ExplorerState, sourcePaths: readonly string[],
       throw new Error(ExplorerStrings.fileOrFolderAlreadyExists(sourceItem.name))
     }
     destinationPaths.add(destinationPath)
-    operations.push({ from: sourcePath, path: destinationPath })
+    operations.push({ isFolder: isDirectory(sourceItem), newUri: destinationPath, oldUri: sourcePath })
   }
   return operations
 }
@@ -104,9 +100,12 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
       dropTargets: [],
     }
   }
-  for (const operation of operations) {
-    await FileSystem.rename(operation.from, operation.path, applicationId)
+  const move = async (): Promise<void> => {
+    for (const { newUri, oldUri } of operations) {
+      await FileSystem.rename(oldUri, newUri, applicationId)
+    }
   }
+  await renameWithEdits(operations, move, applicationId)
   const expandedItems = expandTargetFolder(items, targetFolder)
   const expandedPaths = preserveExpandState ? [...new Set([...oldExpandedPaths, targetFolder])] : oldExpandedPaths
   // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it

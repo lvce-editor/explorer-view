@@ -78,13 +78,14 @@ test('file operations preserve the application through every mutation in a batch
         { path: 'memfs:///icons', type: FileOperationType.CreateFolder },
         { path, text: '{}', type: FileOperationType.CreateFile },
         { from: path, path: 'memfs:///copy.json', type: FileOperationType.Copy },
-        { from: path, path: 'memfs:///renamed.json', type: FileOperationType.Rename },
+        { from: path, isFolder: false, path: 'memfs:///renamed.json', type: FileOperationType.Rename },
         { path: 'memfs:///copy.json', type: FileOperationType.Remove },
       ],
       'source',
     ),
   ).toBe('')
   expect(rpc.invocations.map((call: readonly unknown[]) => call.slice(0, 3))).toStrictEqual([
+    ['Application.execute', 'source', 'GetActiveEditor.getOpenEditorUris'],
     ['Application.execute', 'source', 'FileSystem.mkdir'],
     ['Application.execute', 'source', 'FileSystem.writeFile'],
     ['Application.execute', 'source', 'FileSystem.copy'],

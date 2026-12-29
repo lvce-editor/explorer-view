@@ -31,6 +31,13 @@ export const writeFile = async (uri: string, content: string, applicationId?: st
   await DirectoryCache.invalidateParent(uri, applicationId)
 }
 
+/**
+Changes the content of an existing file. Without a refresh, workspace views are not updated.
+*/
+export const updateFile = async (uri: string, content: string, refresh: boolean, applicationId?: string): Promise<void> => {
+  await ApplicationRpc.invoke(applicationId, 'FileSystem.writeFile', uri, content, 'utf8', refresh)
+}
+
 export const writeBlob = async (uri: string, blob: Blob, applicationId?: string): Promise<void> => {
   await ApplicationRpc.invoke(applicationId, 'FileSystem.writeBlob', uri, blob)
   await DirectoryCache.invalidateParent(uri, applicationId)

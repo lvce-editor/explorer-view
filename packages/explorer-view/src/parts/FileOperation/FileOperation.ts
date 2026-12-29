@@ -29,6 +29,7 @@ interface FileOperationCopy extends FileOperationBase {
 
 interface FileOperationRename extends FileOperationBase {
   readonly from: string
+  readonly isFolder: boolean
   readonly path: string
   readonly type: typeof Rename
 }

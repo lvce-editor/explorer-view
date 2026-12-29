@@ -21,6 +21,7 @@ test('should return empty array when operations contain only non-copy operations
     },
     {
       from: '/home/user/old.txt',
+      isFolder: false,
       path: '/home/user/new.txt',
       type: FileOperationType.Rename,
     },
@@ -119,6 +120,7 @@ test('should handle mixed operation types with invalid copy', () => {
     },
     {
       from: 'test:///old.txt',
+      isFolder: false,
       path: 'test:///new.txt',
       type: FileOperationType.Rename,
     },

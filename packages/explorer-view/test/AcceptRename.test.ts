@@ -56,6 +56,7 @@ test('acceptRename - renames file and refreshes parent children', async () => {
     { depth: 1, name: 'c.txt', posInSet: 2, selected: false, setSize: 2, type: DirentType.File, uri: '/test/c.txt' },
   ])
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
+    ['GetActiveEditor.getOpenEditorUris'],
     ['FileSystem.rename', '/test/a.txt', '/test/b.txt'],
     ['FileSystem.readDirWithFileTypes', '/test'],
   ])
