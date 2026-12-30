@@ -46,6 +46,7 @@ export const createDefaultState = (): ExplorerState => ({
   indent: 8,
   initial: false,
   inputSource: 0,
+  isContextMenuOpen: false,
   isPointerDown: false,
   isReadonly: false,
   itemHeight: 20,

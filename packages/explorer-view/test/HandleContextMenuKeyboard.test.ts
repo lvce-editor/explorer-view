@@ -22,5 +22,6 @@ test('handleContextMenuKeyboard', async () => {
   expect(result).toStrictEqual({
     ...state,
     focused: false,
+    isContextMenuOpen: true,
   })
 })

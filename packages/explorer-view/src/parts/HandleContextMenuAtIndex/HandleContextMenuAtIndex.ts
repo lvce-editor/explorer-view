@@ -20,6 +20,8 @@ export const handleContextMenuAtIndex = async (state: ExplorerState, index: numb
     ...state,
     focused: false,
     focusedIndex: index,
+    // Moving focus into the menu blurs the list; that blur must keep the selection.
+    isContextMenuOpen: true,
     items: newItems,
   }
   ExplorerStates.set(uid, state, newState)

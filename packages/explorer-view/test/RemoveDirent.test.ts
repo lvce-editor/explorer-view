@@ -5,6 +5,8 @@ import type { ExplorerState } from '../src/parts/ExplorerState/ExplorerState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { Directory, DirectoryExpanded, File } from '../src/parts/DirentType/DirentType.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
+import { handleBlur } from '../src/parts/HandleBlur/HandleBlur.ts'
+import { handleContextMenuAtIndex } from '../src/parts/HandleContextMenuAtIndex/HandleContextMenuAtIndex.ts'
 import { removeDirent } from '../src/parts/RemoveDirent/RemoveDirent.ts'
 
 test('removeDirent - removes focused item', async () => {
@@ -482,4 +484,46 @@ test('removeDirent - continues normally when no error occurs', async () => {
   const result = await removeDirent(state)
   expect(result.items).toHaveLength(0)
   expect(result.focusedIndex).toBe(-1)
+})
+
+test('removeDirent - removes every selected item after opening the context menu on a selected item', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'ContextMenu.show2'() {},
+    'FileSystem.readDirWithFileTypes'() {
+      return []
+    },
+    'FileSystem.remove'() {
+      return
+    },
+    'IconTheme.getFileIcon'() {
+      return ''
+    },
+    'IconTheme.getFolderIcon'() {
+      return ''
+    },
+    'IconTheme.getIcons'() {
+      return []
+    },
+  })
+
+  const state: ExplorerState = {
+    ...createDefaultState(),
+    confirmDelete: false,
+    focusedIndex: 0,
+    items: [
+      { depth: 0, name: 'file1.txt', selected: true, type: File, uri: '/file1.txt' },
+      { depth: 0, name: 'file2.txt', selected: true, type: File, uri: '/file2.txt' },
+      { depth: 0, name: 'file3.txt', selected: false, type: File, uri: '/file3.txt' },
+    ],
+  }
+
+  // Same event order as the real UI: the context menu opens, then the list loses focus, then Delete runs.
+  const menuState = await handleContextMenuAtIndex(state, 1, 100, 200)
+  const blurredState = await handleBlur(menuState)
+  await removeDirent(blurredState)
+
+  expect(mockRpc.invocations.filter(([method]) => method === 'FileSystem.remove')).toStrictEqual([
+    ['FileSystem.remove', '/file1.txt'],
+    ['FileSystem.remove', '/file2.txt'],
+  ])
 })
