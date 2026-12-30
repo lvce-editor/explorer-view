@@ -54,6 +54,7 @@ export const createDefaultState = (): ExplorerState => ({
   maxIndent: 0,
   maxLineY: 0,
   minLineY: 0,
+  movingUris: [],
   nativeDragUris: [],
   padding: 10,
   parentUid: 0,

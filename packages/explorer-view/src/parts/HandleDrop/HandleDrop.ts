@@ -1,11 +1,13 @@
 import { DragAndDropWorker } from '@lvce-editor/rpc-registry'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
+import * as CommandCompletion from '../CommandCompletion/CommandCompletion.ts'
 import { getDropHandler } from '../GetDropHandler/GetDropHandler.ts'
 import { getDroppedItemsByDropId } from '../GetDroppedItems/GetDroppedItems.ts'
 import * as GetIndexFromPosition from '../GetIndexFromPosition/GetIndexFromPosition.ts'
 import { getInternalDragPaths } from '../GetInternalDragPaths/GetInternalDragPaths.ts'
 import { getNativeInternalDragPaths } from '../GetNativeInternalDragPaths/GetNativeInternalDragPaths.ts'
 import * as PlatformType from '../PlatformType/PlatformType.ts'
+import { showErrorAlert } from '../ShowErrorAlert/ShowErrorAlert.ts'
 import { VError } from '../VError/VError.ts'
 
 const clearDropTargets = (state: ExplorerState): ExplorerState => {
@@ -16,6 +18,15 @@ const clearDropTargets = (state: ExplorerState): ExplorerState => {
   return {
     ...state,
     dropTargets: [],
+  }
+}
+
+const showDropError = async (error: unknown): Promise<void> => {
+  try {
+    const message = error instanceof Error ? error.message : String(error)
+    await showErrorAlert(message.replaceAll('**', ''))
+  } catch (dialogError) {
+    console.error(new VError(dialogError, 'Failed to show drop error'))
   }
 }
 
@@ -53,6 +64,7 @@ export const handleDrop = async (initialState: ExplorerState, x: number, y: numb
     return result
   } catch (error) {
     console.error(new VError(error, 'Failed to drop files'))
-    return clearDropTargets(state)
+    // Always a new state, because the start of a move may already be rendered.
+    return CommandCompletion.set({ ...state, dropTargets: [] }, showDropError(error))
   }
 }

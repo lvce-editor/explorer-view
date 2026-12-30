@@ -8,6 +8,7 @@ import * as GetGitIgnoredUris from '../GetGitIgnoredUris/GetGitIgnoredUris.ts'
 import * as GetExplorerMaxLineY from '../GetMaxLineY/GetMaxLineY.ts'
 import * as GetVisibleExplorerItems from '../GetVisibleExplorerItems/GetVisibleExplorerItems.ts'
 import * as InputSource from '../InputSource/InputSource.ts'
+import { keepDragState } from '../KeepDragState/KeepDragState.ts'
 import { syncExpandedPaths } from '../SyncExpandedPaths/SyncExpandedPaths.ts'
 
 const { clear: clearStates, get, getCommandIds, registerCommands, set, wrapGetter } = ViewletRegistry.create<ExplorerState>()
@@ -120,6 +121,7 @@ const hasSameVisibleExplorerItemInputs = (oldState: ExplorerState, newState: Exp
     oldState.cutItems === newState.cutItems &&
     oldState.editingErrorMessage === newState.editingErrorMessage &&
     oldState.dropTargets === newState.dropTargets &&
+    oldState.movingUris === newState.movingUris &&
     oldState.fileIconCache === newState.fileIconCache &&
     oldState.decorations === newState.decorations &&
     oldState.useChevrons === newState.useChevrons &&
@@ -271,12 +273,14 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
     const { newState } = get(id)
     const commandState = await fn(newState, ...args)
     const completion = CommandCompletion.take(commandState)
-    const rawUpdatedState = syncExpandedPaths(commandState)
-    if (newState === rawUpdatedState || isForPreviousRoot(newState, rawUpdatedState, get(id).newState)) {
+    const syncedState = syncExpandedPaths(commandState)
+    const { newState: currentState } = get(id)
+    if (newState === syncedState || isForPreviousRoot(newState, syncedState, currentState)) {
       return {
         completion,
       }
     }
+    const rawUpdatedState = queued ? syncedState : keepDragState(newState, syncedState, currentState)
     const gitIgnoreInputsChanged =
       newState.items !== rawUpdatedState.items ||
       newState.root !== rawUpdatedState.root ||
@@ -291,22 +295,7 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
           }
         : rawUpdatedState,
     )
-    const {
-      cutItems,
-      decorations,
-      dropTargets,
-      editingErrorMessage,
-      editingIcon,
-      editingIndex,
-      fileIconCache,
-      focusedIndex,
-      height,
-      itemHeight,
-      items,
-      minLineY,
-      sourceControlIgnoredUris,
-      useChevrons,
-    } = updatedState
+    const { fileIconCache, height, itemHeight, items, minLineY } = updatedState
     const intermediate = get(id)
     set(id, intermediate.oldState, updatedState, intermediate.scheduledState)
     if (gitIgnoreInputsChanged) {
@@ -330,6 +319,25 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
     const maxLineY = GetExplorerMaxLineY.getExplorerMaxLineY(minLineY, height, itemHeight, items.length)
     const visible = items.slice(minLineY, maxLineY)
     const { icons, newFileIconCache } = await GetFileIcons.getFileIcons(visible, fileIconCache)
+    const intermediate2 = get(id)
+    if (intermediate2.newState.root !== updatedState.root) {
+      return {
+        completion,
+      }
+    }
+    const latestState = keepDragState(updatedState, updatedState, intermediate2.newState)
+    const {
+      cutItems,
+      decorations,
+      dropTargets,
+      editingErrorMessage,
+      editingIcon,
+      editingIndex,
+      focusedIndex,
+      movingUris,
+      sourceControlIgnoredUris,
+      useChevrons,
+    } = latestState
     const visibleExplorerItems = GetVisibleExplorerItems.getVisibleExplorerItems(
       items,
       minLineY,
@@ -341,22 +349,16 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
       useChevrons,
       dropTargets,
       editingIcon,
-      cutItems,
+      movingUris.length === 0 ? cutItems : [...cutItems, ...movingUris],
       sourceControlIgnoredUris,
       decorations,
     )
     const finalState: ExplorerState = {
-      ...updatedState,
+      ...latestState,
       fileIconCache: newFileIconCache,
       icons,
       maxLineY,
       visibleExplorerItems,
-    }
-    const intermediate2 = get(id)
-    if (intermediate2.newState.root !== updatedState.root) {
-      return {
-        completion,
-      }
     }
     set(id, intermediate2.oldState, finalState)
     return {
