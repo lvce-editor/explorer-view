@@ -16,8 +16,8 @@ interface PreparedEdits {
   readonly textDocuments: ReadonlyMap<string, OpenTextDocuments.OpenTextDocument>
 }
 
-// A provider that does not respond must not block the rename forever.
-const providerTimeout = 30_000
+// Files are moved without edits when editors or providers take longer than this.
+const prepareTimeout = 10_000
 
 const emptyEdits: PreparedEdits = { edits: [], textDocuments: new Map() }
 
@@ -30,39 +30,30 @@ const getRenamedUri = (uri: string, files: readonly FileRename[]): string => {
   return uri
 }
 
-const executeProviders = async (
-  files: readonly FileRename[],
-  textDocuments: readonly OpenTextDocuments.OpenTextDocument[],
-  applicationId?: string,
-): Promise<readonly FileRenameEdit[]> => {
-  const { promise: timeout, reject } = Promise.withResolvers<never>()
-  const timer = setTimeout(() => reject(new Error(`No response after ${providerTimeout}ms`)), providerTimeout)
-  try {
-    return await Promise.race([
-      ExtensionManagementWorker.invoke(
-        applicationId,
-        'Extensions.executeFileRenameProviders',
-        files,
-        textDocuments.map(({ text, uri }) => ({ text, uri })),
-      ),
-      timeout,
-    ])
-  } finally {
-    clearTimeout(timer)
+const getEdits = async (files: readonly FileRename[], applicationId?: string): Promise<PreparedEdits> => {
+  const textDocuments = await OpenTextDocuments.getOpenTextDocuments(applicationId)
+  const edits: readonly FileRenameEdit[] = await ExtensionManagementWorker.invoke(
+    applicationId,
+    'Extensions.executeFileRenameProviders',
+    files,
+    textDocuments.map(({ text, uri }) => ({ text, uri })),
+  )
+  return {
+    edits,
+    textDocuments: new Map(textDocuments.map((document) => [getRenamedUri(document.uri, files), document])),
   }
 }
 
 const prepareEdits = async (files: readonly FileRename[], applicationId?: string): Promise<PreparedEdits> => {
+  const { promise: timeout, reject } = Promise.withResolvers<never>()
+  const timer = setTimeout(() => reject(new Error(`No response after ${prepareTimeout}ms`)), prepareTimeout)
   try {
-    const textDocuments = await OpenTextDocuments.getOpenTextDocuments(applicationId)
-    const edits = await executeProviders(files, textDocuments, applicationId)
-    return {
-      edits,
-      textDocuments: new Map(textDocuments.map((document) => [getRenamedUri(document.uri, files), document])),
-    }
+    return await Promise.race([getEdits(files, applicationId), timeout])
   } catch (error) {
     console.warn(new VError(error, 'Failed to compute edits for renamed files'))
     return emptyEdits
+  } finally {
+    clearTimeout(timer)
   }
 }
 

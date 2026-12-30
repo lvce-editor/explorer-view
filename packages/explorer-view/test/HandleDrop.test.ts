@@ -1,5 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
-import { DragAndDropWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import { DialogWorker, DragAndDropWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { handleDrop } from '../src/parts/HandleDrop/HandleDrop.ts'
@@ -121,6 +121,9 @@ test('handleDrop - wraps internal move failures', async () => {
       throw new Error('permission denied')
     },
   })
+  using dialogRpc = DialogWorker.registerMockRpc({
+    'ConfirmPrompt.prompt': () => true,
+  })
   const state = {
     ...createDefaultState(),
     dropTargets: [0],
@@ -133,6 +136,7 @@ test('handleDrop - wraps internal move failures', async () => {
 
   await expect(handleDrop(state, 0, 0, 1)).resolves.toStrictEqual({ ...state, dropTargets: [] })
   expect(errorSpy).toHaveBeenCalledWith(new Error('Failed to drop files: permission denied'))
+  expect(dialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'permission denied', undefined]])
   errorSpy.mockRestore()
 })
 

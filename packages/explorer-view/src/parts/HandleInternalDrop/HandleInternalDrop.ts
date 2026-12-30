@@ -8,6 +8,7 @@ import * as FileSystem from '../FileSystem/FileSystem.ts'
 import { isFolder } from '../IsFolder/IsFolder.ts'
 import * as Path from '../Path/Path.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
+import { showMoveStart } from '../ShowMoveStart/ShowMoveStart.ts'
 
 const isDirectory = (item: ExplorerItem): boolean => {
   return isFolder(item.type)
@@ -88,7 +89,7 @@ const expandTargetFolder = (items: readonly ExplorerItem[], targetFolder: string
 }
 
 export const handleInternalDrop = async (state: ExplorerState, sourcePaths: readonly string[], index: number): Promise<ExplorerState> => {
-  const { applicationId, expandedPaths: oldExpandedPaths, isReadonly, items, preserveExpandState } = state
+  const { applicationId, expandedPaths: oldExpandedPaths, isReadonly, items, preserveExpandState, uid } = state
   if (isReadonly) {
     return state
   }
@@ -100,6 +101,11 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
       dropTargets: [],
     }
   }
+  // Extensions can take a while to provide edits, so the drop must be visible before.
+  await showMoveStart(
+    uid,
+    operations.map(({ oldUri }) => oldUri),
+  )
   const move = async (): Promise<void> => {
     for (const { newUri, oldUri } of operations) {
       await FileSystem.rename(oldUri, newUri, applicationId)

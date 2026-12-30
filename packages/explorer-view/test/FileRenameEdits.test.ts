@@ -202,9 +202,21 @@ test('renames files when a provider does not respond', async () => {
   })
   const rename = jest.fn(async () => {})
   const renaming = renameWithEdits([file], rename)
-  await jest.advanceTimersByTimeAsync(29_000)
+  await jest.advanceTimersByTimeAsync(9000)
   expect(rename).not.toHaveBeenCalled()
   await jest.advanceTimersByTimeAsync(1000)
+  await renaming
+  expect(rename).toHaveBeenCalledTimes(1)
+})
+
+test('renames files when an open editor does not respond', async () => {
+  jest.useFakeTimers()
+  using _rendererRpc = RendererWorker.registerMockRpc({
+    'GetActiveEditor.getOpenEditorUris': () => Promise.withResolvers<never>().promise,
+  })
+  const rename = jest.fn(async () => {})
+  const renaming = renameWithEdits([file], rename)
+  await jest.advanceTimersByTimeAsync(10_000)
   await renaming
   expect(rename).toHaveBeenCalledTimes(1)
 })
