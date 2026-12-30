@@ -68,3 +68,22 @@ test('handleContextMenuAtIndex - keeps selection when target is focused', async 
   expect(result.focusedIndex).toBe(0)
   expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
 })
+
+test('handleContextMenuAtIndex - marks the context menu as open so the focus loss keeps selection', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'ContextMenu.show2'() {},
+  })
+
+  const state: ExplorerState = {
+    ...createDefaultState(),
+    items: [
+      { depth: 1, name: 'a.txt', selected: true, type: DirentType.File, uri: '/a.txt' },
+      { depth: 1, name: 'b.txt', selected: true, type: DirentType.File, uri: '/b.txt' },
+    ],
+  }
+
+  const result = await handleContextMenuAtIndex(state, 1, 100, 200)
+
+  expect(result.isContextMenuOpen).toBe(true)
+  expect(mockRpc.invocations).toStrictEqual([['ContextMenu.show2', 1, 4, 100, 200, { menuId: 4 }]])
+})

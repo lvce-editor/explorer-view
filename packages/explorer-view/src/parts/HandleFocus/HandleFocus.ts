@@ -9,5 +9,6 @@ export const handleFocus = (state: ExplorerState): Promise<ExplorerState> => {
   return Promise.resolve({
     ...state,
     focus: FocusId.List,
+    isContextMenuOpen: false,
   })
 }

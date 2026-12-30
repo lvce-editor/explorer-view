@@ -68,6 +68,7 @@ export const create = (
     indent: 8,
     initial: true,
     inputSource: 0,
+    isContextMenuOpen: false,
     isPointerDown: false,
     isReadonly: false,
     itemHeight: Height.ListItem,

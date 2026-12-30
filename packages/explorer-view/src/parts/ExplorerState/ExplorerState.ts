@@ -60,6 +60,7 @@ export interface ExplorerState {
   readonly indent: number
   readonly initial: boolean
   readonly inputSource: number
+  readonly isContextMenuOpen: boolean
   readonly isPointerDown: boolean
   readonly isReadonly: boolean
   readonly itemHeight: number

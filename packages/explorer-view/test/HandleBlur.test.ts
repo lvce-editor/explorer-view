@@ -70,3 +70,38 @@ test.skip('handleBlur - when editing, keeps state unchanged', async () => {
     ],
   ])
 })
+
+test('handleBlur - when not caused by the context menu, clears selection', async () => {
+  const state: ExplorerState = {
+    ...createDefaultState(),
+    focusedIndex: 0,
+    items: [
+      { depth: 0, name: 'a.txt', selected: true, type: DirentType.File, uri: '/a.txt' },
+      { depth: 0, name: 'b.txt', selected: true, type: DirentType.File, uri: '/b.txt' },
+    ],
+  }
+  const newState = await handleBlur(state)
+  expect(newState.items.map((item) => item.selected)).toStrictEqual([false, false])
+  expect(newState.focusedIndex).toBe(0)
+})
+
+test('handleBlur - when caused by the context menu, keeps selection and focused index', async () => {
+  const state: ExplorerState = {
+    ...createDefaultState(),
+    focus: FocusId.List,
+    focused: false,
+    focusedIndex: 1,
+    isContextMenuOpen: true,
+    items: [
+      { depth: 0, name: 'a.txt', selected: true, type: DirentType.File, uri: '/a.txt' },
+      { depth: 0, name: 'b.txt', selected: true, type: DirentType.File, uri: '/b.txt' },
+      { depth: 0, name: 'c.txt', selected: false, type: DirentType.File, uri: '/c.txt' },
+    ],
+  }
+  const newState = await handleBlur(state)
+  expect(newState.items.map((item) => item.selected)).toStrictEqual([true, true, false])
+  expect(newState.focusedIndex).toBe(1)
+  expect(newState.focus).toBe(FocusId.None)
+  expect(newState.focused).toBe(false)
+  expect(newState.isContextMenuOpen).toBe(false)
+})
