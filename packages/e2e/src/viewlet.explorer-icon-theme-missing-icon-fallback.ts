@@ -8,7 +8,7 @@ export const skip = 1
 export const test: Test = async ({ expect, Extension, FileSystem, IconTheme, Locator, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/sample.icon-theme')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await IconTheme.setIconTheme('test-icon-theme')
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/unknown.ext`, '')

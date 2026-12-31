@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'viewlet.explorer.open-directory-cache'
 
 export const test: Test = async ({ Command, expect, Explorer, Extension, FileSystem, Locator, Workspace }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.directory-cache'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.directory-cache'))
   const root = 'extension-host://directory-cache://host/workspace'
   await Workspace.setUri(root)
   const version = await Command.execute('FileSystem.getDirectoryVersion', root)

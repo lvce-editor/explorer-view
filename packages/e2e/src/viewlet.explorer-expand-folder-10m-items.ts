@@ -7,7 +7,7 @@ export const skip = 1
 export const test: Test = async ({ expect, Explorer, Extension, Locator, Workspace }) => {
   // arrange
   const extensionUri = import.meta.resolve('../fixtures/sample.file-system-provider-expand-folder-10m-items')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   const workspacePath = 'extension-host://xyz://'
   await Workspace.setUri(workspacePath)
 

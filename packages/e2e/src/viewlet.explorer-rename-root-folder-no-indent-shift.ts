@@ -14,7 +14,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Icon
   await FileSystem.mkdir(`${tmpDir}/folder-a`)
   await FileSystem.writeFile(`${tmpDir}/file.txt`, '')
   const extensionUri = import.meta.resolve('../fixtures/sample.icon-theme')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await Workspace.setUri(tmpDir)
   await IconTheme.setIconTheme('test-icon-theme')
 

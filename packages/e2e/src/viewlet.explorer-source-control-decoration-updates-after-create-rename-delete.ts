@@ -11,7 +11,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
     'explorer.sourceControlDecorations': true,
   })
   const uri = import.meta.resolve('../fixtures/sample.source-control-decoration')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const tmpDir = 'extension-host://xyz://'
   await FileSystem.setFiles([
     { content: '', uri: `${tmpDir}/tracked.txt` },
