@@ -1,4 +1,5 @@
 import { ViewletCommand } from '@lvce-editor/constants'
+import * as ExplorerStates from '../ExplorerStates/ExplorerStates.ts'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 
 // Focus depends on what renderer worker does with other views, so it is applied when renderer worker commits it.
@@ -14,7 +15,14 @@ export const queueRenderCommands = async (uid: number, commands: readonly any[],
     return rendererWorkerCommands
   }
   const applyIfMounted = !isFirstRender && !commands.some(isFocusCommand)
-  const transactionId = await RendererProcess.invoke('Viewlet.queueCommands', uid, rendererProcessCommands, applyIfMounted)
+  let transactionId: number
+  try {
+    transactionId = await RendererProcess.invoke('Viewlet.queueCommands', uid, rendererProcessCommands, applyIfMounted)
+  } catch (error) {
+    // The renderer process did not receive the css, so the next render must send it again.
+    ExplorerStates.clearRenderedCss(uid)
+    throw error
+  }
   if (transactionId === 0) {
     // Already applied, or applied together with an earlier batch that is waiting for its commit.
     return rendererWorkerCommands
