@@ -371,7 +371,7 @@ test('removeDirent - shows error message when file operation fails', async () =>
   })
   RendererWorker.registerMockRpc({
     'FileSystem.readDirWithFileTypes'() {
-      return []
+      return [{ name: 'file1.txt', type: File }]
     },
     'FileSystem.remove'() {
       throw new Error('Permission denied')
@@ -395,7 +395,8 @@ test('removeDirent - shows error message when file operation fails', async () =>
   }
 
   const result = await removeDirent(state)
-  expect(result).toBe(state)
+  expect(result.items).toStrictEqual([expect.objectContaining({ name: 'file1.txt' })])
+  expect(result.focusedIndex).toBe(0)
   expect(confirmFn).toHaveBeenCalledWith('Error: Permission denied Error code: E_EXPLORER_FILE_OPERATION_FAILED.')
   expect(consoleErrorSpy).toHaveBeenCalledTimes(1)
   expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -406,7 +407,7 @@ test('removeDirent - shows error message when file operation fails', async () =>
   consoleErrorSpy.mockRestore()
 })
 
-test('removeDirent - shows error message for multiple files when operation fails', async () => {
+test('removeDirent - shows error message and the remaining files when one of multiple operations fails', async () => {
   const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
   const confirmFn = jest.fn()
   confirmFn.mockImplementation(() => true)
@@ -415,12 +416,16 @@ test('removeDirent - shows error message for multiple files when operation fails
       return confirmFn(message)
     },
   })
+  const names = ['file1.txt', 'file2.txt']
   RendererWorker.registerMockRpc({
     'FileSystem.readDirWithFileTypes'() {
-      return []
+      return names.map((name) => ({ name, type: File }))
     },
-    'FileSystem.remove'() {
-      throw new Error('Access denied')
+    'FileSystem.remove'(uri: string) {
+      if (uri === '/file2.txt') {
+        throw new Error('Access denied')
+      }
+      names.shift()
     },
     'IconTheme.getFileIcon'() {
       return ''
@@ -444,7 +449,7 @@ test('removeDirent - shows error message for multiple files when operation fails
   }
 
   const result = await removeDirent(state)
-  expect(result).toBe(state)
+  expect(result.items).toStrictEqual([expect.objectContaining({ name: 'file2.txt' })])
   expect(confirmFn).toHaveBeenCalledWith('Error: Access denied Error code: E_EXPLORER_FILE_OPERATION_FAILED.')
   expect(consoleErrorSpy).toHaveBeenCalledTimes(1)
   expect(consoleErrorSpy).toHaveBeenCalledWith(

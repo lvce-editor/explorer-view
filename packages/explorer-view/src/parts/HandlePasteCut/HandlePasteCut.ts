@@ -4,9 +4,11 @@ import type { FileOperation } from '../FileOperation/FileOperation.ts'
 import type { NativeFilesResult } from '../NativeFilesResult/NativeFilesResult.ts'
 import * as AdjustScrollAfterPaste from '../AdjustScrollAfterPaste/AdjustScrollAfterPaste.ts'
 import * as ApplyFileOperations from '../ApplyFileOperations/ApplyFileOperations.ts'
+import * as ExplorerStrings from '../ExplorerStrings/ExplorerStrings.ts'
 import * as FileOperationType from '../FileOperationType/FileOperationType.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
 import { getIndex } from '../GetIndex/GetIndex.ts'
+import { getParentFolder } from '../GetParentFolder/GetParentFolder.ts'
 import { isFolder } from '../IsFolder/IsFolder.ts'
 import { getBaseName, join2 } from '../Path/Path.ts'
 import { refresh } from '../Refresh/Refresh.ts'
@@ -42,19 +44,21 @@ const getOperations = async (
   return operations
 }
 
-const getTargetUri = (root: string, items: readonly ExplorerItem[], index: number): string => {
-  if (index === -1) {
-    return root
-  }
-  return items[index].uri
+const isSameOrDescendant = (uri: string, folder: string): boolean => {
+  return uri === folder || uri.startsWith(`${folder}/`)
 }
 
 export const handlePasteCut = async (state: ExplorerState, nativeFiles: NativeFilesResult): Promise<ExplorerState> => {
   const { applicationId } = state
   const { focusedIndex, items, pathSeparator, root } = state
-  // TODO root is not necessrily target uri
-  const targetUri = getTargetUri(root, items, focusedIndex)
-  const operations = await getOperations(targetUri, nativeFiles.files, items, applicationId)
+  const targetUri = getParentFolder(items, focusedIndex, root, pathSeparator)
+  const ownFolder = nativeFiles.files.find((file) => isSameOrDescendant(targetUri, file))
+  if (ownFolder) {
+    return showOperationError(state, ExplorerStrings.cannotMoveFolderIntoSubfolderOfItself(getBaseName('/', ownFolder)))
+  }
+  const allOperations = await getOperations(targetUri, nativeFiles.files, items, applicationId)
+  // Files that are already in the target folder stay where they are.
+  const operations = allOperations.filter((operation) => operation.type !== FileOperationType.Rename || operation.from !== operation.path)
   const errorMessage = await ApplyFileOperations.applyFileOperations(operations, applicationId)
 
   // Refresh the state after cut operations
@@ -65,9 +69,8 @@ export const handlePasteCut = async (state: ExplorerState, nativeFiles: NativeFi
   }
 
   // Focus on the first pasted file and adjust scroll position
-  if (nativeFiles.files.length > 0) {
-    const firstPastedFile = nativeFiles.files[0]
-    const targetPath = `${root}${pathSeparator}${getBaseName(pathSeparator, firstPastedFile)}`
+  if (allOperations.length > 0) {
+    const targetPath = allOperations[0].path
     const pastedFileIndex = getIndex(latestState.items, targetPath)
     if (pastedFileIndex !== -1) {
       const adjustedState = AdjustScrollAfterPaste.adjustScrollAfterPaste(latestState, pastedFileIndex)
