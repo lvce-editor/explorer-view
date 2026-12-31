@@ -1,3 +1,4 @@
+import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import * as ApplyFileOperations from '../ApplyFileOperations/ApplyFileOperations.ts'
 import { cancelEditRename } from '../CancelEditRename/CancelEditRename.ts'
@@ -9,6 +10,7 @@ import { getChildDirents } from '../GetChildDirents/GetChildDirents.ts'
 import * as GetFileOperationsRename from '../GetFileOperationsRename/GetFileOperationsRename.ts'
 import { getIndex } from '../GetIndex/GetIndex.ts'
 import { getRenameSiblingFileNames } from '../GetRenameSiblingFileNames/GetRenameSiblingFileNames.ts'
+import { handleAcceptedEditError } from '../HandleAcceptedEditError/HandleAcceptedEditError.ts'
 import { isFolder } from '../IsFolder/IsFolder.ts'
 import { dirname2, join2 } from '../Path/Path.ts'
 import { treeToArray } from '../TreeToArray/TreeToArray.ts'
@@ -41,7 +43,12 @@ export const acceptRename = async (state: ExplorerState): Promise<ExplorerState>
       editingErrorMessage: renameErrorMessage,
     }
   }
-  const children = await getChildDirents(pathSeparator, dirname, renamedDirent.depth - 1, excluded, root, applicationId)
+  let children: readonly ExplorerItem[]
+  try {
+    children = await getChildDirents(pathSeparator, dirname, renamedDirent.depth - 1, excluded, root, applicationId)
+  } catch (error) {
+    return handleAcceptedEditError(state, error)
+  }
   const tree = createTree(items, root)
   const update = computeExplorerRenamedDirentUpdate(root, dirname, oldUri, children, tree, newUri)
   const newTree = updateTree2(tree, update)
@@ -50,6 +57,7 @@ export const acceptRename = async (state: ExplorerState): Promise<ExplorerState>
   return {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
+    editingErrorMessage: '',
     editingIcon: '',
     editingIndex: -1,
     editingSelectionEnd: 0,

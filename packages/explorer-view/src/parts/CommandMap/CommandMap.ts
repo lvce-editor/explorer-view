@@ -56,6 +56,7 @@ import * as HandleInputBlur from '../HandleInputBlur/HandleInputBlur.ts'
 import * as HandleInputClick from '../HandleInputClick/HandleInputClick.ts'
 import * as HandleInputKeyDown from '../HandleInputKeyDown/HandleInputKeyDown.ts'
 import * as HandleKeyDown from '../HandleKeyDown/HandleKeyDown.ts'
+import { handleLateRefresh } from '../HandleLateRefresh/HandleLateRefresh.ts'
 import * as HandleMessagePort from '../HandleMessagePort/HandleMessagePort.ts'
 import { handleMoveStart } from '../HandleMoveStart/HandleMoveStart.ts'
 import * as HandleNativePaste from '../HandleNativePaste/HandleNativePaste.ts'
@@ -94,6 +95,7 @@ import * as SelectIndices from '../SelectIndices/SelectIndices.ts'
 import * as SelectUp from '../SelectUp/SelectUp.ts'
 import * as SetComponentState from '../SetComponentState/SetComponentState.ts'
 import * as SetDeltaY from '../SetDeltaY/SetDeltaY.ts'
+import { shareCommand } from '../ShareCommand/ShareCommand.ts'
 import { terminate } from '../Terminate/Terminate.ts'
 import * as ToggleIndividualSelection from '../ToggleIndividualSelection/ToggleIndividualSelection.ts'
 import * as UpdateEditingValue from '../UpdateEditingValue/UpdateEditingValue.ts'
@@ -162,6 +164,7 @@ export const commandMap = {
   'Explorer.handleInputClick': WrapCommand.wrapListItemCommand(HandleInputClick.handleInputClick),
   'Explorer.handleInputKeyDown': WrapCommand.wrapListItemCommand(HandleInputKeyDown.handleInputKeyDown),
   'Explorer.handleKeyDown': WrapCommand.wrapListItemCommand(HandleKeyDown.handleKeyDown),
+  'Explorer.handleLateRefresh': WrapCommand.wrapListItemCommand(handleLateRefresh),
   'Explorer.handleMessagePort': handleDirectMessagePort,
   'Explorer.handleMoveStart': WrapCommand.wrapListItemCommandImmediate(handleMoveStart),
   'Explorer.handleNativePaste': WrapCommand.wrapListItemCommand(HandleNativePaste.handleNativePaste),
@@ -176,7 +179,7 @@ export const commandMap = {
   'Explorer.handleWheel': WrapCommand.wrapListItemCommand(HandleWheel.handleWheel),
   'Explorer.handleWorkspaceChange': WrapCommand.wrapListItemCommandImmediate(HandleWorkspaceChange.handleWorkspaceChange),
   'Explorer.handleWorkspaceProgress': WrapCommand.wrapListItemCommandImmediate(HandleWorkspaceProgress.handleWorkspaceProgress),
-  'Explorer.handleWorkspaceRefresh': WrapCommand.wrapListItemCommandImmediate(handleWorkspaceRefresh),
+  'Explorer.handleWorkspaceRefresh': shareCommand(WrapCommand.wrapListItemCommandImmediate(handleWorkspaceRefresh)),
   'Explorer.initialize': Initialize.initialize,
   'Explorer.loadContent': WrapCommand.wrapListItemCommand(LoadContent.loadContent),
   'Explorer.newFile': WrapCommand.wrapListItemCommand(NewFile.newFile),

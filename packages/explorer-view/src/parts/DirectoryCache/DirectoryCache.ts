@@ -1,6 +1,8 @@
 import { CacheWorker } from '@lvce-editor/rpc-registry'
 import type { RawDirent } from '../RawDirent/RawDirent.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
+import { sanitizeDirents } from '../SanitizeDirents/SanitizeDirents.ts'
+import { waitForPrevious } from '../WaitForPrevious/WaitForPrevious.ts'
 
 const cacheName = 'lvce-explorer-directories-v1'
 const lifetime = 90 * 24 * 60 * 60 * 1000
@@ -25,14 +27,13 @@ const getKey = (uri: string, applicationId: string | undefined): string => {
 }
 
 // Serialize refresh/removal with pending reads and writes in this explorer worker.
-// Entries are also validated at the filesystem before every reuse and after reads.
+// Entries are also validated at the filesystem before every reuse and after reads,
+// so continuing without a request that does not finish cannot persist an old listing.
 const enqueue = async <T>(key: string, operation: () => Promise<T>): Promise<T> => {
-  const previous = operations.get(key) || Promise.resolve()
+  const previous = operations.get(key)
   const current = (async (): Promise<T> => {
-    try {
-      await previous
-    } catch {
-      // A failed filesystem operation must not block later reads or refreshes.
+    if (previous) {
+      await waitForPrevious(previous)
     }
     return operation()
   })()
@@ -125,7 +126,7 @@ export const readDirectory = async (uri: string, applicationId?: string, refresh
       }
     }
     // Keep filesystem errors visible even when the optional validator failed.
-    const dirents = await ApplicationRpc.invoke(applicationId, 'FileSystem.readDirWithFileTypes', uri)
+    const dirents = sanitizeDirents(await ApplicationRpc.invoke(applicationId, 'FileSystem.readDirWithFileTypes', uri))
     if (before && isListing(dirents) && (await getVersion(uri, applicationId)) === before) {
       try {
         const value = { dirents, expires: Date.now() + lifetime, version: before }

@@ -1,3 +1,4 @@
+import type { ExplorerItem } from '../ExplorerItem/ExplorerItem.ts'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import * as ApplyFileOperations from '../ApplyFileOperations/ApplyFileOperations.ts'
@@ -11,6 +12,7 @@ import { getParentFolder } from '../GetParentFolder/GetParentFolder.ts'
 import { getPathParts } from '../GetPathParts/GetPathParts.ts'
 import { getPathPartsChildren } from '../GetPathPartsChildren/GetPathPartsChildren.ts'
 import { getSiblingFileNames } from '../GetSiblingFileNames/GetSiblingFileNames.ts'
+import { handleAcceptedEditError } from '../HandleAcceptedEditError/HandleAcceptedEditError.ts'
 import { mergeTrees } from '../MergeTrees/MergeTrees.ts'
 import { openUri } from '../OpenUri/OpenUri.ts'
 import { join2 } from '../Path/Path.ts'
@@ -61,7 +63,12 @@ export const acceptCreate = async (state: ExplorerState, newDirentType: number):
   }
 
   const pathPaths = getPathParts(root, absolutePath, pathSeparator)
-  const children = await getPathPartsChildren(pathPaths, excluded, root, applicationId)
+  let children: readonly ExplorerItem[]
+  try {
+    children = await getPathPartsChildren(pathPaths, excluded, root, applicationId)
+  } catch (error) {
+    return handleAcceptedEditError(state, error)
+  }
 
   const tree = createTree(items, root)
   const childTree = createTree(children, root)
@@ -84,6 +91,7 @@ export const acceptCreate = async (state: ExplorerState, newDirentType: number):
   return {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
+    editingErrorMessage: '',
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
     focus: newDirentType === DirentType.File ? FocusId.None : FocusId.List,

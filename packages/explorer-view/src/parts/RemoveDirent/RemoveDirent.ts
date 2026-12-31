@@ -7,7 +7,7 @@ import * as FocusId from '../FocusId/FocusId.ts'
 import { getPaths } from '../GetPaths/GetPaths.ts'
 import { getSelectedItems } from '../GetSelectedItems/GetSelectedItems.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
-import { showErrorAlert } from '../ShowErrorAlert/ShowErrorAlert.ts'
+import { showOperationError } from '../ShowOperationError/ShowOperationError.ts'
 
 export const removeDirent = async (state: ExplorerState): Promise<ExplorerState> => {
   const { applicationId } = state
@@ -36,8 +36,8 @@ export const removeDirent = async (state: ExplorerState): Promise<ExplorerState>
   // TODO use bulk edit and explorer refresh
   const errorMessage = await ApplyFileOperations.applyFileOperations(fileOperations, applicationId)
   if (errorMessage) {
-    await showErrorAlert(errorMessage)
-    return state
+    // Some of the items may have been deleted before the error.
+    return showOperationError(await Refresh.refresh(state), errorMessage)
   }
   const newState = await Refresh.refresh(state)
   return {

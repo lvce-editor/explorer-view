@@ -34,13 +34,13 @@ test('handleClickDirectory - updates state with focus', async () => {
   const newState = await handleClickDirectory(state, dirent, index, keepFocus)
 
   expect(newState.items).toHaveLength(3)
-  expect(newState.items[0]).toBe(dirent)
+  expect(newState.items[0]).toStrictEqual({ ...dirent, type: DirentType.DirectoryExpanded })
   expect(newState.items[1].name).toBe('child1')
   expect(newState.items[2].name).toBe('child2')
   expect(newState.focusedIndex).toBe(0)
   expect(newState.focused).toBe(true)
   expect(newState.focus).toBe(FocusId.List)
-  expect(dirent.type).toBe(DirentType.DirectoryExpanded)
+  expect(dirent.type).toBe(DirentType.Directory)
   expect(dirent).not.toHaveProperty('icon')
 })
 
@@ -74,7 +74,7 @@ test('handleClickDirectory - updates state without focus', async () => {
   expect(newState.focusedIndex).toBe(0)
   expect(newState.focused).toBe(false)
   expect(newState.focus).toBe(FocusId.List)
-  expect(dirent.type).toBe(DirentType.DirectoryExpanded)
+  expect(dirent.type).toBe(DirentType.Directory)
   expect(dirent).not.toHaveProperty('icon')
 })
 
@@ -102,10 +102,10 @@ test('handleClickDirectory - with empty child dirents', async () => {
   const newState = await handleClickDirectory(state, dirent, index, keepFocus)
 
   expect(newState.items).toHaveLength(1)
-  expect(newState.items[0]).toBe(dirent)
+  expect(newState.items[0]).toStrictEqual({ ...dirent, type: DirentType.DirectoryExpanded })
   expect(newState.focusedIndex).toBe(0)
   expect(newState.focused).toBe(true)
-  expect(dirent.type).toBe(DirentType.DirectoryExpanded)
+  expect(dirent.type).toBe(DirentType.Directory)
   expect(dirent).not.toHaveProperty('icon')
 })
 
@@ -133,12 +133,12 @@ test('handleClickDirectory - with multiple items in state', async () => {
 
   expect(newState.items).toHaveLength(4)
   expect(newState.items[0].name).toBe('other')
-  expect(newState.items[1]).toBe(dirent)
+  expect(newState.items[1]).toStrictEqual({ ...dirent, type: DirentType.DirectoryExpanded })
   expect(newState.items[2].name).toBe('child1')
   expect(newState.items[3].name).toBe('another')
   expect(newState.focusedIndex).toBe(1)
   expect(newState.focused).toBe(true)
-  expect(dirent.type).toBe(DirentType.DirectoryExpanded)
+  expect(dirent.type).toBe(DirentType.Directory)
   expect(dirent).not.toHaveProperty('icon')
 })
 
@@ -197,7 +197,7 @@ test('handleClickDirectory - restores remembered expanded descendants', async ()
   const result = await handleClickDirectory(state, dirent, 0, true)
 
   expect(result.items).toStrictEqual([
-    dirent,
+    { ...dirent, type: DirentType.DirectoryExpanded },
     expect.objectContaining({ type: DirentType.DirectoryExpanded, uri: '/test/nested' }),
     expect.objectContaining({ type: DirentType.File, uri: '/test/nested/file.txt' }),
   ])

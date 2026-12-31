@@ -1,0 +1,11 @@
+{
+  "browser": "main.ts",
+  "main": "main.ts",
+  "activation": ["onFileSystem:faults"],
+  "isolated": true,
+  "fileSystemProviders": [
+    {
+      "id": "faults"
+    }
+  ]
+}

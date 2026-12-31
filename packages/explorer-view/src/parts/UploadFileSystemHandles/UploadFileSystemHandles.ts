@@ -13,7 +13,10 @@ export const uploadFileSystemHandles = async (
   }
   const uploadTree = await createUploadTree(root, fileSystemHandles)
   const fileOperations = GetFileOperations.getFileOperations(root, uploadTree)
-  await ApplyFileOperations.applyFileOperations(fileOperations, applicationId)
+  const errorMessage = await ApplyFileOperations.applyFileOperations(fileOperations, applicationId)
+  if (errorMessage) {
+    throw new Error(errorMessage)
+  }
 
   // TODO
   // 1. in electron, use webutils.getPathForFile to see if a path is available

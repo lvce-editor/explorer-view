@@ -5,6 +5,7 @@ import * as DirentType from '../DirentType/DirentType.ts'
 import * as ExplorerStrings from '../ExplorerStrings/ExplorerStrings.ts'
 import { renameWithEdits } from '../FileRenameEdits/FileRenameEdits.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
+import { handleDropError } from '../HandleDropError/HandleDropError.ts'
 import { isFolder } from '../IsFolder/IsFolder.ts'
 import * as Path from '../Path/Path.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
@@ -49,10 +50,26 @@ const getTopLevelSourcePaths = (sourcePaths: readonly string[], pathSeparator: s
   return uniquePaths.filter((path) => uniquePaths.every((otherPath) => otherPath === path || !isDescendant(path, otherPath, pathSeparator)))
 }
 
-const getMoveOperations = (state: ExplorerState, sourcePaths: readonly string[], targetFolder: string): readonly FileRename[] => {
+// The items of a collapsed folder are not displayed, but must not be replaced either.
+const getExistingPaths = async (state: ExplorerState, targetFolder: string): Promise<ReadonlySet<string>> => {
+  const { applicationId, items, pathSeparator } = state
+  const visiblePaths = items.map((item) => item.uri)
+  const targetItem = items.find((item) => item.uri === targetFolder)
+  if (!targetItem || targetItem.type === DirentType.DirectoryExpanded) {
+    return new Set(visiblePaths)
+  }
+  const dirents = await FileSystem.readDirectoryCached(targetFolder, applicationId)
+  return new Set([...visiblePaths, ...dirents.map((dirent) => join(targetFolder, dirent.name, pathSeparator))])
+}
+
+const getMoveOperations = (
+  state: ExplorerState,
+  sourcePaths: readonly string[],
+  targetFolder: string,
+  existingPaths: ReadonlySet<string>,
+): readonly FileRename[] => {
   const { items, pathSeparator } = state
   const itemByPath = new Map(items.map((item) => [item.uri, item]))
-  const existingPaths = new Set(itemByPath.keys())
   const destinationPaths = new Set<string>()
   const operations: FileRename[] = []
   for (const sourcePath of getTopLevelSourcePaths(sourcePaths, pathSeparator)) {
@@ -94,13 +111,16 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
     return state
   }
   const targetFolder = getTargetFolder(state, index)
-  const operations = getMoveOperations(state, sourcePaths, targetFolder)
-  if (operations.length === 0) {
+  // Validate before reading the target folder, which can be slow or fail.
+  const visibleOperations = getMoveOperations(state, sourcePaths, targetFolder, new Set())
+  if (visibleOperations.length === 0) {
     return {
       ...state,
       dropTargets: [],
     }
   }
+  const existingPaths = await getExistingPaths(state, targetFolder)
+  const operations = getMoveOperations(state, sourcePaths, targetFolder, existingPaths)
   // Extensions can take a while to provide edits, so the drop must be visible before.
   await showMoveStart(
     uid,
@@ -111,7 +131,11 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
       await FileSystem.rename(oldUri, newUri, applicationId)
     }
   }
-  await renameWithEdits(operations, move, applicationId)
+  try {
+    await renameWithEdits(operations, move, applicationId)
+  } catch (error) {
+    return handleDropError(state, error)
+  }
   const expandedItems = expandTargetFolder(items, targetFolder)
   const expandedPaths = preserveExpandState ? [...new Set([...oldExpandedPaths, targetFolder])] : oldExpandedPaths
   // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
@@ -119,5 +143,6 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
   return {
     ...updated,
     dropTargets: [],
+    movingUris: [],
   }
 }

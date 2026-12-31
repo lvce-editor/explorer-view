@@ -35,6 +35,7 @@ test('acceptRename - renames file and refreshes parent children', async () => {
 
   const state: ExplorerState = {
     ...createDefaultState(),
+    editingErrorMessage: 'The previous attempt failed',
     editingIndex: 0,
     editingType: ExplorerEditingType.Rename,
     editingValue: 'b.txt',
@@ -47,6 +48,7 @@ test('acceptRename - renames file and refreshes parent children', async () => {
   }
 
   const result = await acceptRename(state)
+  expect(result.editingErrorMessage).toBe('')
   expect(result.editingIndex).toBe(-1)
   expect(result.editingType).toBe(ExplorerEditingType.None)
   expect(result.editingValue).toBe('')

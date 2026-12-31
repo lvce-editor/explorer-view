@@ -62,6 +62,7 @@ test('handleDrop - error case', async () => {
   const state = {
     ...createDefaultState(),
     dropTargets: [0],
+    root: '',
   }
 
   await expect(handleDrop(state, 0, 0, 1)).resolves.toStrictEqual({ ...state, dropTargets: [] })
@@ -111,12 +112,19 @@ test('handleDrop - moves an internal Explorer file into the drop target folder',
 
 test('handleDrop - wraps internal move failures', async () => {
   const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const workspaceDirents = [
+    { name: 'src', type: DirentType.Directory },
+    { name: 'Main.elm', type: DirentType.File },
+  ]
   using _dragRpc = DragAndDropWorker.registerMockRpc({
     'DragAndDrop.getDroppedItemsByDropId'() {
       return { files: [], strings: [], uris: ['file:///workspace/Main.elm'] }
     },
   })
   using _mockRpc = RendererWorker.registerMockRpc({
+    'FileSystem.readDirWithFileTypes'(path: string) {
+      return path === '/workspace' ? workspaceDirents : []
+    },
     'FileSystem.rename'() {
       throw new Error('permission denied')
     },
@@ -134,7 +142,9 @@ test('handleDrop - wraps internal move failures', async () => {
     root: '/workspace',
   }
 
-  await expect(handleDrop(state, 0, 0, 1)).resolves.toStrictEqual({ ...state, dropTargets: [] })
+  const result = await handleDrop(state, 0, 0, 1)
+  expect(result).toMatchObject({ dropTargets: [], movingUris: [] })
+  expect(result.items.map((item) => item.uri)).toStrictEqual(['/workspace/src', '/workspace/Main.elm'])
   expect(errorSpy).toHaveBeenCalledWith(new Error('Failed to drop files: permission denied'))
   expect(dialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'permission denied', undefined]])
   errorSpy.mockRestore()

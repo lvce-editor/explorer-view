@@ -2,6 +2,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import * as ViewletRegistry from '@lvce-editor/viewlet-registry'
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import * as CommandCompletion from '../CommandCompletion/CommandCompletion.ts'
+import * as ConfirmPrompt from '../ConfirmPrompt/ConfirmPrompt.ts'
 import * as GetFileIcons from '../GetFileIcons/GetFileIcons.ts'
 import * as GetGitIgnoreCandidateDirs from '../GetGitIgnoreCandidateDirs/GetGitIgnoreCandidateDirs.ts'
 import * as GetGitIgnoredUris from '../GetGitIgnoredUris/GetGitIgnoredUris.ts'
@@ -9,7 +10,9 @@ import * as GetExplorerMaxLineY from '../GetMaxLineY/GetMaxLineY.ts'
 import * as GetVisibleExplorerItems from '../GetVisibleExplorerItems/GetVisibleExplorerItems.ts'
 import * as InputSource from '../InputSource/InputSource.ts'
 import { keepDragState } from '../KeepDragState/KeepDragState.ts'
+import { rebaseState } from '../RebaseState/RebaseState.ts'
 import { syncExpandedPaths } from '../SyncExpandedPaths/SyncExpandedPaths.ts'
+import { maxDelay, waitForPrevious } from '../WaitForPrevious/WaitForPrevious.ts'
 
 const { clear: clearStates, get, getCommandIds, registerCommands, set, wrapGetter } = ViewletRegistry.create<ExplorerState>()
 
@@ -19,7 +22,14 @@ interface Fn<T extends any[]> {
   (state: ExplorerState, ...args: T): ExplorerState | Promise<ExplorerState>
 }
 
-const commandQueues = new Map<number, Promise<void>>()
+interface QueuedCommand {
+  finished: Promise<void>
+  isCommitting: boolean
+  isOvertaken: boolean
+  readonly started: Promise<void>
+}
+
+const commandQueues = new Map<number, QueuedCommand>()
 const gitIgnoreApplyDelay = 100
 
 const updateGitIgnoreCache = (
@@ -88,15 +98,42 @@ export const clear = (): void => {
   pendingGitIgnoreUpdates.clear()
   renderedHeaders.clear()
   renderedCss.clear()
+  commandQueues.clear()
+  rootSequences.clear()
   clearStates()
 }
 
+type StateUpdate = (state: ExplorerState) => ExplorerState | Promise<ExplorerState>
+
 interface CommandRunResult {
   readonly completion: Promise<void> | undefined
+  // What is left to do for a command that finished after later commands have already run.
+  readonly lateUpdate?: StateUpdate
 }
 
-const runQueuedCommand = async (previousCommand: Promise<void> | undefined, command: () => Promise<CommandRunResult>): Promise<CommandRunResult> => {
-  await previousCommand
+const tryOvertake = (command: QueuedCommand): boolean => {
+  if (command.isCommitting || ConfirmPrompt.wasOpenWithin(maxDelay)) {
+    return false
+  }
+  command.isOvertaken = true
+  return true
+}
+
+// The time that the previous command itself has been waiting does not count.
+const waitForPreviousCommand = async (command: QueuedCommand): Promise<void> => {
+  await command.started
+  await waitForPrevious(command.finished, () => tryOvertake(command))
+}
+
+const runQueuedCommand = async (
+  previousCommand: QueuedCommand | undefined,
+  start: () => void,
+  command: () => Promise<CommandRunResult>,
+): Promise<CommandRunResult> => {
+  if (previousCommand) {
+    await waitForPreviousCommand(previousCommand)
+  }
+  start()
   return command()
 }
 
@@ -108,17 +145,31 @@ const waitForStateCommand = async (command: Promise<CommandRunResult>): Promise<
   }
 }
 
-const enqueueCommand = async (id: number, command: () => Promise<CommandRunResult>): Promise<void> => {
-  const stateCommand = runQueuedCommand(commandQueues.get(id), command)
-  const queuedStateCommand = waitForStateCommand(stateCommand)
-  commandQueues.set(id, queuedStateCommand)
+const enqueueCommand = async (
+  id: number,
+  runCommand: (id: number, update: StateUpdate, queuedCommand: QueuedCommand) => Promise<CommandRunResult>,
+  update: StateUpdate,
+): Promise<void> => {
+  const { promise: started, resolve: start } = Promise.withResolvers<void>()
+  const queuedCommand: QueuedCommand = {
+    finished: started,
+    isCommitting: false,
+    isOvertaken: false,
+    started,
+  }
+  const stateCommand = runQueuedCommand(commandQueues.get(id), start, () => runCommand(id, update, queuedCommand))
+  queuedCommand.finished = waitForStateCommand(stateCommand)
+  commandQueues.set(id, queuedCommand)
   let result: CommandRunResult
   try {
     result = await stateCommand
   } finally {
-    if (commandQueues.get(id) === queuedStateCommand) {
+    if (commandQueues.get(id) === queuedCommand) {
       commandQueues.delete(id)
     }
+  }
+  if (result.lateUpdate) {
+    await enqueueCommand(id, runCommand, result.lateUpdate)
   }
   await result.completion
 }
@@ -278,23 +329,70 @@ const syncGitIgnoreWatcher = async (uid: number, state: ExplorerState): Promise<
   }
 }
 
+const commandCounter = { value: 0 }
+
+// The commands that opened the current workspace folders.
+const rootSequences = new Map<number, number>()
+
+// For example a folder that took long to load, while another folder was opened after it.
+const isOutdatedRoot = (id: number, sequence: number, startState: ExplorerState, currentState: ExplorerState): boolean => {
+  return currentState.root !== startState.root && (rootSequences.get(id) ?? 0) > sequence
+}
+
 // For example a refresh that read the previous workspace folder and finishes after another folder was opened.
 const isForPreviousRoot = (startState: ExplorerState, commandState: ExplorerState, currentState: ExplorerState): boolean => {
   const { root } = startState
   return commandState.root === root && currentState.root !== root
 }
 
+// Not queued commands can finish at any time, also while their result is being merged.
+const mergeImmediateResult = async (id: number, startState: ExplorerState, commandState: ExplorerState): Promise<ExplorerState> => {
+  let start = startState
+  let result = commandState
+  let { newState: current } = get(id)
+  while (current !== start && current.root === start.root) {
+    result = syncExpandedPaths(await rebaseState(start, result, current))
+    start = current
+    current = get(id).newState
+  }
+  return result
+}
+
 const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean): ((id: number, ...args: T) => Promise<void>) => {
-  const runCommand = async (id: number, ...args: T): Promise<CommandRunResult> => {
+  const runCommand = async (id: number, update: StateUpdate, queuedCommand?: QueuedCommand): Promise<CommandRunResult> => {
+    commandCounter.value++
+    const sequence = commandCounter.value
     const { newState } = get(id)
-    const commandState = await fn(newState, ...args)
+    const commandState = await update(newState)
     const completion = CommandCompletion.take(commandState)
-    const syncedState = syncExpandedPaths(commandState)
-    const { newState: currentState } = get(id)
-    if (newState === syncedState || isForPreviousRoot(newState, syncedState, currentState)) {
+    if (queuedCommand?.isOvertaken) {
+      return {
+        completion,
+        lateUpdate: (currentState) => rebaseState(newState, syncExpandedPaths(commandState), currentState),
+      }
+    }
+    if (queuedCommand) {
+      queuedCommand.isCommitting = true
+    }
+    const syncedCommandState = syncExpandedPaths(commandState)
+    if (newState === syncedCommandState) {
       return {
         completion,
       }
+    }
+    const syncedState = queued ? syncedCommandState : await mergeImmediateResult(id, newState, syncedCommandState)
+    const { newState: currentState } = get(id)
+    if (
+      currentState === syncedState ||
+      isForPreviousRoot(newState, syncedState, currentState) ||
+      isOutdatedRoot(id, sequence, newState, currentState)
+    ) {
+      return {
+        completion,
+      }
+    }
+    if (syncedState.root !== newState.root) {
+      rootSequences.set(id, sequence)
     }
     const rawUpdatedState = queued ? syncedState : keepDragState(newState, syncedState, currentState)
     const gitIgnoreInputsChanged =
@@ -384,7 +482,7 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
   if (!queued) {
     return async (id: number, ...args: T): Promise<void> => {
       try {
-        const result = await runCommand(id, ...args)
+        const result = await runCommand(id, (state) => fn(state, ...args))
         await result.completion
       } finally {
         postponeGitIgnoredUrisUpdate(id)
@@ -393,7 +491,7 @@ const wrapListItemCommandInternal = <T extends any[]>(fn: Fn<T>, queued: boolean
   }
   const wrappedCommand = async (id: number, ...args: T): Promise<void> => {
     try {
-      await enqueueCommand(id, () => runCommand(id, ...args))
+      await enqueueCommand(id, runCommand, (state) => fn(state, ...args))
     } finally {
       postponeGitIgnoredUrisUpdate(id)
     }

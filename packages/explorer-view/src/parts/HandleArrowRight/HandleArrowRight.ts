@@ -6,10 +6,10 @@ import * as HandleClickSymlink from '../HandleClickSymlink/HandleClickSymlink.ts
 
 export const handleArrowRight = async (state: ExplorerState): Promise<ExplorerState> => {
   const { focusedIndex, items } = state
-  if (focusedIndex === -1) {
+  const dirent = items[focusedIndex]
+  if (!dirent) {
     return state
   }
-  const dirent = items[focusedIndex]
   switch (dirent.type) {
     case DirentType.Directory:
     case DirentType.SymLinkFolder:

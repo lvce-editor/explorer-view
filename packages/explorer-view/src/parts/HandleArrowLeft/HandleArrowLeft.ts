@@ -5,10 +5,10 @@ import * as HandleClickDirectoryExpanded from '../HandleClickDirectoryExpanded/H
 
 export const handleArrowLeft = (state: ExplorerState): ExplorerState | Promise<ExplorerState> => {
   const { focusedIndex, items } = state
-  if (focusedIndex === -1) {
+  const dirent = items[focusedIndex]
+  if (!dirent) {
     return state
   }
-  const dirent = items[focusedIndex]
   switch (dirent.type) {
     case DirentType.Directory:
     case DirentType.File:
