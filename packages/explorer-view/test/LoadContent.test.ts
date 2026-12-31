@@ -5,21 +5,34 @@ import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaul
 import { Directory, DirectoryExpanded, File } from '../src/parts/DirentType/DirentType.ts'
 import { loadContent } from '../src/parts/LoadContent/LoadContent.ts'
 
+// getSettings reads its preferences with one Preferences.getMany request; answer it through the Preferences.get handler.
+const withPreferencesGetMany = <T extends Readonly<Record<string, (...args: any[]) => unknown>>>(
+  commands: T,
+): T & { readonly 'Preferences.getMany': (keys: readonly string[]) => unknown[] } => ({
+  ...commands,
+  'Preferences.getMany'(keys: readonly string[]): unknown[] {
+    const get = commands['Preferences.get']
+    return keys.map((key) => (get ? get(key) : undefined))
+  },
+})
+
 test.each(['', undefined])('loadContent keeps empty workspace %p writable', async (workspaceUri) => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return true
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return []
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return workspaceUri
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return true
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return []
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return workspaceUri
+      },
+    }),
+  )
 
   const result = await loadContent(createDefaultState(), undefined)
 
@@ -30,25 +43,27 @@ test.each(['', undefined])('loadContent keeps empty workspace %p writable', asyn
 })
 
 test('loadContent applies files.exclude before computing aria metadata', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return [
-        { name: '.git', type: Directory },
-        { name: 'a.txt', type: File },
-        { name: 'b.tmp', type: File },
-        { name: 'c.txt', type: File },
-      ]
-    },
-    'Preferences.get'(key: string) {
-      return key === 'files.exclude' ? { '**/.git': true, '**/*.tmp': true } : false
-    },
-    'Workspace.getUri'() {
-      return 'file:///workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return [
+          { name: '.git', type: Directory },
+          { name: 'a.txt', type: File },
+          { name: 'b.tmp', type: File },
+          { name: 'c.txt', type: File },
+        ]
+      },
+      'Preferences.get'(key: string) {
+        return key === 'files.exclude' ? { '**/.git': true, '**/*.tmp': true } : false
+      },
+      'Workspace.getUri'() {
+        return 'file:///workspace'
+      },
+    }),
+  )
 
   const result = await loadContent(createDefaultState(), undefined)
 
@@ -58,27 +73,41 @@ test('loadContent applies files.exclude before computing aria metadata', async (
     { depth: 1, name: 'a.txt', posInSet: 1, setSize: 2, type: File, uri: 'file:///workspace/a.txt' },
     { depth: 1, name: 'c.txt', posInSet: 2, setSize: 2, type: File, uri: 'file:///workspace/c.txt' },
   ])
-  expect(mockRpc.invocations).toContainEqual(['Preferences.get', 'files.exclude'])
+  expect(mockRpc.invocations).toContainEqual([
+    'Preferences.getMany',
+    [
+      'explorer.useChevrons',
+      'explorer.confirmDelete',
+      'explorer.confirmPaste',
+      'files.exclude',
+      'explorer.gitIgnoreDecorations',
+      'explorer.preserveExpandState',
+      'explorer.sourceControlDecorations',
+      'accessibility.enabled',
+    ],
+  ])
 })
 
 test('loadContent clamps restored deltaY to 0 when content is shorter after reload', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return [
-        { name: 'folder1', type: Directory },
-        { name: 'folder2', type: Directory },
-      ]
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return [
+          { name: 'folder1', type: Directory },
+          { name: 'folder2', type: Directory },
+        ]
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///workspace'
+      },
+    }),
+  )
   const state: ExplorerState = createDefaultState()
 
   const result = await loadContent(state, {
@@ -115,14 +144,19 @@ test('loadContent clamps restored deltaY to 0 when content is shorter after relo
     minLineY: 0,
   })
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
+    [
+      'Preferences.getMany',
+      [
+        'explorer.useChevrons',
+        'explorer.confirmDelete',
+        'explorer.confirmPaste',
+        'files.exclude',
+        'explorer.gitIgnoreDecorations',
+        'explorer.preserveExpandState',
+        'explorer.sourceControlDecorations',
+        'accessibility.enabled',
+      ],
+    ],
     ['Workspace.getUri'],
     ['FileSystem.isReadonly', 'file:///workspace'],
     ['FileSystem.readDirWithFileTypes', 'file:///workspace'],
@@ -130,29 +164,31 @@ test('loadContent clamps restored deltaY to 0 when content is shorter after relo
 })
 
 test('loadContent clamps restored deltaY to maxDeltaY when content is still scrollable', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return true
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return [
-        { name: 'file1', type: File },
-        { name: 'file2', type: File },
-        { name: 'file3', type: File },
-        { name: 'file4', type: File },
-        { name: 'file5', type: File },
-        { name: 'file6', type: File },
-        { name: 'file7', type: File },
-        { name: 'file8', type: File },
-      ]
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return true
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return [
+          { name: 'file1', type: File },
+          { name: 'file2', type: File },
+          { name: 'file3', type: File },
+          { name: 'file4', type: File },
+          { name: 'file5', type: File },
+          { name: 'file6', type: File },
+          { name: 'file7', type: File },
+          { name: 'file8', type: File },
+        ]
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///workspace'
+      },
+    }),
+  )
   const state: ExplorerState = createDefaultState()
 
   const result = await loadContent(state, {
@@ -183,14 +219,19 @@ test('loadContent clamps restored deltaY to maxDeltaY when content is still scro
     minLineY: 3,
   })
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
+    [
+      'Preferences.getMany',
+      [
+        'explorer.useChevrons',
+        'explorer.confirmDelete',
+        'explorer.confirmPaste',
+        'files.exclude',
+        'explorer.gitIgnoreDecorations',
+        'explorer.preserveExpandState',
+        'explorer.sourceControlDecorations',
+        'accessibility.enabled',
+      ],
+    ],
     ['Workspace.getUri'],
     ['FileSystem.isReadonly', 'file:///workspace'],
     ['FileSystem.readDirWithFileTypes', 'file:///workspace'],
@@ -198,29 +239,31 @@ test('loadContent clamps restored deltaY to maxDeltaY when content is still scro
 })
 
 test('loadContent reapplies the current workspace expand state when rebuilding without saved state', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'(path: string) {
-      if (path === 'file:///workspace') {
-        return [{ name: 'outer', type: Directory }]
-      }
-      if (path === 'file:///workspace/outer') {
-        return [{ name: 'inner', type: Directory }]
-      }
-      if (path === 'file:///workspace/outer/inner') {
-        return [{ name: 'file.txt', type: File }]
-      }
-      return []
-    },
-    'Preferences.get'(key: string) {
-      return key === 'explorer.preserveExpandState'
-    },
-    'Workspace.getUri'() {
-      return 'file:///workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'(path: string) {
+        if (path === 'file:///workspace') {
+          return [{ name: 'outer', type: Directory }]
+        }
+        if (path === 'file:///workspace/outer') {
+          return [{ name: 'inner', type: Directory }]
+        }
+        if (path === 'file:///workspace/outer/inner') {
+          return [{ name: 'file.txt', type: File }]
+        }
+        return []
+      },
+      'Preferences.get'(key: string) {
+        return key === 'explorer.preserveExpandState'
+      },
+      'Workspace.getUri'() {
+        return 'file:///workspace'
+      },
+    }),
+  )
   const state: ExplorerState = {
     ...createDefaultState(),
     expandedPaths: ['file:///workspace/outer', 'file:///workspace/outer/inner'],

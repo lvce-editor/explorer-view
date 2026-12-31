@@ -4,24 +4,37 @@ import type { ExplorerState } from '../src/parts/ExplorerState/ExplorerState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleDrop } from '../src/parts/HandleDropRootElectron/HandleDropRootElectron.ts'
 
+// getSettings reads its preferences with one Preferences.getMany request; answer it through the Preferences.get handler.
+const withPreferencesGetMany = <T extends Readonly<Record<string, (...args: any[]) => unknown>>>(
+  commands: T,
+): T & { readonly 'Preferences.getMany': (keys: readonly string[]) => unknown[] } => ({
+  ...commands,
+  'Preferences.getMany'(keys: readonly string[]): unknown[] {
+    const get = commands['Preferences.get']
+    return keys.map((key) => (get ? get(key) : undefined))
+  },
+})
+
 test('handleDropRootElectron opens dropped folder as workspace when workspace is empty', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return [{ isDirectory: false, isFile: true, name: 'inside.txt' }]
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///home/simon/dotfiles'
-    },
-    'Workspace.setPath'() {
-      return undefined
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return [{ isDirectory: false, isFile: true, name: 'inside.txt' }]
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///home/simon/dotfiles'
+      },
+      'Workspace.setPath'() {
+        return undefined
+      },
+    }),
+  )
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
       return []
@@ -44,14 +57,19 @@ test('handleDropRootElectron opens dropped folder as workspace when workspace is
   expect(result.items).toHaveLength(1)
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['Workspace.setPath', '/home/simon/dotfiles'],
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
+    [
+      'Preferences.getMany',
+      [
+        'explorer.useChevrons',
+        'explorer.confirmDelete',
+        'explorer.confirmPaste',
+        'files.exclude',
+        'explorer.gitIgnoreDecorations',
+        'explorer.preserveExpandState',
+        'explorer.sourceControlDecorations',
+        'accessibility.enabled',
+      ],
+    ],
     ['Workspace.getUri'],
     ['FileSystem.isReadonly', 'file:///home/simon/dotfiles'],
     ['FileSystem.readDirWithFileTypes', 'file:///home/simon/dotfiles'],

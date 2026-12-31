@@ -2,12 +2,27 @@ import { expect, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import { getSettings } from '../src/parts/GetSettings/GetSettings.ts'
 
-test('getSettings - useChevrons true', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Preferences.get'() {
-      return undefined
+const KEYS = [
+  'explorer.useChevrons',
+  'explorer.confirmDelete',
+  'explorer.confirmPaste',
+  'files.exclude',
+  'explorer.gitIgnoreDecorations',
+  'explorer.preserveExpandState',
+  'explorer.sourceControlDecorations',
+  'accessibility.enabled',
+]
+
+const mockPreferences = (values: Readonly<Record<string, unknown>> = {}): ReturnType<typeof RendererWorker.registerMockRpc> => {
+  return RendererWorker.registerMockRpc({
+    'Preferences.getMany'(keys: readonly string[]): unknown[] {
+      return keys.map((key) => values[key])
     },
   })
+}
+
+test('getSettings - unset preferences use defaults with a single request', async () => {
+  using mockRpc = mockPreferences()
   const settings = await getSettings()
   expect(settings).toStrictEqual({
     accessibilityEnabled: true,
@@ -19,40 +34,24 @@ test('getSettings - useChevrons true', async () => {
     sourceControlDecorations: true,
     useChevrons: true,
   })
-  expect(mockRpc.invocations).toStrictEqual([
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
-  ])
+  expect(mockRpc.invocations).toStrictEqual([['Preferences.getMany', KEYS]])
 })
 
-test('getSettings - useChevrons false', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Preferences.get'(settingName: string): unknown {
-      if (settingName === 'explorer.useChevrons') {
-        return false
-      }
-      if (settingName === 'explorer.confirmDelete') {
-        return true
-      }
-      if (['explorer.sourceControlDecorations', 'explorer.gitIgnoreDecorations', 'explorer.preserveExpandState'].includes(settingName)) {
-        return false
-      }
-      if (settingName === 'files.exclude') {
-        return { '**/.git': true, '**/*.tmp': false }
-      }
-      return undefined
-    },
+test('getSettings - false values are kept and files.exclude is normalized', async () => {
+  using mockRpc = mockPreferences({
+    'accessibility.enabled': false,
+    'explorer.confirmDelete': false,
+    'explorer.confirmPaste': true,
+    'explorer.gitIgnoreDecorations': false,
+    'explorer.preserveExpandState': false,
+    'explorer.sourceControlDecorations': false,
+    'explorer.useChevrons': false,
+    'files.exclude': { '**/.git': true, '**/*.tmp': false },
   })
   const settings = await getSettings()
   expect(settings).toStrictEqual({
-    accessibilityEnabled: true,
-    confirmDelete: true,
+    accessibilityEnabled: false,
+    confirmDelete: false,
     confirmPaste: false,
     excluded: ['**/.git'],
     gitIgnoreDecorations: false,
@@ -60,66 +59,12 @@ test('getSettings - useChevrons false', async () => {
     sourceControlDecorations: false,
     useChevrons: false,
   })
-  expect(mockRpc.invocations).toStrictEqual([
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
-  ])
-})
-
-test('getSettings - useChevrons undefined', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Preferences.get'() {
-      return undefined
-    },
-  })
-  const settings = await getSettings()
-  expect(settings).toStrictEqual({
-    accessibilityEnabled: true,
-    confirmDelete: true,
-    confirmPaste: false,
-    excluded: [],
-    gitIgnoreDecorations: true,
-    preserveExpandState: true,
-    sourceControlDecorations: true,
-    useChevrons: true,
-  })
-  expect(mockRpc.invocations).toStrictEqual([
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
-  ])
+  expect(mockRpc.invocations).toStrictEqual([['Preferences.getMany', KEYS]])
 })
 
 test('getSettings - confirmDelete false', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Preferences.get'(settingName: string): unknown {
-      if (settingName === 'explorer.confirmDelete') {
-        return false
-      }
-      return undefined
-    },
-  })
+  using mockRpc = mockPreferences({ 'explorer.confirmDelete': false })
   const settings = await getSettings()
   expect(settings.confirmDelete).toBe(false)
-  expect(mockRpc.invocations).toStrictEqual([
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
-  ])
+  expect(mockRpc.invocations).toStrictEqual([['Preferences.getMany', KEYS]])
 })

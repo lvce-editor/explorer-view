@@ -10,6 +10,17 @@ import { handleKeyDown } from '../src/parts/HandleKeyDown/HandleKeyDown.ts'
 import { loadContent } from '../src/parts/LoadContent/LoadContent.ts'
 import { openUri } from '../src/parts/OpenUri/OpenUri.ts'
 
+// getSettings reads its preferences with one Preferences.getMany request; answer it through the Preferences.get handler.
+const withPreferencesGetMany = <T extends Readonly<Record<string, (...args: any[]) => unknown>>>(
+  commands: T,
+): T & { readonly 'Preferences.getMany': (keys: readonly string[]) => unknown[] } => ({
+  ...commands,
+  'Preferences.getMany'(keys: readonly string[]): unknown[] {
+    const get = commands['Preferences.get']
+    return keys.map((key) => (get ? get(key) : undefined))
+  },
+})
+
 afterEach(() => {
   jest.clearAllTimers()
   jest.useRealTimers()
@@ -18,29 +29,31 @@ afterEach(() => {
 test('identical workspace URIs load independent directory contents and decorations concurrently', async () => {
   const gate = Promise.withResolvers<void>()
   const entered = Promise.withResolvers<void>()
-  using rpc = RendererWorker.registerMockRpc({
-    async 'Application.execute'(applicationId: string, method: string) {
-      switch (method) {
-        case 'ExtensionHostSourceControl.getEnabledProviderIds':
-          return ['sample']
-        case 'ExtensionHostSourceControl.getFileDecorations':
-          return [{ decoration: applicationId, uri: `memfs:///workspace/${applicationId}.ts` }]
-        case 'FileSystem.isReadonly':
-          return false
-        case 'FileSystem.readDirWithFileTypes':
-          if (applicationId === 'source') {
-            entered.resolve()
-            await gate.promise
-          }
-          return [{ name: `${applicationId}.ts`, type: DirentType.File }]
-        case 'Workspace.getUri':
-          return 'memfs:///workspace'
-        default:
-          throw new Error(`Unexpected command ${method}`)
-      }
-    },
-    'Preferences.get': (key: string) => key === 'explorer.sourceControlDecorations',
-  })
+  using rpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      async 'Application.execute'(applicationId: string, method: string) {
+        switch (method) {
+          case 'ExtensionHostSourceControl.getEnabledProviderIds':
+            return ['sample']
+          case 'ExtensionHostSourceControl.getFileDecorations':
+            return [{ decoration: applicationId, uri: `memfs:///workspace/${applicationId}.ts` }]
+          case 'FileSystem.isReadonly':
+            return false
+          case 'FileSystem.readDirWithFileTypes':
+            if (applicationId === 'source') {
+              entered.resolve()
+              await gate.promise
+            }
+            return [{ name: `${applicationId}.ts`, type: DirentType.File }]
+          case 'Workspace.getUri':
+            return 'memfs:///workspace'
+          default:
+            throw new Error(`Unexpected command ${method}`)
+        }
+      },
+      'Preferences.get': (key: string) => key === 'explorer.sourceControlDecorations',
+    }),
+  )
   const source = loadContent({ ...createDefaultState(), applicationId: 'source', uid: 1 }, undefined)
   await entered.promise
   const preview = await loadContent({ ...createDefaultState(), applicationId: 'preview', uid: 2 }, undefined)
