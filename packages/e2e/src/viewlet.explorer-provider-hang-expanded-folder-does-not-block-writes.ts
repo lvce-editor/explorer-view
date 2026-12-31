@@ -22,9 +22,10 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
 
   // act
   await FileSystem.readFile(`${control}/release/readDirWithFileTypes/workspace/a`)
+  await FileSystem.writeFile(`${root}/g.txt`, 'g')
 
   // assert
-  const names = ['a', 'nested', 'a1.txt', 'a2.txt', 'b', 'c', 'd.txt', 'e.txt', 'f.txt']
+  const names = ['a', 'nested', 'a1.txt', 'a2.txt', 'b', 'c', 'd.txt', 'e.txt', 'f.txt', 'g.txt']
   await expect(rows).toHaveCount(names.length)
   for (const [index, name] of names.entries()) {
     const row = rows.nth(index)
