@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { createMockRpc } from '@lvce-editor/rpc'
-import { IconThemeWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import { DialogWorker, IconThemeWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import * as ConfirmPrompt from '../src/parts/ConfirmPrompt/ConfirmPrompt.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import * as ExplorerStates from '../src/parts/ExplorerStates/ExplorerStates.ts'
@@ -693,4 +694,122 @@ test('gitignore changes recompute unchanged items and reject a late read from ol
   expect(handleGitIgnoreChange(next, '/old-workspace')).toBe(next)
   const disabled = { ...next, gitIgnoreDecorations: false }
   expect(handleGitIgnoreChange(disabled, root)).toBe(disabled)
+})
+
+const createFolderState = (): ReturnType<typeof createDefaultState> => ({
+  ...createDefaultState(),
+  fileIconCache: { '/a': '', '/b.txt': '', '/c.txt': '' },
+  items: [
+    { depth: 1, name: 'a', selected: false, type: DirentType.Directory, uri: '/a' },
+    { depth: 1, name: 'b.txt', selected: false, type: DirentType.File, uri: '/b.txt' },
+  ],
+})
+
+test('wrapListItemCommand continues without a command that does not finish', async () => {
+  jest.useFakeTimers()
+  const uid = 9101
+  const state = createFolderState()
+  ExplorerStates.set(uid, state, state)
+  const hanging = ExplorerStates.wrapListItemCommand(async () => Promise.withResolvers<typeof state>().promise)
+  const focus = ExplorerStates.wrapListItemCommand((state, focusedIndex: number) => ({ ...state, focusedIndex }))
+
+  void hanging(uid)
+  const first = focus(uid, 1)
+  const second = focus(uid, 0)
+  await jest.advanceTimersByTimeAsync(999)
+  expect(ExplorerStates.get(uid).newState).toBe(state)
+  await jest.advanceTimersByTimeAsync(1)
+  await Promise.all([first, second])
+
+  // Only the first command has waited.
+  expect(ExplorerStates.get(uid).newState.focusedIndex).toBe(0)
+})
+
+test('wrapListItemCommand does not undo later commands when a slow command finishes', async () => {
+  jest.useFakeTimers()
+  const uid = 9102
+  const state = createFolderState()
+  ExplorerStates.set(uid, state, state)
+  const { promise, resolve } = Promise.withResolvers<void>()
+  const slow = ExplorerStates.wrapListItemCommand(async (startState) => {
+    await promise
+    return { ...startState, cutItems: ['/a'], focusedIndex: 0 }
+  })
+  const focus = ExplorerStates.wrapListItemCommand((state, focusedIndex: number) => ({ ...state, focusedIndex }))
+
+  const slowResult = slow(uid)
+  const focused = focus(uid, 1)
+  await jest.advanceTimersByTimeAsync(1000)
+  await focused
+  resolve()
+  await slowResult
+
+  expect(ExplorerStates.get(uid).newState).toMatchObject({ cutItems: ['/a'], focusedIndex: 1 })
+})
+
+test('wrapListItemCommand waits for a prompt to be answered', async () => {
+  jest.useFakeTimers()
+  const uid = 9103
+  const state = createFolderState()
+  ExplorerStates.set(uid, state, state)
+  const { promise, resolve } = Promise.withResolvers<boolean>()
+  using _dialogRpc = DialogWorker.registerMockRpc({
+    'ConfirmPrompt.prompt': () => promise,
+  })
+  const remove = ExplorerStates.wrapListItemCommand(async (startState) => {
+    await ConfirmPrompt.confirm('delete?')
+    return { ...startState, focusedIndex: 1 }
+  })
+  const focus = ExplorerStates.wrapListItemCommand(({ focusedIndex, ...rest }) => ({ ...rest, cutItems: [String(focusedIndex)], focusedIndex }))
+
+  const removed = remove(uid)
+  const focused = focus(uid)
+  await jest.advanceTimersByTimeAsync(10_000)
+  expect(ExplorerStates.get(uid).newState).toBe(state)
+  resolve(true)
+  await Promise.all([removed, focused])
+
+  expect(ExplorerStates.get(uid).newState.cutItems).toStrictEqual(['1'])
+})
+
+test('wrapListItemCommandImmediate keeps the folder that was opened last', async () => {
+  const uid = 9104
+  const state = createFolderState()
+  ExplorerStates.set(uid, state, state)
+  const { promise, resolve } = Promise.withResolvers<void>()
+  const open = ExplorerStates.wrapListItemCommandImmediate(async (startState, root: string) => {
+    if (root === '/slow') {
+      await promise
+    }
+    return { ...startState, items: [], root }
+  })
+
+  const slow = open(uid, '/slow')
+  await open(uid, '/fast')
+  resolve()
+  await slow
+
+  expect(ExplorerStates.get(uid).newState.root).toBe('/fast')
+})
+
+test('wrapListItemCommandImmediate keeps the focus that changed while a refresh was running', async () => {
+  const uid = 9105
+  const state = createFolderState()
+  ExplorerStates.set(uid, state, state)
+  const { promise, resolve } = Promise.withResolvers<void>()
+  const refresh = ExplorerStates.wrapListItemCommandImmediate(async (startState) => {
+    const { items } = startState
+    await promise
+    return { ...startState, items: [...items, { depth: 1, name: 'c.txt', selected: false, type: DirentType.File, uri: '/c.txt' }] }
+  })
+  const focus = ExplorerStates.wrapListItemCommand((state, focusedIndex: number) => ({ ...state, focusedIndex }))
+
+  const refreshed = refresh(uid)
+  await focus(uid, 1)
+  resolve()
+  await refreshed
+
+  const { newState } = ExplorerStates.get(uid)
+  expect(newState.items).toHaveLength(3)
+  expect(newState.focusedIndex).toBe(1)
 })

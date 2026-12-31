@@ -1,10 +1,10 @@
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import { getDropHandler } from '../GetDropHandler/GetDropHandler.ts'
 import { getClipboardItems } from '../GetDroppedItems/GetDroppedItems.ts'
+import { handleDropError } from '../HandleDropError/HandleDropError.ts'
 import * as HandlePaste from '../HandlePaste/HandlePaste.ts'
 import * as HandlePasteCopy from '../HandlePasteCopy/HandlePasteCopy.ts'
 import * as PlatformType from '../PlatformType/PlatformType.ts'
-import { VError } from '../VError/VError.ts'
 
 export const handleNativePaste = async (state: ExplorerState, itemIds: readonly number[]): Promise<ExplorerState> => {
   const { focusedIndex, isReadonly, platform } = state
@@ -31,6 +31,6 @@ export const handleNativePaste = async (state: ExplorerState, itemIds: readonly 
     const handleDrop = getDropHandler(focusedIndex)
     return await handleDrop(state, fileHandles, paths, focusedIndex)
   } catch (error) {
-    throw new VError(error, 'Failed to paste native files')
+    return handleDropError(state, error)
   }
 }

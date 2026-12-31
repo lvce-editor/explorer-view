@@ -10,6 +10,7 @@ import { getIndex } from '../GetIndex/GetIndex.ts'
 import { isFolder } from '../IsFolder/IsFolder.ts'
 import { getBaseName, join2 } from '../Path/Path.ts'
 import { refresh } from '../Refresh/Refresh.ts'
+import { showOperationError } from '../ShowOperationError/ShowOperationError.ts'
 
 // Cut items can be hidden inside of a collapsed folder by now.
 const getIsFolder = async (items: readonly ExplorerItem[], uri: string, applicationId?: string): Promise<boolean> => {
@@ -54,10 +55,14 @@ export const handlePasteCut = async (state: ExplorerState, nativeFiles: NativeFi
   // TODO root is not necessrily target uri
   const targetUri = getTargetUri(root, items, focusedIndex)
   const operations = await getOperations(targetUri, nativeFiles.files, items, applicationId)
-  await ApplyFileOperations.applyFileOperations(operations, applicationId)
+  const errorMessage = await ApplyFileOperations.applyFileOperations(operations, applicationId)
 
   // Refresh the state after cut operations
   const latestState = await refresh(state)
+  if (errorMessage) {
+    // The files are still cut, so that pasting can be tried again.
+    return showOperationError(latestState, errorMessage)
+  }
 
   // Focus on the first pasted file and adjust scroll position
   if (nativeFiles.files.length > 0) {

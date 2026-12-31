@@ -10,5 +10,8 @@ export const copyFilesElectron = async (
   applicationId?: string,
 ): Promise<void> => {
   const operations = await getFileOperationsElectron(root, paths, fileHandles, PathSeparatorType.Slash)
-  await applyFileOperations(operations, applicationId)
+  const errorMessage = await applyFileOperations(operations, applicationId)
+  if (errorMessage) {
+    throw new Error(errorMessage)
+  }
 }

@@ -1,39 +1,34 @@
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import * as DirentType from '../DirentType/DirentType.ts'
 import * as GetChildDirents from '../GetChildDirents/GetChildDirents.ts'
+import { showOperationError } from '../ShowOperationError/ShowOperationError.ts'
 
 export const expandAll = async (state: ExplorerState): Promise<ExplorerState> => {
   const { applicationId, excluded, focusedIndex, items, pathSeparator, root } = state
-  if (focusedIndex === -1) {
+  const focusedItem = items[focusedIndex]
+  if (!focusedItem) {
     return state
   }
-  const { depth } = items[focusedIndex]
+  const { depth } = focusedItem
   const newDirents = [...items]
+  const errors: unknown[] = []
   // TODO fetch child dirents in parallel
   for (const dirent of items) {
     if (dirent.depth !== depth || dirent.type !== DirentType.Directory) {
       continue
     }
-    // TODO expand
-    // TODO avoid mutating state here
-    // @ts-expect-error Legacy directory expansion mutates readonly items.
-    dirent.type = DirentType.DirectoryExpanding
-    // TODO handle error
-    // TODO race condition
-    const childDirents = await GetChildDirents.getChildDirents(pathSeparator, dirent.uri, dirent.depth, excluded, root, applicationId)
-    const newIndex = newDirents.indexOf(dirent)
-    if (newIndex === -1) {
-      continue
+    try {
+      const childDirents = await GetChildDirents.getChildDirents(pathSeparator, dirent.uri, dirent.depth, excluded, root, applicationId)
+      newDirents.splice(newDirents.indexOf(dirent), 1, { ...dirent, type: DirentType.DirectoryExpanded }, ...childDirents)
+    } catch (error) {
+      // The other folders can still be expanded.
+      errors.push(error)
     }
-    newDirents.splice(newIndex + 1, 0, ...childDirents)
-    // TODO avoid mutating state here
-    // @ts-expect-error Legacy directory expansion mutates readonly items.
-    dirent.type = DirentType.DirectoryExpanded
-    // await expand(state, dirent.index)
   }
-  return {
+  const newState: ExplorerState = {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
     items: newDirents,
   }
+  return errors.length === 0 ? newState : showOperationError(newState, errors[0])
 }

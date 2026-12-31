@@ -1,5 +1,6 @@
 import type { ExplorerState } from '../ExplorerState/ExplorerState.ts'
 import type { NativeFilesResult } from '../NativeFilesResult/NativeFilesResult.ts'
+import type { RawDirent } from '../RawDirent/RawDirent.ts'
 import * as AdjustScrollAfterPaste from '../AdjustScrollAfterPaste/AdjustScrollAfterPaste.ts'
 import * as ApplyFileOperations from '../ApplyFileOperations/ApplyFileOperations.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
@@ -8,6 +9,8 @@ import { getIndex } from '../GetIndex/GetIndex.ts'
 import { getPasteCopyTargetUri } from '../GetPasteCopyTargetUri/GetPasteCopyTargetUri.ts'
 import * as Path from '../Path/Path.ts'
 import { refresh } from '../Refresh/Refresh.ts'
+import { sanitizeDirents } from '../SanitizeDirents/SanitizeDirents.ts'
+import { showOperationError } from '../ShowOperationError/ShowOperationError.ts'
 
 export const handlePasteCopy = async (state: ExplorerState, nativeFiles: NativeFilesResult): Promise<ExplorerState> => {
   const { applicationId } = state
@@ -20,15 +23,22 @@ export const handlePasteCopy = async (state: ExplorerState, nativeFiles: NativeF
   // TODO use file operations and bulk edit
   const { focusedIndex, items, pathSeparator, root } = state
   const targetUri = getPasteCopyTargetUri(items, focusedIndex, root, pathSeparator, nativeFiles.files)
-  const targetDirents = await FileSystem.readDirWithFileTypes(targetUri, applicationId)
+  let targetDirents: readonly RawDirent[]
+  try {
+    targetDirents = sanitizeDirents(await FileSystem.readDirWithFileTypes(targetUri, applicationId))
+  } catch (error) {
+    return showOperationError(state, error)
+  }
   const existingUris = targetDirents.map((dirent) => Path.join2(targetUri, dirent.name))
   const operations = getFileOperationsCopy(targetUri, existingUris, nativeFiles.files)
-  // TODO handle error?
-  await ApplyFileOperations.applyFileOperations(operations, applicationId)
+  const errorMessage = await ApplyFileOperations.applyFileOperations(operations, applicationId)
 
   // TODO use refreshExplorer with the paths that have been affected by file operations
   // TODO only update folder at which level it changed
   const latestState = await refresh(state)
+  if (errorMessage) {
+    return showOperationError(latestState, errorMessage)
+  }
 
   // Focus on the first newly created file and adjust scroll position
   const newFilePaths = operations.map((operation) => operation.path)

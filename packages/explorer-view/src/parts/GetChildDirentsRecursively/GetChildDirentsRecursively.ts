@@ -10,6 +10,7 @@ export const getChildDirentsRecursively = async (
   excluded: readonly string[] = [],
   root: string = dirent.uri,
   applicationId?: string,
+  onChildError?: (error: unknown) => void,
 ): Promise<readonly ExplorerItem[]> => {
   switch (dirent.type) {
     case DirentType.Directory:
@@ -18,8 +19,17 @@ export const getChildDirentsRecursively = async (
       const childDirents = await GetChildDirents.getChildDirents(pathSeparator, dirent.uri, dirent.depth, excluded, root, applicationId)
       const all = [MakeExpanded.makeExpanded(dirent)]
       for (const childDirent of childDirents) {
-        const childAll = await getChildDirentsRecursively(childDirent, pathSeparator, excluded, root, applicationId)
-        all.push(...childAll)
+        try {
+          const childAll = await getChildDirentsRecursively(childDirent, pathSeparator, excluded, root, applicationId, onChildError)
+          all.push(...childAll)
+        } catch (error) {
+          if (!onChildError) {
+            throw error
+          }
+          // Keep the folder collapsed and continue with the others.
+          onChildError(error)
+          all.push(childDirent)
+        }
       }
       return all
     }

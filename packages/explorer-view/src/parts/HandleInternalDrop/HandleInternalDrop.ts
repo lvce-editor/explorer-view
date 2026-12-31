@@ -5,6 +5,7 @@ import * as DirentType from '../DirentType/DirentType.ts'
 import * as ExplorerStrings from '../ExplorerStrings/ExplorerStrings.ts'
 import { renameWithEdits } from '../FileRenameEdits/FileRenameEdits.ts'
 import * as FileSystem from '../FileSystem/FileSystem.ts'
+import { handleDropError } from '../HandleDropError/HandleDropError.ts'
 import { isFolder } from '../IsFolder/IsFolder.ts'
 import * as Path from '../Path/Path.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
@@ -111,7 +112,11 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
       await FileSystem.rename(oldUri, newUri, applicationId)
     }
   }
-  await renameWithEdits(operations, move, applicationId)
+  try {
+    await renameWithEdits(operations, move, applicationId)
+  } catch (error) {
+    return handleDropError(state, error)
+  }
   const expandedItems = expandTargetFolder(items, targetFolder)
   const expandedPaths = preserveExpandState ? [...new Set([...oldExpandedPaths, targetFolder])] : oldExpandedPaths
   // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
@@ -119,5 +124,6 @@ export const handleInternalDrop = async (state: ExplorerState, sourcePaths: read
   return {
     ...updated,
     dropTargets: [],
+    movingUris: [],
   }
 }

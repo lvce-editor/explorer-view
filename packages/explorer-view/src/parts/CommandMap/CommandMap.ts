@@ -56,6 +56,7 @@ import * as HandleInputBlur from '../HandleInputBlur/HandleInputBlur.ts'
 import * as HandleInputClick from '../HandleInputClick/HandleInputClick.ts'
 import * as HandleInputKeyDown from '../HandleInputKeyDown/HandleInputKeyDown.ts'
 import * as HandleKeyDown from '../HandleKeyDown/HandleKeyDown.ts'
+import { handleLateRefresh } from '../HandleLateRefresh/HandleLateRefresh.ts'
 import * as HandleMessagePort from '../HandleMessagePort/HandleMessagePort.ts'
 import { handleMoveStart } from '../HandleMoveStart/HandleMoveStart.ts'
 import * as HandleNativePaste from '../HandleNativePaste/HandleNativePaste.ts'
@@ -162,6 +163,7 @@ export const commandMap = {
   'Explorer.handleInputClick': WrapCommand.wrapListItemCommand(HandleInputClick.handleInputClick),
   'Explorer.handleInputKeyDown': WrapCommand.wrapListItemCommand(HandleInputKeyDown.handleInputKeyDown),
   'Explorer.handleKeyDown': WrapCommand.wrapListItemCommand(HandleKeyDown.handleKeyDown),
+  'Explorer.handleLateRefresh': WrapCommand.wrapListItemCommand(handleLateRefresh),
   'Explorer.handleMessagePort': handleDirectMessagePort,
   'Explorer.handleMoveStart': WrapCommand.wrapListItemCommandImmediate(handleMoveStart),
   'Explorer.handleNativePaste': WrapCommand.wrapListItemCommand(HandleNativePaste.handleNativePaste),

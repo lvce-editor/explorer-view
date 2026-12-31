@@ -1,5 +1,5 @@
-import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { expect, jest, test } from '@jest/globals'
+import { DialogWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { handleNativePaste } from '../src/parts/HandleNativePaste/HandleNativePaste.ts'
@@ -63,13 +63,19 @@ test('does not paste native files into a readonly workspace', async () => {
   await expect(handleNativePaste(state, [41])).resolves.toBe(state)
 })
 
-test('wraps native clipboard resolution errors', async () => {
+test('shows native clipboard resolution errors', async () => {
   using _rendererRpc = RendererWorker.registerMockRpc({
     'FileHandles.get'() {
       throw new Error('native path unavailable')
     },
   })
-  const state = { ...createDefaultState(), platform: PlatformType.Electron }
+  const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+  using dialogRpc = DialogWorker.registerMockRpc({
+    'ConfirmPrompt.prompt': () => true,
+  })
+  const state = { ...createDefaultState(), dropTargets: [0], platform: PlatformType.Electron, root: '' }
 
-  await expect(handleNativePaste(state, [41])).rejects.toThrow('Failed to paste native files: native path unavailable')
+  await expect(handleNativePaste(state, [41])).resolves.toStrictEqual({ ...state, dropTargets: [] })
+  expect(dialogRpc.invocations).toStrictEqual([['ConfirmPrompt.prompt', 'native path unavailable', undefined]])
+  errorSpy.mockRestore()
 })

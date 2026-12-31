@@ -6,6 +6,7 @@ import * as FocusId from '../FocusId/FocusId.ts'
 import * as GetChildDirents from '../GetChildDirents/GetChildDirents.ts'
 import { getPathDirentsMap } from '../GetPathDirentsMap/GetPathDirentsMap.ts'
 import { getProtoMapInternal } from '../GetProtoMapInternal/GetProtoMapInternal.ts'
+import { showOperationError } from '../ShowOperationError/ShowOperationError.ts'
 import { sortPathDirentsMap } from '../SortPathDirentsMap/SortPathDirentsMap.ts'
 import * as ToDisplayDirents from '../ToDisplayDirents/ToDisplayDirents.ts'
 
@@ -24,7 +25,11 @@ const getRestoredChildDirents = async (
     return GetChildDirents.getChildDirents(pathSeparator, dirent.uri, dirent.depth, excluded, root, applicationId)
   }
   const pathsToRead = preloadedDirents ? descendantExpandedPaths : [dirent.uri, ...descendantExpandedPaths]
-  const pathToDirents = await getPathDirentsMap(pathsToRead, applicationId)
+  const errors: Record<string, unknown> = Object.create(null)
+  const pathToDirents = await getPathDirentsMap(pathsToRead, { applicationId, errors })
+  if (dirent.uri in errors) {
+    throw errors[dirent.uri]
+  }
   if (preloadedDirents) {
     pathToDirents[dirent.uri] = preloadedDirents
   }
@@ -39,16 +44,26 @@ export const handleClickDirectory = async (state: ExplorerState, dirent: Explore
     ...state,
     directoryPreload: undefined,
   }
-  // @ts-expect-error Legacy directory expansion mutates readonly items.
-  dirent.type = DirentType.DirectoryExpanding
-  // TODO handle error
   let preloadedDirents: readonly RawDirent[] | undefined
   if (matchesPreload) {
     await preload.promise
     preloadedDirents = preload.dirents
     preload.dirents = undefined
   }
-  const dirents = await getRestoredChildDirents(stateWithoutPreload, dirent, preloadedDirents)
+  let dirents: readonly ExplorerItem[]
+  try {
+    dirents = await getRestoredChildDirents(stateWithoutPreload, dirent, preloadedDirents)
+  } catch (error) {
+    return showOperationError(
+      {
+        ...stateWithoutPreload,
+        focus: FocusId.List,
+        focused: keepFocus,
+        focusedIndex: index,
+      },
+      error,
+    )
+  }
   const state2 = stateWithoutPreload
   if (!state2) {
     return state
@@ -60,9 +75,7 @@ export const handleClickDirectory = async (state: ExplorerState, dirent: Explore
     return state
   }
   const newDirents = [...state2.items]
-  newDirents.splice(newIndex + 1, 0, ...dirents)
-  // @ts-expect-error Legacy directory expansion mutates readonly items.
-  dirent.type = DirentType.DirectoryExpanded
+  newDirents.splice(newIndex, 1, { ...dirent, type: DirentType.DirectoryExpanded }, ...dirents)
   // TODO when focused index has changed while expanding, don't update it
 
   return {

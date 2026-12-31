@@ -77,7 +77,13 @@ export const handleDropIndex = async (
   if (fileHandles.length === 0 && paths.length > 0) {
     return handleInternalDrop(state, paths, index)
   }
+  if (index === -1) {
+    return HandleDropRoot.handleDropRoot(state, fileHandles, paths)
+  }
   const dirent = items[index]
+  if (!dirent) {
+    throw new Error('Drop target does not exist')
+  }
   // TODO if it is a file, drop into the folder of the file
   // TODO if it is a folder, drop into the folder
   // TODO if it is a symlink, read symlink and determine if file can be dropped

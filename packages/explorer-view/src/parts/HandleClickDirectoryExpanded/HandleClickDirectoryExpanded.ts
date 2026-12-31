@@ -10,13 +10,11 @@ export const handleClickDirectoryExpanded = (
   keepFocus: boolean,
 ): Promise<ExplorerState> => {
   const { itemHeight, items, maxLineY, minLineY } = state
-  // @ts-expect-error Legacy directory expansion mutates readonly items.
-  dirent.type = DirentType.Directory
   const endIndex = GetParentEndIndex.getParentEndIndex(items, index)
   const removeCount = endIndex - index - 1
   // TODO race conditions and side effects are everywhere
   const newDirents = [...items]
-  newDirents.splice(index + 1, removeCount)
+  newDirents.splice(index, removeCount + 1, { ...dirent, type: DirentType.Directory })
   const newTotal = newDirents.length
   if (newTotal < maxLineY) {
     const visibleItems = Math.min(maxLineY - minLineY, newTotal)
