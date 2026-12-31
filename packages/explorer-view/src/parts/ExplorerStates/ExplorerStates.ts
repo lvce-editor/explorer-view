@@ -62,6 +62,21 @@ export const clearRenderedHeader = (uid: number): void => {
   renderedHeaders.delete(uid)
 }
 
+// The css last sent to the renderer process for each explorer, so unchanged css can be left out.
+const renderedCss = new Map<number, string>()
+
+export const getRenderedCss = (uid: number): string | undefined => {
+  return renderedCss.get(uid)
+}
+
+export const setRenderedCss = (uid: number, css: string): void => {
+  renderedCss.set(uid, css)
+}
+
+export const clearRenderedCss = (uid: number): void => {
+  renderedCss.delete(uid)
+}
+
 const hasExplorerState = (uid: number): boolean => {
   return Boolean(get(uid))
 }
@@ -72,6 +87,7 @@ export const clear = (): void => {
   }
   pendingGitIgnoreUpdates.clear()
   renderedHeaders.clear()
+  renderedCss.clear()
   clearStates()
 }
 

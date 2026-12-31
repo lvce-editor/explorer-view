@@ -38,12 +38,37 @@ test('renderWithHeader - says nothing changed and omits title and actions on the
   expect(result).toStrictEqual({ actionsDom: undefined, changed: false, commands: [], title: undefined })
 })
 
+// A visible row, so that the view has a command to send.
+const visibleItem = {
+  ariaExpanded: undefined,
+  chevron: 0,
+  className: 'file Indent-10',
+  depth: 0,
+  hasEditingError: false,
+  icon: 'file',
+  id: '1',
+  index: 0,
+  isCut: false,
+  isEditing: false,
+  isIgnored: false,
+  name: 'a.txt',
+  posInSet: 1,
+  selected: false,
+  setSize: 1,
+  uri: '/workspace/a.txt',
+}
+
 test('renderWithHeader - returns render commands without title or actions when only the view changed', async () => {
   const uid = 3
   const base = { ...createDefaultState(), root: '/workspace', uid }
   ExplorerStates.set(uid, base, base)
   await RenderWithHeader.renderWithHeader(uid)
-  const newState = { ...base, focusWord: 'a', items: [{ depth: 0, name: 'a.txt', selected: false, type: 1, uri: '/workspace/a.txt' }] }
+  const newState = {
+    ...base,
+    focusWord: 'a',
+    items: [{ depth: 0, name: 'a.txt', selected: false, type: 1, uri: '/workspace/a.txt' }],
+    visibleExplorerItems: [visibleItem],
+  }
   ExplorerStates.set(uid, base, newState, newState)
 
   const result = await RenderWithHeader.renderWithHeader(uid)
@@ -124,7 +149,7 @@ test('renderWithHeader - reports a change without commands when the update was a
   ExplorerStates.set(uid, base, base)
   await RenderWithHeader.renderWithHeader(uid)
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': () => 0 } }))
-  const newState = { ...base, items: [...base.items] }
+  const newState = { ...base, visibleExplorerItems: [visibleItem] }
   ExplorerStates.set(uid, base, newState, newState)
 
   const result = await RenderWithHeader.renderWithHeader(uid)
@@ -140,6 +165,43 @@ test('renderWithHeader - falls back to Explorer when the title cannot be compute
   const result = await RenderWithHeader.renderWithHeader(uid)
 
   expect(result.title).toBe('Explorer')
+})
+
+test('renderWithHeader - reports no change and sends no css when css and tree are unchanged', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 12
+  const base = { ...createDefaultState(), root: '/workspace', uid }
+  const scrolled = { ...base, deltaY: 10 }
+  ExplorerStates.set(uid, base, scrolled, scrolled)
+  await RenderWithHeader.renderWithHeader(uid)
+  const sameContent = { ...scrolled, visibleExplorerItems: [...scrolled.visibleExplorerItems] }
+  ExplorerStates.set(uid, scrolled, sameContent, sameContent)
+
+  const result = await RenderWithHeader.renderWithHeader(uid)
+
+  expect(result).toStrictEqual({ actionsDom: undefined, changed: false, commands: [], title: undefined })
+  expect(queueCommands).toHaveBeenCalledTimes(1)
+})
+
+test('renderWithHeader - sends unchanged css again after a failed queue', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[]): number => {
+    throw new Error('renderer unavailable')
+  })
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 13
+  const base = { ...createDefaultState(), root: '/workspace', uid }
+  const scrolled = { ...base, deltaY: 10 }
+  ExplorerStates.set(uid, base, scrolled, scrolled)
+  await expect(RenderWithHeader.renderWithHeader(uid)).rejects.toThrow('renderer unavailable')
+
+  const retryQueue = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': retryQueue } }))
+  const sameContent = { ...scrolled, visibleExplorerItems: [...scrolled.visibleExplorerItems] }
+  ExplorerStates.set(uid, scrolled, sameContent, sameContent)
+  await RenderWithHeader.renderWithHeader(uid)
+
+  expect(retryQueue.mock.calls[0][1]).toContainEqual(expect.arrayContaining(['Viewlet.setCss', uid]))
 })
 
 test('renderWithHeader - sends the header again after a failed queue', async () => {

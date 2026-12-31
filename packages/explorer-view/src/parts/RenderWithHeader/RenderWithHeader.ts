@@ -3,6 +3,7 @@ import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import * as ApplyRender from '../ApplyRender/ApplyRender.ts'
 import * as Diff from '../Diff/Diff.ts'
 import * as ExplorerStates from '../ExplorerStates/ExplorerStates.ts'
+import * as FilterUnchangedCss from '../FilterUnchangedCss/FilterUnchangedCss.ts'
 import * as GetActions from '../GetActions/GetActions.ts'
 import * as GetActionsVirtualDom from '../GetActionsVirtualDom/GetActionsVirtualDom.ts'
 import * as GetTitle from '../GetTitle/GetTitle.ts'
@@ -34,7 +35,8 @@ export const renderWithHeader = async (uid: number): Promise<RenderWithHeaderRes
   const { newState, oldState, scheduledState } = ExplorerStates.get(uid)
   const diffResult = Diff.diff(oldState, scheduledState)
   ExplorerStates.set(uid, scheduledState, newState, scheduledState)
-  const commands = ApplyRender.applyRender(oldState, scheduledState, diffResult)
+  const appliedCommands = ApplyRender.applyRender(oldState, scheduledState, diffResult)
+  const commands = FilterUnchangedCss.filterUnchangedCss(uid, appliedCommands, oldState.initial)
   const title = getSafeTitle(scheduledState)
   const actionsDom = GetActionsVirtualDom.getActionsVirtualDom(
     GetActions.getActions(scheduledState.root, scheduledState.isReadonly),
