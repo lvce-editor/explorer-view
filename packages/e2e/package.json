@@ -10,6 +10,7 @@
     "e2e:firefox:headless": "test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --browser=firefox --headless",
     "e2e:headless": "test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --headless",
     "e2e:coverage": "node ../../packages/build/src/build.ts --development && test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --headless --reuse-page --filter=viewlet.explorer.open",
+    "e2e:extension-cleanup": "test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --browser=firefox --headless --reuse-page --filter=viewlet.explorer-ignored-file-decoration",
     "e2e:webkit": "test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --browser=webkit",
     "e2e:webkit:headless": "test-with-playwright --server-path=../server/src/server.js --only-extension=. --test-path=. --browser=webkit --headless",
     "type-check": "tsc",
