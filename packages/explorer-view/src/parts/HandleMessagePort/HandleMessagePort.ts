@@ -2,7 +2,20 @@ import { PlainMessagePortRpc } from '@lvce-editor/rpc'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import * as ApplicationRpc from '../ApplicationRpc/ApplicationRpc.ts'
 import * as ExplorerStates from '../ExplorerStates/ExplorerStates.ts'
+import * as FocusId from '../FocusId/FocusId.ts'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
+
+const isInputFocused = (uid: number): boolean => {
+  return ExplorerStates.get(uid)?.newState.focus === FocusId.Input
+}
+
+const ignoreError = async (promise: Promise<unknown>): Promise<void> => {
+  try {
+    await promise
+  } catch {
+    // Moving focus is best effort, for example when the view has been disposed
+  }
+}
 
 export const handleMessagePort = async (
   port: MessagePort,
@@ -16,19 +29,15 @@ export const handleMessagePort = async (
     }
     const applicationId = ExplorerStates.get(uid)?.newState.applicationId
     await fn(uid, ...args)
-    await RendererWorker.invoke('Viewlet.requestRender', uid)
     const focusSelector = RendererProcess.takePostRenderFocusSelector(uid)
-    if (focusSelector) {
-      setTimeout(() => {
-        // eslint-disable-next-line virtual-dom/require-uid-guard-in-deferred-callback -- best-effort post-render focus; a disposed view only makes the swallowed call fail
-        void RendererProcess.invoke('Viewlet.focusSelector', uid, focusSelector).catch(() => {})
-      }, 0)
+    const focusEditor = RendererProcess.takePostRenderFocus(uid)
+    await RendererWorker.invoke('Viewlet.requestRender', uid)
+    // The command completes only after focus has moved, so that a late focus cannot take it from an input opened by the next command.
+    if (focusSelector && !isInputFocused(uid)) {
+      await ignoreError(RendererProcess.invoke('Viewlet.focusSelector', uid, focusSelector))
     }
-    if (RendererProcess.takePostRenderFocus(uid)) {
-      setTimeout(() => {
-        // eslint-disable-next-line virtual-dom/require-uid-guard-in-deferred-callback -- best-effort post-render focus; a disposed view only makes the swallowed call fail
-        void ApplicationRpc.invokeForView(applicationId, uid, 'Main.focus').catch(() => {})
-      }, 0)
+    if (focusEditor && !isInputFocused(uid)) {
+      await ignoreError(ApplicationRpc.invokeForView(applicationId, uid, 'Main.focus'))
     }
   }
 
