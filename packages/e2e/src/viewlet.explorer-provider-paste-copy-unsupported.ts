@@ -7,7 +7,11 @@ export const test: Test = async ({ ClipBoard, Dialog, expect, Explorer, Extensio
   await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.file-system-provider-faults'))
   const root = 'extension-host://faults:///workspace'
   await Workspace.setUri(root)
-  await using dialog = await Dialog.mockConfirm({ mockReturnValue: true })
+  const messages: string[] = []
+  await using _dialog = await Dialog.mockConfirm((message: string) => {
+    messages.push(message)
+    return true
+  })
   await ClipBoard.enableMemoryClipBoard()
   await Explorer.focusIndex(3)
   await Explorer.handleCopy()
@@ -17,7 +21,10 @@ export const test: Test = async ({ ClipBoard, Dialog, expect, Explorer, Extensio
   await Explorer.handlePaste()
 
   // assert
-  await dialog.shouldHaveBeenCalledWith('TypeError: fileSystem.copy is not a function Error code: E_EXPLORER_FILE_OPERATION_FAILED.')
+  // WebKit adds more details to the error than other browsers.
+  if (messages.every((message) => !message.includes('fileSystem.copy is not a function'))) {
+    throw new Error(`Expected an error that copying is not supported but got ${JSON.stringify(messages)}`)
+  }
   const rows = Locator('.TreeItem')
   const names = ['a', 'b', 'c', 'd.txt', 'e.txt']
   await expect(rows).toHaveCount(names.length)
