@@ -17,6 +17,17 @@ import { getSettings } from '../src/parts/GetSettings/GetSettings.ts'
 import { getWorkspaceProgressVirtualDom } from '../src/parts/GetWorkspaceProgressVirtualDom/GetWorkspaceProgressVirtualDom.ts'
 import * as VirtualDomElements from '../src/parts/VirtualDomElements/VirtualDomElements.ts'
 
+// getSettings reads its preferences with one Preferences.getMany request; answer it through the Preferences.get handler.
+const withPreferencesGetMany = <T extends Readonly<Record<string, (...args: any[]) => unknown>>>(
+  commands: T,
+): T & { readonly 'Preferences.getMany': (keys: readonly string[]) => unknown[] } => ({
+  ...commands,
+  'Preferences.getMany'(keys: readonly string[]): unknown[] {
+    const get = commands['Preferences.get']
+    return keys.map((key) => (get ? get(key) : undefined))
+  },
+})
+
 const createItem = (overrides: Partial<VisibleExplorerItem> = {}): VisibleExplorerItem => {
   return {
     ariaExpanded: 'true',
@@ -49,31 +60,59 @@ const hasAnyAriaOrRole = (nodes: readonly VirtualDomNode[]): boolean => {
 }
 
 test('getSettings - accessibility.enabled false disables it', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Preferences.get'(settingName: string): unknown {
-      if (settingName === 'accessibility.enabled') {
-        return false
-      }
-      return undefined
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'Preferences.get'(settingName: string): unknown {
+        if (settingName === 'accessibility.enabled') {
+          return false
+        }
+        return undefined
+      },
+    }),
+  )
   const settings = await getSettings()
   expect(settings.accessibilityEnabled).toBe(false)
-  expect(mockRpc.invocations).toContainEqual(['Preferences.get', 'accessibility.enabled'])
+  expect(mockRpc.invocations).toContainEqual([
+    'Preferences.getMany',
+    [
+      'explorer.useChevrons',
+      'explorer.confirmDelete',
+      'explorer.confirmPaste',
+      'files.exclude',
+      'explorer.gitIgnoreDecorations',
+      'explorer.preserveExpandState',
+      'explorer.sourceControlDecorations',
+      'accessibility.enabled',
+    ],
+  ])
 })
 
 test('getSettings - non-boolean accessibility.enabled keeps it enabled', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'Preferences.get'(settingName: string): unknown {
-      if (settingName === 'accessibility.enabled') {
-        return 'false'
-      }
-      return undefined
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'Preferences.get'(settingName: string): unknown {
+        if (settingName === 'accessibility.enabled') {
+          return 'false'
+        }
+        return undefined
+      },
+    }),
+  )
   const settings = await getSettings()
   expect(settings.accessibilityEnabled).toBe(true)
-  expect(mockRpc.invocations).toContainEqual(['Preferences.get', 'accessibility.enabled'])
+  expect(mockRpc.invocations).toContainEqual([
+    'Preferences.getMany',
+    [
+      'explorer.useChevrons',
+      'explorer.confirmDelete',
+      'explorer.confirmPaste',
+      'files.exclude',
+      'explorer.gitIgnoreDecorations',
+      'explorer.preserveExpandState',
+      'explorer.sourceControlDecorations',
+      'accessibility.enabled',
+    ],
+  ])
 })
 
 test('getExplorerItemVirtualDom - disabled sets aria and role to undefined and keeps identity and events', () => {

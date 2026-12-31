@@ -4,21 +4,34 @@ import type { ExplorerState } from '../src/parts/ExplorerState/ExplorerState.ts'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { handleWorkspaceChange } from '../src/parts/HandleWorkspaceChange/HandleWorkspaceChange.ts'
 
+// getSettings reads its preferences with one Preferences.getMany request; answer it through the Preferences.get handler.
+const withPreferencesGetMany = <T extends Readonly<Record<string, (...args: any[]) => unknown>>>(
+  commands: T,
+): T & { readonly 'Preferences.getMany': (keys: readonly string[]) => unknown[] } => ({
+  ...commands,
+  'Preferences.getMany'(keys: readonly string[]): unknown[] {
+    const get = commands['Preferences.get']
+    return keys.map((key) => (get ? get(key) : undefined))
+  },
+})
+
 test('should update state with new workspace path and load content', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return []
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///new/workspace/path'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return []
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///new/workspace/path'
+      },
+    }),
+  )
 
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -41,14 +54,19 @@ test('should update state with new workspace path and load content', async () =>
   expect(result).toHaveProperty('useChevrons')
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual([
     ['Workspace.getUri'],
-    ['Preferences.get', 'explorer.useChevrons'],
-    ['Preferences.get', 'explorer.confirmDelete'],
-    ['Preferences.get', 'explorer.confirmPaste'],
-    ['Preferences.get', 'files.exclude'],
-    ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-    ['Preferences.get', 'explorer.preserveExpandState'],
-    ['Preferences.get', 'explorer.sourceControlDecorations'],
-    ['Preferences.get', 'accessibility.enabled'],
+    [
+      'Preferences.getMany',
+      [
+        'explorer.useChevrons',
+        'explorer.confirmDelete',
+        'explorer.confirmPaste',
+        'files.exclude',
+        'explorer.gitIgnoreDecorations',
+        'explorer.preserveExpandState',
+        'explorer.sourceControlDecorations',
+        'accessibility.enabled',
+      ],
+    ],
     ['Workspace.getUri'],
     ['FileSystem.isReadonly', 'file:///new/workspace/path'],
     ['FileSystem.readDirWithFileTypes', 'file:///new/workspace/path'],
@@ -57,26 +75,28 @@ test('should update state with new workspace path and load content', async () =>
 })
 
 test('should restore saved state for the new workspace', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'(path: string) {
-      if (path === 'file:///restored/workspace') {
-        return [{ isDirectory: true, isFile: false, name: 'src' }]
-      }
-      if (path === 'file:///restored/workspace/src') {
-        return [{ isDirectory: false, isFile: true, name: 'index.ts' }]
-      }
-      return []
-    },
-    'Preferences.get'(key: string) {
-      return key === 'explorer.preserveExpandState'
-    },
-    'Workspace.getUri'() {
-      return 'file:///restored/workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'(path: string) {
+        if (path === 'file:///restored/workspace') {
+          return [{ isDirectory: true, isFile: false, name: 'src' }]
+        }
+        if (path === 'file:///restored/workspace/src') {
+          return [{ isDirectory: false, isFile: true, name: 'index.ts' }]
+        }
+        return []
+      },
+      'Preferences.get'(key: string) {
+        return key === 'explorer.preserveExpandState'
+      },
+      'Workspace.getUri'() {
+        return 'file:///restored/workspace'
+      },
+    }),
+  )
 
   SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -101,20 +121,22 @@ test('should restore saved state for the new workspace', async () => {
 })
 
 test('should preserve state properties when updating workspace', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return []
-    },
-    'Preferences.get'() {
-      return true
-    },
-    'Workspace.getUri'() {
-      return 'file:///another/workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return []
+      },
+      'Preferences.get'() {
+        return true
+      },
+      'Workspace.getUri'() {
+        return 'file:///another/workspace'
+      },
+    }),
+  )
 
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -149,14 +171,19 @@ test('should preserve state properties when updating workspace', async () => {
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual(
     expect.arrayContaining([
       ['Workspace.getUri'],
-      ['Preferences.get', 'explorer.useChevrons'],
-      ['Preferences.get', 'explorer.confirmDelete'],
-      ['Preferences.get', 'explorer.confirmPaste'],
-      ['Preferences.get', 'files.exclude'],
-      ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-      ['Preferences.get', 'explorer.preserveExpandState'],
-      ['Preferences.get', 'explorer.sourceControlDecorations'],
-      ['Preferences.get', 'accessibility.enabled'],
+      [
+        'Preferences.getMany',
+        [
+          'explorer.useChevrons',
+          'explorer.confirmDelete',
+          'explorer.confirmPaste',
+          'files.exclude',
+          'explorer.gitIgnoreDecorations',
+          'explorer.preserveExpandState',
+          'explorer.sourceControlDecorations',
+          'accessibility.enabled',
+        ],
+      ],
       ['Workspace.getUri'],
       ['FileSystem.isReadonly', 'file:///another/workspace'],
       ['FileSystem.readDirWithFileTypes', 'file:///another/workspace'],
@@ -168,23 +195,25 @@ test('should preserve state properties when updating workspace', async () => {
 })
 
 test('should handle workspace path change with existing content', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return [
-        { isDirectory: false, isFile: true, name: 'file1.txt' },
-        { isDirectory: true, isFile: false, name: 'folder1' },
-      ]
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///changed/workspace/path'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return [
+          { isDirectory: false, isFile: true, name: 'file1.txt' },
+          { isDirectory: true, isFile: false, name: 'folder1' },
+        ]
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///changed/workspace/path'
+      },
+    }),
+  )
 
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -202,14 +231,19 @@ test('should handle workspace path change with existing content', async () => {
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual(
     expect.arrayContaining([
       ['Workspace.getUri'],
-      ['Preferences.get', 'explorer.useChevrons'],
-      ['Preferences.get', 'explorer.confirmDelete'],
-      ['Preferences.get', 'explorer.confirmPaste'],
-      ['Preferences.get', 'files.exclude'],
-      ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-      ['Preferences.get', 'explorer.preserveExpandState'],
-      ['Preferences.get', 'explorer.sourceControlDecorations'],
-      ['Preferences.get', 'accessibility.enabled'],
+      [
+        'Preferences.getMany',
+        [
+          'explorer.useChevrons',
+          'explorer.confirmDelete',
+          'explorer.confirmPaste',
+          'files.exclude',
+          'explorer.gitIgnoreDecorations',
+          'explorer.preserveExpandState',
+          'explorer.sourceControlDecorations',
+          'accessibility.enabled',
+        ],
+      ],
       ['Workspace.getUri'],
       ['FileSystem.isReadonly', 'file:///changed/workspace/path'],
       ['FileSystem.readDirWithFileTypes', 'file:///changed/workspace/path'],
@@ -219,20 +253,22 @@ test('should handle workspace path change with existing content', async () => {
 })
 
 test('should handle workspace path change with chevrons enabled', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return []
-    },
-    'Preferences.get'() {
-      return true
-    },
-    'Workspace.getUri'() {
-      return 'file:///chevron/workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return []
+      },
+      'Preferences.get'() {
+        return true
+      },
+      'Workspace.getUri'() {
+        return 'file:///chevron/workspace'
+      },
+    }),
+  )
 
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -248,14 +284,19 @@ test('should handle workspace path change with chevrons enabled', async () => {
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual(
     expect.arrayContaining([
       ['Workspace.getUri'],
-      ['Preferences.get', 'explorer.useChevrons'],
-      ['Preferences.get', 'explorer.confirmDelete'],
-      ['Preferences.get', 'explorer.confirmPaste'],
-      ['Preferences.get', 'files.exclude'],
-      ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-      ['Preferences.get', 'explorer.preserveExpandState'],
-      ['Preferences.get', 'explorer.sourceControlDecorations'],
-      ['Preferences.get', 'accessibility.enabled'],
+      [
+        'Preferences.getMany',
+        [
+          'explorer.useChevrons',
+          'explorer.confirmDelete',
+          'explorer.confirmPaste',
+          'files.exclude',
+          'explorer.gitIgnoreDecorations',
+          'explorer.preserveExpandState',
+          'explorer.sourceControlDecorations',
+          'accessibility.enabled',
+        ],
+      ],
       ['Workspace.getUri'],
       ['FileSystem.isReadonly', 'file:///chevron/workspace'],
       ['FileSystem.readDirWithFileTypes', 'file:///chevron/workspace'],
@@ -267,20 +308,22 @@ test('should handle workspace path change with chevrons enabled', async () => {
 })
 
 test('should always use slash for URI paths', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      return []
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///C:/windows/workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        return []
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///C:/windows/workspace'
+      },
+    }),
+  )
 
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -296,14 +339,19 @@ test('should always use slash for URI paths', async () => {
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual(
     expect.arrayContaining([
       ['Workspace.getUri'],
-      ['Preferences.get', 'explorer.useChevrons'],
-      ['Preferences.get', 'explorer.confirmDelete'],
-      ['Preferences.get', 'explorer.confirmPaste'],
-      ['Preferences.get', 'files.exclude'],
-      ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-      ['Preferences.get', 'explorer.preserveExpandState'],
-      ['Preferences.get', 'explorer.sourceControlDecorations'],
-      ['Preferences.get', 'accessibility.enabled'],
+      [
+        'Preferences.getMany',
+        [
+          'explorer.useChevrons',
+          'explorer.confirmDelete',
+          'explorer.confirmPaste',
+          'files.exclude',
+          'explorer.gitIgnoreDecorations',
+          'explorer.preserveExpandState',
+          'explorer.sourceControlDecorations',
+          'accessibility.enabled',
+        ],
+      ],
       ['Workspace.getUri'],
       ['FileSystem.isReadonly', 'file:///C:/windows/workspace'],
       ['FileSystem.readDirWithFileTypes', 'file:///C:/windows/workspace'],
@@ -313,23 +361,25 @@ test('should always use slash for URI paths', async () => {
 })
 
 test('should set load error state when reading folder fails', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'FileSystem.isReadonly'() {
-      return false
-    },
-    'FileSystem.readDirWithFileTypes'() {
-      const error = Object.assign(new Error('Permission denied'), {
-        code: 'EACCES',
-      })
-      throw error
-    },
-    'Preferences.get'() {
-      return false
-    },
-    'Workspace.getUri'() {
-      return 'file:///restricted/workspace'
-    },
-  })
+  using mockRpc = RendererWorker.registerMockRpc(
+    withPreferencesGetMany({
+      'FileSystem.isReadonly'() {
+        return false
+      },
+      'FileSystem.readDirWithFileTypes'() {
+        const error = Object.assign(new Error('Permission denied'), {
+          code: 'EACCES',
+        })
+        throw error
+      },
+      'Preferences.get'() {
+        return false
+      },
+      'Workspace.getUri'() {
+        return 'file:///restricted/workspace'
+      },
+    }),
+  )
 
   const mockSourceControlRpc = SourceControlWorker.registerMockRpc({
     'SourceControl.getEnabledProviderIds'() {
@@ -348,14 +398,19 @@ test('should set load error state when reading folder fails', async () => {
   expect(mockRpc.invocations.filter(([method]) => method !== 'FileSystem.getDirectoryVersion')).toStrictEqual(
     expect.arrayContaining([
       ['Workspace.getUri'],
-      ['Preferences.get', 'explorer.useChevrons'],
-      ['Preferences.get', 'explorer.confirmDelete'],
-      ['Preferences.get', 'explorer.confirmPaste'],
-      ['Preferences.get', 'files.exclude'],
-      ['Preferences.get', 'explorer.gitIgnoreDecorations'],
-      ['Preferences.get', 'explorer.preserveExpandState'],
-      ['Preferences.get', 'explorer.sourceControlDecorations'],
-      ['Preferences.get', 'accessibility.enabled'],
+      [
+        'Preferences.getMany',
+        [
+          'explorer.useChevrons',
+          'explorer.confirmDelete',
+          'explorer.confirmPaste',
+          'files.exclude',
+          'explorer.gitIgnoreDecorations',
+          'explorer.preserveExpandState',
+          'explorer.sourceControlDecorations',
+          'accessibility.enabled',
+        ],
+      ],
       ['Workspace.getUri'],
       ['FileSystem.isReadonly', 'file:///restricted/workspace'],
       ['FileSystem.readDirWithFileTypes', 'file:///restricted/workspace'],
