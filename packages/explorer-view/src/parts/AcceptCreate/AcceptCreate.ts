@@ -91,6 +91,7 @@ export const acceptCreate = async (state: ExplorerState, newDirentType: number):
   return {
     // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- explorer commands return the next state derived from their input state; the command wrapper commits it
     ...state,
+    editingErrorMessage: '',
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
     focus: newDirentType === DirentType.File ? FocusId.None : FocusId.List,

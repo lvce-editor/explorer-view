@@ -30,5 +30,6 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
   const rows = Locator('.TreeItem')
   await expect(created).toBeVisible()
   await expect(input).toHaveCount(0)
+  await expect(errorMessage).toBeHidden()
   await expect(rows).toHaveCount(6)
 }

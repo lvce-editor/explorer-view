@@ -9,7 +9,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
   const control = 'extension-host://faults:///.control'
   await Workspace.setUri(root)
   await Explorer.handleClick(0)
-  await FileSystem.readFile(`${control}/hang-once/readDirWithFileTypes/workspace/a`)
+  await FileSystem.readFile(`${control}/hang/readDirWithFileTypes/workspace/a`)
 
   // act
   await FileSystem.writeFile(`${root}/f.txt`, 'f')
@@ -21,6 +21,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
   await expect(rows).toHaveCount(8)
 
   // act
+  await FileSystem.readFile(`${control}/reset`)
   await FileSystem.readFile(`${control}/release/readDirWithFileTypes/workspace/a`)
   await FileSystem.writeFile(`${root}/g.txt`, 'g')
 

@@ -29,6 +29,7 @@ export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Loca
   const renamed = Locator('.TreeItem[aria-label="z.txt"]')
   const rows = Locator('.TreeItem')
   await expect(renamed).toHaveId('TreeItemActive')
+  await expect(errorMessage).toBeHidden()
   const names = ['a', 'b', 'c', 'e.txt', 'z.txt']
   await expect(rows).toHaveCount(names.length)
   for (const [index, name] of names.entries()) {

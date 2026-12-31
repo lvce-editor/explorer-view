@@ -52,6 +52,7 @@ test('acceptCreate - successful file creation', async () => {
 
   const state: ExplorerState = {
     ...createDefaultState(),
+    editingErrorMessage: 'The previous attempt failed',
     editingIndex: 1,
     editingValue: 'test.txt',
     fileIconCache: {},
@@ -83,6 +84,7 @@ test('acceptCreate - successful file creation', async () => {
   const result = await acceptCreate(state, DirentType.File)
   expect(result).toStrictEqual({
     ...state,
+    editingErrorMessage: '',
     editingIndex: -1,
     editingType: ExplorerEditingType.None,
     focus: FocusId.None,

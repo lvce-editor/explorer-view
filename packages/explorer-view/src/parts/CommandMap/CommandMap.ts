@@ -95,6 +95,7 @@ import * as SelectIndices from '../SelectIndices/SelectIndices.ts'
 import * as SelectUp from '../SelectUp/SelectUp.ts'
 import * as SetComponentState from '../SetComponentState/SetComponentState.ts'
 import * as SetDeltaY from '../SetDeltaY/SetDeltaY.ts'
+import { shareCommand } from '../ShareCommand/ShareCommand.ts'
 import { terminate } from '../Terminate/Terminate.ts'
 import * as ToggleIndividualSelection from '../ToggleIndividualSelection/ToggleIndividualSelection.ts'
 import * as UpdateEditingValue from '../UpdateEditingValue/UpdateEditingValue.ts'
@@ -178,7 +179,7 @@ export const commandMap = {
   'Explorer.handleWheel': WrapCommand.wrapListItemCommand(HandleWheel.handleWheel),
   'Explorer.handleWorkspaceChange': WrapCommand.wrapListItemCommandImmediate(HandleWorkspaceChange.handleWorkspaceChange),
   'Explorer.handleWorkspaceProgress': WrapCommand.wrapListItemCommandImmediate(HandleWorkspaceProgress.handleWorkspaceProgress),
-  'Explorer.handleWorkspaceRefresh': WrapCommand.wrapListItemCommandImmediate(handleWorkspaceRefresh),
+  'Explorer.handleWorkspaceRefresh': shareCommand(WrapCommand.wrapListItemCommandImmediate(handleWorkspaceRefresh)),
   'Explorer.initialize': Initialize.initialize,
   'Explorer.loadContent': WrapCommand.wrapListItemCommand(LoadContent.loadContent),
   'Explorer.newFile': WrapCommand.wrapListItemCommand(NewFile.newFile),
