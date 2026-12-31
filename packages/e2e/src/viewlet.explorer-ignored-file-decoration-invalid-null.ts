@@ -8,7 +8,7 @@ export const test: Test = async ({ expect, Extension, FileSystem, Locator, Setti
     'explorer.sourceControlDecorations': true,
   })
   const uri = import.meta.resolve('../fixtures/sample.source-control-decoration-invalid-null')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const tmpDir = 'extension-host://xyz://'
   await FileSystem.setFiles([
     { content: '', uri: `${tmpDir}/a` },
