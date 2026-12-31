@@ -4,17 +4,14 @@ import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaul
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { renderIncremental } from '../src/parts/RenderIncremental/RenderIncremental.ts'
 
-test('renderIncremental - returns patches for changed items', () => {
+test('renderIncremental - returns no command when items change without changing the visible rows', () => {
   const oldState = createDefaultState()
   const newState = {
     ...oldState,
     items: [{ depth: 1, name: 'test.txt', posInSet: 1, selected: false, setSize: 1, type: DirentType.File, uri: '/workspace/test.txt' }],
     uid: 123,
   }
-  const result = renderIncremental(oldState, newState)
-  expect(result[0]).toBe('Viewlet.setTreePatches')
-  expect(result[1]).toBe(123)
-  expect(result[2]).toStrictEqual(expect.any(Array))
+  expect(renderIncremental(oldState, newState)).toStrictEqual([])
 })
 
 test('renderIncremental - uses tree patches when a scrollbar is the only added child', () => {

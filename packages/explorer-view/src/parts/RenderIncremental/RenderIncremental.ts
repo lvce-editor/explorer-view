@@ -11,5 +11,9 @@ export const renderIncremental = (oldState: ExplorerState, newState: ExplorerSta
   const oldDom = renderItems(oldState, oldState)[2]
   const newDom = renderItems(newState, newState)[2]
   const patches = diffTree(oldDom, newDom)
+  if (patches.length === 0) {
+    // Nothing changed in the tree, so there is no command to send. ApplyRender drops empty results.
+    return []
+  }
   return ['Viewlet.setTreePatches', newState.uid, patches]
 }

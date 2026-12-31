@@ -21,7 +21,48 @@ test('render2 - returns renderer commands when no direct renderer is connected',
   }
   ExplorerStates.set(uid, oldState, newState)
 
-  await expect(Render2.render2(uid, [])).resolves.toStrictEqual([['Viewlet.setTreePatches', uid, []]])
+  await expect(Render2.render2(uid, [])).resolves.toStrictEqual([])
+})
+
+test('render2 - does not queue unchanged css or empty tree patches for the renderer process', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 21
+  const base = { ...createDefaultState(), uid }
+  const scrolled = { ...base, deltaY: 10 }
+  ExplorerStates.set(uid, base, scrolled, scrolled)
+  await Render2.render2(uid, [])
+  expect(queueCommands).toHaveBeenCalledTimes(1)
+  expect(queueCommands.mock.calls[0][1]).toContainEqual(expect.arrayContaining(['Viewlet.setCss', uid]))
+
+  // A new visibleExplorerItems array with the same content gives the same css and no tree change, so nothing is sent.
+  const sameContent = { ...scrolled, visibleExplorerItems: [...scrolled.visibleExplorerItems] }
+  ExplorerStates.set(uid, scrolled, sameContent, sameContent)
+  const result = await Render2.render2(uid, [])
+
+  expect(result).toStrictEqual([])
+  expect(queueCommands).toHaveBeenCalledTimes(1)
+})
+
+test('render2 - sends css again when it changes back to an earlier value', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 22
+  const base = { ...createDefaultState(), uid }
+  const first = { ...base, deltaY: 10 }
+  ExplorerStates.set(uid, base, first, first)
+  await Render2.render2(uid, [])
+  const second = { ...first, deltaY: 20 }
+  ExplorerStates.set(uid, first, second, second)
+  await Render2.render2(uid, [])
+  const third = { ...second, deltaY: 10 }
+  ExplorerStates.set(uid, second, third, third)
+  await Render2.render2(uid, [])
+
+  const sentCssCounts = queueCommands.mock.calls.map(
+    (call) => (call[1] as readonly (readonly unknown[])[]).filter((command) => command[0] === 'Viewlet.setCss').length,
+  )
+  expect(sentCssCounts).toStrictEqual([1, 1, 1])
 })
 
 test('render2 - preserves state changes that were not scheduled for rendering', async () => {
@@ -39,6 +80,26 @@ test('render2 - preserves state changes that were not scheduled for rendering', 
   })
 })
 
+// A visible row, so that the update has a command to send.
+const visibleItem = {
+  ariaExpanded: undefined,
+  chevron: 0,
+  className: 'file Indent-10',
+  depth: 0,
+  hasEditingError: false,
+  icon: 'file',
+  id: '1',
+  index: 0,
+  isCut: false,
+  isEditing: false,
+  isIgnored: false,
+  name: 'test.txt',
+  posInSet: 1,
+  selected: false,
+  setSize: 1,
+  uri: '/test.txt',
+}
+
 test('render2 - returns a commit marker when the renderer process asks for a commit', async () => {
   const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 17)
   RendererProcess.set(
@@ -53,12 +114,13 @@ test('render2 - returns a commit marker when the renderer process asks for a com
   const oldState = createDefaultState()
   const newState = {
     ...oldState,
-    items: [...oldState.items],
+    visibleExplorerItems: [visibleItem],
   }
   ExplorerStates.set(uid, oldState, newState)
   const result = await Render2.render2(uid, staleDiffResult)
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.setTreePatches', 1, []]], true)
+  expect(queueCommands).toHaveBeenCalledTimes(1)
+  expect(queueCommands.mock.calls[0][2]).toBe(true)
   expect(result).toStrictEqual([['Viewlet.commitPending', uid, 17]])
 })
 
@@ -97,12 +159,30 @@ test('render2 - returns no commands when the renderer process applied the update
   RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
   const uid = 6
   const oldState = { ...createDefaultState(), uid }
-  const newState = { ...oldState, items: [...oldState.items] }
+  const newState = { ...oldState, visibleExplorerItems: [visibleItem] }
   ExplorerStates.set(uid, oldState, newState)
 
   const result = await Render2.render2(uid, [])
 
-  expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.setTreePatches', uid, []]], true)
+  expect(queueCommands).toHaveBeenCalledTimes(1)
+  expect(result).toStrictEqual([])
+})
+
+test('render2 - sends nothing when the only change is a new visible items array with the same content', async () => {
+  const queueCommands = jest.fn((_uid: number, _commands: readonly unknown[], _applyIfMounted: boolean) => 1)
+  RendererProcess.set(createMockRpc({ commandMap: { 'Viewlet.queueCommands': queueCommands } }))
+  const uid = 9
+  const base = { ...createDefaultState(), uid }
+  const rendered = { ...base, visibleExplorerItems: [visibleItem] }
+  ExplorerStates.set(uid, base, rendered)
+  await Render2.render2(uid, [])
+  queueCommands.mockClear()
+  const sameContent = { ...rendered, visibleExplorerItems: [...rendered.visibleExplorerItems] }
+  ExplorerStates.set(uid, rendered, sameContent)
+
+  const result = await Render2.render2(uid, [])
+
+  expect(queueCommands).not.toHaveBeenCalled()
   expect(result).toStrictEqual([])
 })
 
@@ -130,14 +210,7 @@ test('render2 - waits for a commit when the update also changes focus', async ()
 
   const result = await Render2.render2(uid, [])
 
-  expect(queueCommands).toHaveBeenCalledWith(
-    uid,
-    [
-      ['Viewlet.setTreePatches', uid, []],
-      ['Viewlet.focusSelector', uid, '.ListItems'],
-    ],
-    false,
-  )
+  expect(queueCommands).toHaveBeenCalledWith(uid, [['Viewlet.focusSelector', uid, '.ListItems']], false)
   expect(result).toStrictEqual([
     ['Viewlet.commitPending', uid, 41],
     ['Viewlet.setFocusContext', uid, WhenExpression.FocusExplorer],
