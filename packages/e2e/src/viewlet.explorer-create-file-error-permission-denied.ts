@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-create-file-error-permission-denied'
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Workspace }) => {
   // arrange
   const uri = import.meta.resolve('../fixtures/sample.file-system-provider-create-file-error-permission-denied')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const prefix = 'extension-host://xyz://'
   await FileSystem.setFiles([
     { content: 'content 1', uri: `${prefix}/file1.txt` },

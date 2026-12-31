@@ -13,7 +13,7 @@ export const test: Test = async ({ Dialog, Explorer, Extension, FileSystem, Work
     return true
   })
   const uri = import.meta.resolve('../fixtures/sample.file-system-provider-delete-file-error')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const prefix = 'extension-host://xyz://'
   await FileSystem.setFiles([
     { content: 'content 1', uri: `${prefix}/file1.txt` },

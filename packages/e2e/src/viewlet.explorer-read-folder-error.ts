@@ -8,7 +8,7 @@ export const skip = 1
 export const test: Test = async ({ expect, Extension, FileSystem, Layout, Locator, SideBar, Workspace }) => {
   // arrange
   const uri = import.meta.resolve('../fixtures/sample-file-system-provider-read-folder-error')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const prefix = 'extension-host://xyz://'
   await FileSystem.setFiles([
     { content: 'content 1', uri: `${prefix}/file1.txt` },

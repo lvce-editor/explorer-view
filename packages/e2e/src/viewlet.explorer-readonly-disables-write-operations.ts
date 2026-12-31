@@ -5,7 +5,7 @@ export const name = 'viewlet.explorer-readonly-disables-write-operations'
 export const test: Test = async ({ expect, Explorer, Extension, FileSystem, Locator, Workspace }) => {
   // arrange
   const uri = import.meta.resolve('../fixtures/sample.file-system-provider-readonly')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const prefix = 'extension-host://readonly://'
   await FileSystem.writeFile(`${prefix}/file.txt`, 'content')
   await Workspace.setUri(`${prefix}/`)
